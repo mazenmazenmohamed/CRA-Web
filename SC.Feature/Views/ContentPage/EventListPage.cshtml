@@ -1,0 +1,41 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+
+@{
+
+
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, page) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(page.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid pt-5 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        @Html.Sitecore().TrueDynamicPlaceholder("EventList",true)
+    </div>
+</div>

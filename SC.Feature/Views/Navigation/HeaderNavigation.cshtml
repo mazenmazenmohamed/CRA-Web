@@ -1,0 +1,308 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@model  SC.Feature.Models.NavigationItems
+@{
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+<!--
+<style>
+.dropdown-toggle1::after {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin-left: .255em;
+    vertical-align: .255em;
+    content: "";
+    border-top: .3em solid;
+    border-right: .3em solid transparent;
+    border-bottom: 0;
+    border-left: .3em solid transparent;
+}
+</style>
+-->
+
+<div class="mainNav">
+    <div id="menu_area" class="menu-area @(isarlanguare?"menu-ar":"")">
+        <div class="container">
+            <div class="row">
+                <nav role="navigation" class="navbar navbar-light navbar-expand-lg mainmenu">
+                    <button class="navbar-toggler openNav" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false">
+                        <span class="navbar-toggler-icon"></span>
+                        <span class="sr-only">Toggle Navigation</span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                        <ul class="navbar-nav mx-auto justify-content-center">
+                            <li class="active"><a href="/"><span class="sr-only">Navigate to homepage</span><img aria-hidden="true" alt="home page" src="/assets/cra/images/home.png" /></a></li>
+                            @if (Model.Items != null)
+                            {
+                                foreach (var item in Model.Items)
+                                {
+                                    if (Sitecore.Context.Item.ID.ToString() != "{1D84BD20-0C98-4C46-BDA6-0CDDF4D168F4}")
+                                    {
+                                        if (Sitecore.Context.Item.Parent.ID.ToString() != "{1D84BD20-0C98-4C46-BDA6-0CDDF4D168F4}")
+                                        {
+
+                                            var hasChildren = item.Children != null && item.Children.Items.Any();
+                                            if (item.Item.ID.ToString() != "{1D84BD20-0C98-4C46-BDA6-0CDDF4D168F4}")
+                                            {
+                                                if (hasChildren)
+                                                {
+
+                                                    <li class="dropdown " selectedid="@item.SelectionId">
+                                                        <a aria-haspopup="true" class="dropdown-toggle" href="@item.Url" id="@(item.SelectionId.Replace("/", "_"))">@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, item.Item)</a>
+                                                        <ul class="dropdown-menu" aria-labelledby="@(item.SelectionId.Replace("/", "_"))">
+                                                            @foreach (var firstchiled in item.Children.Items)
+                                                            {
+                                                                var hassecondchildren = firstchiled.Children != null && firstchiled.Children.Items.Any();
+
+                                                                if (hassecondchildren)
+                                                                {
+                                                                    <li class="dropdown">
+                                                                        <a aria-haspopup="true" class="dropdown-toggle1" href="@firstchiled.Url" id="@(firstchiled.SelectionId.Replace("/", "_"))">@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, firstchiled.Item)</a>
+                                                                        <ul class="dropdown-menu" aria-labelledby="@(firstchiled.SelectionId.Replace("/", "_"))">
+                                                                            @foreach (var secondchid in firstchiled.Children.Items)
+                                                                            {
+                                                                                var hasthirdchildren = secondchid.Children != null && secondchid.Children.Items.Any();
+
+                                                                                <li selectedid="@secondchid.SelectionId" class="@(hasthirdchildren ? "dropdown" : "" )">
+                                                                                    <a href="@secondchid.Url" target="@secondchid.Target" class="@(hasthirdchildren ? "dropdown-toggle" : "" )">
+                                                                                        @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, secondchid.Item)
+                                                                                    </a>
+                                                                                    @{
+
+                                                                                        if (hasthirdchildren)
+                                                                                        {
+                                                                                            <ul class="dropdown-menu">
+                                                                                                @foreach (var thirdchid in secondchid.Children.Items)
+                                                                                                {
+                                                                                                    <li selectedid="@thirdchid.SelectionId">
+                                                                                                        <a href="@thirdchid.Url" target="@thirdchid.Target">
+                                                                                                            @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, thirdchid.Item)
+                                                                                                        </a>
+                                                                                                    </li>
+
+                                                                                                }
+                                                                                            </ul>
+                                                                                        }
+                                                                                    }
+                                                                                </li>
+                                                                            }
+                                                                        </ul>
+                                                                    </li>
+
+                                                                }
+                                                                else if (firstchiled.Item.TemplateName == "Redirect")
+                                                                {
+                                                                    Sitecore.Data.Fields.LinkField redirect = (Sitecore.Data.Fields.LinkField)firstchiled.Item.Fields["URL"];
+                                                                    <li selectedid="@firstchiled.SelectionId">
+                                                                        <a href="@redirect.GetFriendlyUrl()" target="@redirect.Target">
+                                                                            @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, firstchiled.Item)
+                                                                        </a>
+                                                                    </li>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <li selectedid="@firstchiled.SelectionId">
+                                                                        <a href="@firstchiled.Url" target="@firstchiled.Target">
+                                                                            @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, firstchiled.Item)
+                                                                        </a>
+                                                                    </li>
+                                                                }
+                                                            }
+
+                                                        </ul>
+
+                                                    </li>
+
+                                                }
+                                                else
+                                                {
+                                                    <li selectedid="@item.SelectionId">
+                                                        <a href="@item.Url" target="@item.Target">
+                                                            @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, item.Item)
+                                                        </a>
+                                                    </li>
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                        else
+                                                                                        {
+
+                                                                                            var hasChildren = item.Children != null && item.Children.Items.Any();
+
+                                                                                            if (hasChildren)
+                                                                                            {
+                                                                                                if (item.Item.Parent.ID.ToString() == "{1D84BD20-0C98-4C46-BDA6-0CDDF4D168F4}" || item.Item.ID.ToString() == "{1D84BD20-0C98-4C46-BDA6-0CDDF4D168F4}")
+                                                                                                {
+                                                <li class="dropdown " selectedid="@item.SelectionId">
+                                                    <a aria-haspopup="true" class="dropdown-toggle" href="@item.Url" id="@(item.SelectionId.Replace("/", "_"))">@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, item.Item)</a>
+                                                    <ul class="dropdown-menu" aria-labelledby="@(item.SelectionId.Replace("/", "_"))">
+                                                        @foreach (var firstchiled in item.Children.Items)
+                                                        {
+                                                            var hassecondchildren = firstchiled.Children != null && firstchiled.Children.Items.Any();
+
+                                                            if (hassecondchildren)
+                                                            {
+                                                                <li class="dropdown">
+                                                                    <a aria-haspopup="true" class="dropdown-toggle1" href="@firstchiled.Url" id="@(firstchiled.SelectionId.Replace("/", "_"))">@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, firstchiled.Item)</a>
+                                                                    <ul class="dropdown-menu" aria-labelledby="@(firstchiled.SelectionId.Replace("/", "_"))">
+                                                                        @foreach (var secondchid in firstchiled.Children.Items)
+                                                                        {
+                                                                            var hasthirdchildren = secondchid.Children != null && secondchid.Children.Items.Any();
+
+                                                                            <li selectedid="@secondchid.SelectionId" class="@(hasthirdchildren ? "dropdown" : "" )">
+                                                                                <a href="@secondchid.Url" target="@secondchid.Target" class="@(hasthirdchildren ? "dropdown-toggle" : "" )">
+                                                                                    @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, secondchid.Item)
+                                                                                </a>
+                                                                                @{
+
+                                                                                    if (hasthirdchildren)
+                                                                                    {
+                                                                                        <ul class="dropdown-menu">
+                                                                                            @foreach (var thirdchid in secondchid.Children.Items)
+                                                                                            {
+                                                                                                <li selectedid="@thirdchid.SelectionId">
+                                                                                                    <a href="@thirdchid.Url" target="@thirdchid.Target">
+                                                                                                        @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, thirdchid.Item)
+                                                                                                    </a>
+                                                                                                </li>
+
+                                                                                            }
+                                                                                        </ul>
+                                                                                    }
+                                                                                }
+                                                                            </li>
+                                                                                    }
+                                                                    </ul>
+                                                                </li>
+
+                                                                                    }
+                                                                                    else if (firstchiled.Item.TemplateName == "Redirect")
+                                                                                    {
+                                                                                        Sitecore.Data.Fields.LinkField redirect = (Sitecore.Data.Fields.LinkField)firstchiled.Item.Fields["URL"];
+                                                                <li selectedid="@firstchiled.SelectionId">
+                                                                    <a href="@redirect.GetFriendlyUrl()" target="@redirect.Target">
+                                                                        @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, firstchiled.Item)
+                                                                    </a>
+                                                                </li>
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                <li selectedid="@firstchiled.SelectionId">
+                                                                    <a href="@firstchiled.Url" target="@firstchiled.Target">
+                                                                        @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, firstchiled.Item)
+                                                                    </a>
+                                                                </li>
+                                                                                        }
+                                                                                    }
+
+                                                    </ul>
+
+                                                </li>
+                                                                                                            }
+
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                                else
+                                                                                                {
+                                                                                                    if (item.Item.ID.ToString() == Sitecore.Context.Item.ID.ToString())
+                                                                                                    {
+                                                                                                        var hasChildren = item.Children != null && item.Children.Items.Any();
+                                                                                                        if (hasChildren)
+                                                                                                        {
+
+                                                <li class="dropdown " selectedid="@item.SelectionId">
+                                                    <a aria-haspopup="true" class="dropdown-toggle" href="@item.Url" id="@(item.SelectionId.Replace("/", "_"))">@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, item.Item)</a>
+                                                    <ul class="dropdown-menu" aria-labelledby="@(item.SelectionId.Replace("/", "_"))">
+                                                        @foreach (var firstchiled in item.Children.Items)
+                                                                                            {
+                                                                                                var hassecondchildren = firstchiled.Children != null && firstchiled.Children.Items.Any();
+
+                                                                                                if (hassecondchildren)
+                                                                                                {
+                                                                <li class="dropdown">
+                                                                    <a aria-haspopup="true" class="dropdown-toggle1" href="@firstchiled.Url" id="@(firstchiled.SelectionId.Replace("/", "_"))">@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, firstchiled.Item)</a>
+                                                                    <ul class="dropdown-menu" aria-labelledby="@(firstchiled.SelectionId.Replace("/", "_"))">
+                                                                        @foreach (var secondchid in firstchiled.Children.Items)
+                                                                                            {
+                                                                                                var hasthirdchildren = secondchid.Children != null && secondchid.Children.Items.Any();
+
+                                                                            <li selectedid="@secondchid.SelectionId" class="@(hasthirdchildren ? "dropdown" : "" )">
+                                                                                <a href="@secondchid.Url" target="@secondchid.Target" class="@(hasthirdchildren ? "dropdown-toggle" : "" )">
+                                                                                    @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, secondchid.Item)
+                                                                                </a>
+                                                                                @{
+
+                                                                                    if (hasthirdchildren)
+                                                                                    {
+                                                                                        <ul class="dropdown-menu">
+                                                                                            @foreach (var thirdchid in secondchid.Children.Items)
+                                                                                            {
+                                                                                                <li selectedid="@thirdchid.SelectionId">
+                                                                                                    <a href="@thirdchid.Url" target="@thirdchid.Target">
+                                                                                                        @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, thirdchid.Item)
+                                                                                                    </a>
+                                                                                                </li>
+
+                                                                                            }
+                                                                                        </ul>
+                                                                                    }
+                                                                                    }
+                                                                            </li>
+                                                                        }
+                                                                    </ul>
+                                                                </li>
+
+                                                            }
+                                                            else if (firstchiled.Item.TemplateName == "Redirect")
+                                                                                    {
+                                                                                        Sitecore.Data.Fields.LinkField redirect = (Sitecore.Data.Fields.LinkField)firstchiled.Item.Fields["URL"];
+                                                                <li selectedid="@firstchiled.SelectionId">
+                                                                    <a href="@redirect.GetFriendlyUrl()" target="@redirect.Target">
+                                                                        @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, firstchiled.Item)
+                                                                    </a>
+                                                                </li>
+                                                            }
+                                                                                    else
+                                                                                    {
+                                                                <li selectedid="@firstchiled.SelectionId">
+                                                                    <a href="@firstchiled.Url" target="@firstchiled.Target">
+                                                                        @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, firstchiled.Item)
+                                                                    </a>
+                                                                </li>
+                                                                                    }
+                                                        }
+
+                                                    </ul>
+
+                                                </li>
+
+                                            }
+                                            @*<li class="dropdown " selectedid="@item.SelectionId">
+                            <a aria-haspopup="true" class="dropdown-toggle" href="@item.Url" id="@(item.SelectionId.Replace("/","_"))">@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, item.Item)</a>
+
+                        </li>*@
+                                        }
+                                    }
+                                }
+                            }
+                        </ul>
+
+                        <button style="font-size: 1rem;" class="navbar-toggler closeNav" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="true" aria-label="Close Navigation">
+                            X
+                        </button>
+
+                    </div>
+                </nav>
+
+            </div>
+        </div>
+    </div>
+</div>
+

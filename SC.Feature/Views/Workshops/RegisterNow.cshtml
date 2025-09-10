@@ -1,0 +1,98 @@
+﻿@model SC.Feature.Models.WorkshopsRegisterViewModel
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@using Sitecore.Mvc.Configuration
+
+@{HtmlHelper.UnobtrusiveJavaScriptEnabled = true;
+    Html.EnableClientValidation(true);
+}
+
+@using (Ajax.BeginRouteForm("paynow", FormMethod.Post, new AjaxOptions { HttpMethod = "post",  OnSuccess = "SuccesfullyRegistered" }, new { @id = "RegisterForm" })
+
+)
+{
+
+    @Html.HiddenFor(x => Model.WorkshopID)
+    
+    <h2 class="panel-title">
+        @Model.WorkshopDetail.Fields[Templates.WorkshopsSession.Fields.WorkshopTitle]
+    </h2>
+    <h3 id="resultmessage" style="display:none;">You have been successfully registered</h3>
+    @Html.AntiForgeryToken()
+
+    <div class="container" id="registeredForm">
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">First name</label>
+            <div class="col-sm-9">
+                @Html.TextBoxFor(x => Model.FirstName, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => Model.FirstName)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">Last name</label>
+            <div class="col-sm-9">
+                @Html.TextBoxFor(x => Model.LastName, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => Model.LastName)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">Email address</label>
+            <div class="col-sm-9">
+                @Html.TextBoxFor(x => Model.EmailAddress, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => Model.EmailAddress)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">Workshop Fees</label>
+            <div class="col-sm-9">
+                @Model.WorkshopDetail.Fields[Templates.WorkshopsSession.Fields.WorkshopFees]
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">Card number</label>
+            <div class="col-sm-9">
+                @Html.TextBoxFor(x => Model.CardNumber, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => Model.CardNumber)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">Expiration month</label>
+            <div class="col-sm-9">
+                @Html.DropDownListFor(x => Model.ExpirationMonth, Model.MonthList, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => Model.ExpirationMonth)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">Expiration year</label>
+            <div class="col-sm-9">
+                @Html.DropDownListFor(x => Model.ExpirationYear, Model.YearList, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => Model.ExpirationYear)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">CV code </label>
+            <div class="col-sm-9">
+                @Html.TextBoxFor(x => Model.CvCode, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => Model.CvCode)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">Name on card</label>
+            <div class="col-sm-9">
+                @Html.TextBoxFor(x => Model.NameOnCard, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => Model.NameOnCard)
+            </div>
+        </div>
+        <input type="submit" class="btn" value="PayNow" />
+    </div>
+}
+<script type="text/javascript">
+    function SuccesfullyRegistered(data) {
+        if (data.result) {
+            $("#resultmessage").show();
+            $("#registeredForm").hide();
+        }
+    }
+
+</script>

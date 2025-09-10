@@ -1,0 +1,55 @@
+﻿@model Sitecore.Mvc.Presentation.RenderingModel
+@using Sitecore.Mvc
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+
+
+@{
+    var googlekey = RenderingContext.Current.Rendering.Parameters["MapKey"];
+    var MapHeight = RenderingContext.Current.Rendering.Parameters["MapHeight"];
+    var MapWeight = RenderingContext.Current.Rendering.Parameters["MapWeight"];
+    var MapLatitude = RenderingContext.Current.Rendering.Parameters["MapLatitude"];
+    var Maplongitude = RenderingContext.Current.Rendering.Parameters["Maplongitude"];
+    var MapContain = RenderingContext.Current.Rendering.Parameters["MapContain"];
+    var MapZoom = RenderingContext.Current.Rendering.Parameters["MapZoom"];
+    var MapTitle = RenderingContext.Current.Rendering.Parameters["MapTitle"];
+
+
+}
+
+
+<div class="row" id="Bing-Map-Container" style="height:@(MapHeight);width:@(MapWeight)">
+
+</div>
+
+<script type="text/javascript">
+function initContactusMap() {
+
+var maplatlng = { lat: @MapLatitude, lng: @Maplongitude};
+var map = new google.maps.Map(document.getElementById('Bing-Map-Container'), {
+zoom: @MapZoom,
+center: maplatlng
+});
+var contentString =  '@Html.Raw(!string.IsNullOrEmpty(MapContain)?MapContain.Replace("\n", "").Trim():"")';
+var marPosition = {  lat: @MapLatitude, lng: @Maplongitude};
+    var markTitle = '@MapTitle';
+
+var infowindow = new google.maps.InfoWindow({
+content: contentString
+});
+var marker = new google.maps.Marker({
+position: marPosition,
+map: map,
+title: markTitle,
+
+});
+marker.addListener('click', function () {
+infowindow.open(map, marker);
+});
+
+}
+</script>
+<script async defer
+        src="https://maps.googleapis.com/maps/api/js?key=@googlekey&callback=initContactusMap">
+</script>

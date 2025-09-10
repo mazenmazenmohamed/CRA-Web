@@ -1,0 +1,75 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@{
+    var RenderConsumer = Html.Sitecore().CurrentRendering.Item;
+    var ConsumerChild = RenderConsumer.Children.ToList();
+}
+@if (RenderConsumer == null)
+{
+    return;
+}
+@{
+
+
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+	var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, page) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(page.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+
+<div class="container-fluid pt-4 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+            <div class="col-xl-9">
+                <h2 class="headline">@Html.Sitecore().Field(Templates.PageContent.Fields.HeaderTitle, page)</h2>
+            </div>
+            <div class="col-xl-9 pr-lg-5">
+                <hr>
+                <div class="news-desc animatedParent animateOnce">
+
+                    <div class="row">
+                        @foreach (var item in ConsumerChild.ToList())
+                        {
+                            var chk = Html.Sitecore().Field(Templates.Consumer.Fields.ShowInConsumer, item);
+                            if (chk.ToString() == "1")
+                            {
+                                <div class="col-md-6">
+                                    <div class="color-card" style="background-color:@Html.Sitecore().Field(Templates.Consumer.Fields.backgroundcolor, item)">
+                                        <h3 class="h4">@item.Name</h3>
+                                        <div class="text-right animated fadeInLeft"><a aria-label="@item.Name" href="@item.LinkFieldUrl(Templates.Consumer.Fields.Link)"><img aria-hidden="true" alt="@item.Name" src="assets/cra/images/menu_block_arrow.png" border="0" class="img-fluid" /></a></div>
+                                    </div>
+                                </div>
+                            }
+
+                        }
+                    </div>
+                </div>
+            </div>
+            @Html.Sitecore().TrueDynamicPlaceholder("ContentPageLeftOtherService", true)
+        </div>
+    </div>
+</div>

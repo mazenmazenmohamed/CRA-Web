@@ -1,0 +1,80 @@
+﻿@model SC.Feature.Models.NewsViewModel
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@using Sitecore.Mvc
+@if (Model == null)
+{
+    return;
+}
+@{var page = Html.Sitecore().CurrentRendering.Item; }
+<section class="col-sm-9  col-sm-push-3">
+    <a id="main-content"></a>
+    <h1 class="page-header">@Html.Sitecore().Field(Templates.PageData.Fields.PageSubTitle, page)</h1>
+    <div class="region region-content">
+        <section id="block-system-main" class="block block-system clearfix">
+            @using (Html.BeginRouteForm(Sitecore.Mvc.Configuration.MvcSettings.SitecoreRouteName, FormMethod.Get))
+            {
+                <table><tr><th>@Html.T("FindNewsBy")</th><td>@Html.DropDownListFor(m => m.m, Model.MonthList) </td><td>@Html.DropDownListFor(m => m.y, Model.YearList)</td> <td>&nbsp;</td> <td><input type="submit" value="@Html.T("Search")" />  </td> </tr></table>
+            }
+            <div class="panel-display panel-1col clearfix">
+                <div class="panel-panel panel-col">
+                    <div>
+                        <div class="panel-pane pane-views-panes pane-general-content-term-default-page">
+
+                            <div class="pane-content">
+                                <div class="view view-general-content view-id-general_content view-display-id-term_default_page view-dom-id-d7c3115da4eb09c6759abc4f4fda023f">
+                                    <div class="view-content">
+                                        @if (Model.NewList != null)
+                                        {
+                                            foreach (var item in Model.NewList)
+                                            {
+                                                <div class="views-row views-row-2 views-row-even">
+                                                    <div typeof="sioc:Item foaf:Document" class="ds-1col node node-event node-sticky node-teaser view-mode-teaser clearfix">
+                                                        <div class="field field-name-field-image field-type-image field-label-hidden">
+                                                            <div class="field-items">
+                                                                <div class="field-item even">
+                                                                    @Html.Sitecore().ImageField(Templates.NewsPage.Fields.NewsImage, item, cssClass: "img-responsive")
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="field field-name-title field-type-ds field-label-hidden">
+                                                            <div class="field-items">
+                                                                <div class="field-item even" property="dc:title">
+                                                                    <h2><a href="@item.CRAUrl()">@Html.Sitecore().Field(Templates.NewsPage.Fields.NewsTitle, item)</a></h2>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="field field-name-field-date-duration field-type-datestamp field-label-inline clearfix">
+                                                            <div class="field-label">@Html.T("Date") :</div>
+                                                            <div class="field-items">
+                                                                <div class="field-item even">
+                                                                    <span class="date-display-start" property="dc:date" datatype="xsd:dateTime">@Html.T(item.Fields[Templates.NewsPage.Fields.PublishedDate].DayofWeekofDate()) , @Html.T(item.Fields[Templates.NewsPage.Fields.PublishedDate].MonthofDate())  @item.Fields[Templates.NewsPage.Fields.PublishedDate].DateofDate(), @item.Fields[Templates.NewsPage.Fields.PublishedDate].YearofDate()</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="field field-name-body field-type-text-with-summary field-label-hidden">
+                                                            <div class="field-items">
+                                                                <div class="field-item even" property="content:encoded">@Html.Sitecore().Field(Templates.NewsPage.Fields.NewsShortDescription, item)</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                    @if (Model.TotlaPage > 1)
+                                    {
+                                        <div class="text-center">
+                                            @{Html.RenderPartial("_Paging", Model);}
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</section>

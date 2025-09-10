@@ -1,0 +1,82 @@
+﻿@using Sitecore.Mvc
+@using SC.Common.Extensions
+@{ 
+    var surveySettings = Sitecore.Context.Database.GetItem("{144E4B80-93A2-4E34-8036-132EB09D85F3}");
+    var newsletterSettings = Sitecore.Context.Database.GetItem("{F265ADF3-47B3-4E73-96DD-D2558C8E5FFC}");
+
+    bool hideSurvery = ((Sitecore.Data.Fields.CheckboxField)surveySettings.Fields["HideSurveyInHomepage"]).Checked;
+    bool hideNewsletter = ((Sitecore.Data.Fields.CheckboxField)newsletterSettings.Fields["HideNewsletterInHomepage"]).Checked;
+
+}
+<div class="sliderBG">
+    @Html.Sitecore().TrueDynamicPlaceholder("HomeSlider", true)
+    @Html.Sitecore().TrueDynamicPlaceholder("HomeServices", true)
+</div>
+@Html.Sitecore().TrueDynamicPlaceholder("HomeAddBanner", true)
+<div class="container pt-5 animatedParent animateOnce">
+	<div class="px-lg-4 mx-lg-2 pb-2">
+    <h2 class="mb-2 animated fadeIn">@Html.T("HomeOurPressReleasesAndEvents") </h2>
+    <p class="">@Html.T("HomeOurPressReleasesAndEventsTitle") </p>
+	</div>
+    <div class="container-fluid homePageNewsEvents">
+        <div class="row no-gutters align-items-stretch newsEventBlocks homenews">
+            @Html.Sitecore().TrueDynamicPlaceholder("HomeLatestNews", true)
+            @Html.Sitecore().TrueDynamicPlaceholder("HomeEvents", true)
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12 col-xl-9">
+                <!-- <div class="readMore animatedParent animateOnce">
+                    <a href="/about-us/Media/Press-Releases" class="btn btn-primary readBtn animated pulse">@Html.T("AllPressReleases") &nbsp;&nbsp;&nbsp; <img aria-hidden="true"  alt="@Html.T("AllPressReleases")" class="pb-1" src="/assets/cra/images/dropdown.png" /></a>
+                </div> -->
+            </div>
+            <div class="col-md-12 col-xl-3">
+                <div class="readMore animatedParent animateOnce">
+                    @{ 
+                        var events = Sitecore.Context.Database.GetItem("{25D2543E-F1D3-4EC5-AB50-D9BB9C97DF7D}");
+                    }
+                    <a aria-label="Check @Html.T("Allevents")" href="@events.CRAUrl()" class="btn btn-primary readBtn animated pulse">@Html.T("Allevents") &nbsp;&nbsp;&nbsp; <img aria-hidden="true"  alt="@Html.T("Allevents")" class="pb-1" src="/assets/cra/images/dropdown.png" /></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@Html.Sitecore().TrueDynamicPlaceholder("HomePublications", true)
+<div class="container-fluid bott3Sec animatedParent animateOnce">
+    <div class="row align-items-stretch">
+        @if (!hideNewsletter)
+        {
+            <div class="col-md-6 col-lg-4 newsLetter">
+                @Html.Sitecore().TrueDynamicPlaceholder("HomeNewLetter", true)
+            </div>
+        }
+            @if (!hideSurvery)
+            {
+                <div class="col-md-6 col-lg-4 survey">
+                    @Html.Sitecore().TrueDynamicPlaceholder("HomeSurvey", true)
+                </div>
+            }
+            <div class="col-md-12 col-lg-4 twitterBlock">
+                <h1 class="h2 fs-36 fWeightNor subBlockHeader" >
+                    <a class="twitterHead" href="https://twitter.com/craqatar?lang=en" style="color: #FFF;" aria-label="Twitter Feeds, Click to open in Twitter Website">
+                        @Html.Raw(Html.T("Twitter Feeds"))
+
+                    </a>
+                </h1>
+                <div aria-hidden="true">
+
+                    <a data-tabindex="-1" tabindex="-1" class="twitter-timeline"
+                       href="https://twitter.com/craqatar?lang=en"
+                       data-height="400"
+                       data-aria-polite="assertive"
+                       data-chrome="nofooter noborders noheader noscrollbar">
+                        Tweets by @@TwitterDev
+                    </a>
+                </div>
+                <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+            </div>
+        </div>
+</div>
+

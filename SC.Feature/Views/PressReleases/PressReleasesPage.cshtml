@@ -1,0 +1,98 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@{
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+	var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+
+@{
+
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var NewsAndEvent = Renderingitem.GetMultiListValueItems(Templates.PressReleases.Fields.NewsOREventType);
+    var FocusAreaList = Renderingitem.GetMultiListValueItems(Templates.PressReleases.Fields.FocusArea);
+}
+<style>
+    .downloadBoxes h2.selectd {
+        color: #00698f;
+    }
+</style>
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, page) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(page.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid pt-5 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+            <div class="col-xl-9 pr-lg-5">
+                <div class="news-banner">
+                    @Html.Sitecore().ImageField(Templates.PressReleases.Fields.PressImage, Renderingitem, cssClass: "img-fluid")
+                    <div class="news-date">
+                        <strong class="d-block h6">@Renderingitem.Fields[Templates.PressReleases.Fields.PublishedDate].DateofDate()</strong>
+                        @Html.T(@Renderingitem.Fields[Templates.PressReleases.Fields.PublishedDate].MonthofDate())  @Renderingitem.Fields[Templates.PressReleases.Fields.PublishedDate].YearofDate()
+                    </div>
+                    <h2 class="h1 banner-headline">@Html.Sitecore().Field(Templates.PressReleases.Fields.PressTitle, Renderingitem)</h2>
+                </div>
+                <p class="news-banner-tag">
+                    <b>@Html.T("NewsAndEvent") :</b>
+                    @if (NewsAndEvent != null && NewsAndEvent.ToList().Count > 0)
+                    {
+                        foreach (var NewsEvent in NewsAndEvent)
+                        {
+                            @Html.Sitecore().Field(Templates.Category.Fields.CategoryName, NewsEvent);
+                            @Html.T(",")
+                        }
+                    }
+                    <b>@Html.T("FocusArea") :</b>
+                    @if (FocusAreaList != null && FocusAreaList.ToList().Count > 0)
+                    {
+                        foreach (var FocusArea in FocusAreaList)
+                        {
+                            @Html.Sitecore().Field(Templates.Category.Fields.CategoryName, FocusArea);
+                            @Html.T(",")
+                        }
+                    }
+
+                </p>
+                <h3 class="h4 news-headline"> @Html.Sitecore().Field(Templates.PressReleases.Fields.PressShortDescription, Renderingitem)</h3>
+                <div class="news-desc">
+                    @Html.Sitecore().Field(Templates.PressReleases.Fields.PressFullDescription, Renderingitem)
+                </div>
+            </div>
+            <div class="col-xl-3">
+                <div class="row">
+                    <div class="col-sm-6 col-xl-12">
+                        @Html.Sitecore().TrueDynamicPlaceholder("PressReleasesMediaCenter", true)
+                    </div>
+                    <div class="col-sm-6 col-xl-12">
+                        @Html.Sitecore().TrueDynamicPlaceholder("PressReleasesPublications", true)
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- end .newsSec -->
+    </div>
+    <!-- end .newsEventBlocks -->
+</div>
+

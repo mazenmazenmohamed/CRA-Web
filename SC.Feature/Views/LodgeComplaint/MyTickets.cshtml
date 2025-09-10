@@ -1,0 +1,459 @@
+﻿@using SC.Common.Extensions;
+@using SC.Common.Infrastructure;
+@using Sitecore.Data;
+@using Sample35;
+
+@{
+    /**/
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+
+}
+@{
+    var TicketType = Sitecore.Context.Database.Items.GetItem("{3F8E8544-93AD-4F8D-B2E1-7B52D41CC4BC}");
+    var ProblemCategory = Sitecore.Context.Database.Items.GetItem("{ED76C9A7-683C-42F3-82A0-6D4CA9F5184C}");
+    var ServiceProvider = Sitecore.Context.Database.Items.GetItem("{9271CD4B-44E7-4776-BFFE-D4E0917C80CE}");
+    var CustomerType = Sitecore.Context.Database.Items.GetItem("{78865237-B81F-474D-BB43-E8AD9648C66F}");
+    var ComplaintStatus = Sitecore.Context.Database.Items.GetItem("{FD9F75E3-2D04-42F3-A6C3-0E126ED9E96D}");
+    var SPChannel = Sitecore.Context.Database.Items.GetItem("{2390CF8E-9372-4CA9-8B73-3C92310877C6}");
+    var CommunicationLanguage = Sitecore.Context.Database.Items.GetItem("{BE91DD32-32A3-4908-AE85-3864F8917BCC}");
+
+    var RenderingitemPage = Html.Sitecore().CurrentRendering.Item;
+    var lng = Sitecore.Context.Language;
+}
+
+
+@if (HttpContext.Current.Session["LoggedIn"] == null){
+Response.Redirect("~/LodgeComplaint");
+}
+@if (HttpContext.Current.Session["LoggedIn"]!= null && HttpContext.Current.Session["LoggedIn"].ToString() == "false"){
+Response.Redirect("~/LodgeComplaint");
+}
+
+<script src="https://www.google.com/recaptcha/api.js"></script>
+<script type="text/javascript" src="~/assets/cra/js/moment.js"></script>
+<style>
+.isDisabled {
+  color: currentColor;
+  cursor: not-allowed;
+  opacity: 0.5;
+  text-decoration: none;
+}
+#overlay {
+  background: #ffffff;
+  color: #666666;
+  position: fixed;
+  height: 100%;
+  width: 100%;
+  z-index: 5000;
+  top: 0;
+  left: 0;
+  float: left;
+  text-align: center;
+  padding-top: 25%;
+  opacity: .80;
+}
+.spinner {
+    margin: 0 auto;
+    height: 64px;
+    width: 64px;
+    animation: rotate 0.8s infinite linear;
+    border: 5px solid firebrick;
+    border-right-color: transparent;
+    border-radius: 50%;
+}
+@@keyframes rotate {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+</style>
+<style>
+.grecaptcha-badge {
+margin-right: 200px !important;
+
+}
+    .myTicketsHeading {
+        background-color: #00698f;
+        color: #FFFFFF;
+    }
+    .myTickets{
+        width:100%;
+    }
+    /* Chrome, Safari, Edge, Opera */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* Firefox */
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+</style>
+<div id="overlay" style="display:none">
+    <div class="spinner"></div>
+</div>
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h2>@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h2>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid pt-4 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+            <div class="col-xl-9">
+                <h2 class="headline">@Html.Sitecore().Field(Templates.PageContent.Fields.HeaderTitle, page)</h2>
+            </div>
+            <div class="col-xl-9 pr-lg-5">
+                <hr>
+                <div class="news-desc">
+                    @Html.Sitecore().Field(Templates.PageContent.Fields.PageContent, page)
+                    <div class="card mb-4" style="background:none !important;">
+                        <form>
+                            <input value="@Html.T("NAS Login")" style="display:@(HttpContext.Current.Session["LoggedIn"].ToString() == "true" ? "none" : "block")" type="button" class="btn btn-primary" onclick="location.href='https://naslogin.crastaging.com/SingleSignOn.aspx?lang=@lng.ToString().Replace("-QA","")'">
+                            <input value="@Html.T("NAS Logout")" style="display:@(HttpContext.Current.Session["LoggedIn"].ToString() == "true" ? "block" : "none" )" type="button" class="btn btn-primary" onclick="location.href='@Url.Action("LogoutHandler", "LodgeComplaint")'">
+                        </form>
+                    </div>
+                    <div class="card mb-6">
+                        <div class="card-body">
+                            <table id="myTickets" class="myTickets">
+                                <tr>
+                                    <td class="myTicketsHeading">@Html.T("MyTicketsS")</td>
+                                    <td class="myTicketsHeading">@Html.T("MyTicketsIssueType")</td>
+                                    <td class="myTicketsHeading">@Html.T("MyTicketsProblemCategory")</td>
+<td class="myTicketsHeading">@Html.T("MyTicketsProblemType")</td>
+                                    <td class="myTicketsHeading">@Html.T("MyTicketsCreatedOn")</td>
+                                    <td class="myTicketsHeading">@Html.T("MyTicketsClosedOn")</td>
+                                    <td class="myTicketsHeading">@Html.T("MyTicketsStatus")</td>
+                                    <td class="myTicketsHeading"></td>
+                                </tr>
+                            </table>
+                            <br/>
+                            <div>@Html.T("MyTicketsCo")</div>
+                            <form>
+                                <div class="form-row">
+                                    <div class="form-group col-md-3">
+                                        <span>@Html.T("CR Number")</span>
+                                        <input type="number" required class="form-control form-control-lg" id="crNumber" 
+                                               
+                                          />
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        <span>@Html.T("Affected Number")</span>
+                                        <input type="number" required class="form-control form-control-lg" id="affectedNumber" 
+                                        />
+                                    </div>
+                                    <div class="form-group col-md-3" >
+                                        <button style="margin-top:22px"  onclick="RetrieveTickets(0);return false"  class="btn btn-primary" >@Html.T("MyTicketsSearch")</button>
+                                    </div>
+                                    </div>
+									                            <table id="myTickets2" class="myTickets">
+                                <tr>
+                                    <td class="myTicketsHeading">@Html.T("MyTicketsS")</td>
+                                    <td class="myTicketsHeading">@Html.T("MyTicketsIssueType")</td>
+                                    <td class="myTicketsHeading">@Html.T("MyTicketsProblemCategory")</td>
+<td class="myTicketsHeading">@Html.T("MyTicketsProblemType")</td>
+                                    <td class="myTicketsHeading">@Html.T("MyTicketsCreatedOn")</td>
+                                    <td class="myTicketsHeading">@Html.T("MyTicketsClosedOn")</td>
+                                    <td class="myTicketsHeading">@Html.T("MyTicketsStatus")</td>
+                                    <td class="myTicketsHeading"></td>
+                                </tr>
+                            </table>
+</form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @Html.Sitecore().TrueDynamicPlaceholder("OtherServices", true)
+            @*<div class="col-xl-3">
+                    <div class="row">
+                        <div class="col-sm-6 col-xl-12">
+
+                        </div>
+                    </div>
+                </div>*@
+        </div>
+        <!-- end .newsSec -->
+    </div>
+    <!-- end .newsEventBlocks -->
+	<div id="updateTicketMdl" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+       
+      </div>
+      <div class="modal-body">
+                                    <form id="frmUpdate" name="frmUpdate" enctype="multipart/form-data" method="post" onsubmit="return PostUpdateTicket();">
+                                <div class="form-row">
+								<div class="col-lg-14">
+                                    <div class="form-group col-lg-12">
+                                        <span>@Html.T("Ticket_Description")</span>
+                                        <textarea type="number"  class="form-control form-control-lg" id="ticketDescription" 
+                                            rows="6" cols="60"   
+                                          ></textarea>
+                                    </div>
+									 <div class="form-group col-lg-12">
+                                        <span>@Html.T("Ticket_Attachment")</span>
+										<input class="form-control form-control-lg" type="file" id="ticketFile" name="ticketFile">
+                                    </div>
+                                    <div class="form-group col-lg-8" >
+                                    <button id="btnUpdate" style="margin-top:22px"  class="btn btn-primary g-recaptcha"
+                                            data-sitekey="6LcHdK8ZAAAAAPfL8yDPIykzbT3juYtWXpzelXHQ"
+                                            data-callback='onSubmit'
+                                            data-action='submit'
+                                            >
+                                        @Html.T("Ticket_Update")
+                                    </button>
+                                    <input type="submit" id="hdSubmit" style="display:none;"  />
+
+                                    </div>
+									</div>
+                                    </div>
+</form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+					<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script type="text/javascript">
+    function onSubmit(token) {
+  $("#frmUpdate").submit();
+    }
+var TicketId="";
+var fileByteArray = [];
+function uploadFile(){
+  var files = $('#ticketFile')[0].files[0];
+  var reader = new FileReader();
+  reader.onload = processFile(files);
+  reader.readAsArrayBuffer(files); 
+}
+function processFile(theFile){
+  return function(e) { 
+    var theBytes = e.target.result; //.split('base64,')[1]; // use with uploadFile2
+    fileByteArray.push(theBytes);
+	console.log(JSON.stringify(fileByteArray));
+  }
+}
+function _arrayBufferToBase64( buffer ) {
+    var binary = '';
+    var bytes = new Uint8Array( buffer );
+    var len = bytes.byteLength;
+    for (var i = 0; i < len; i++) {
+        binary += String.fromCharCode( bytes[ i ] );
+    }
+
+    return window.btoa( binary );
+}
+var fileJSON ="";
+
+/*document.querySelector('#ticketFile').addEventListener('change', function(){
+    var reader = new FileReader();
+    reader.onload = function(){
+        var arrayBuffer = this.result;
+  fileJSON = _arrayBufferToBase64(arrayBuffer);
+  //console.log(binaryString);
+        //document.querySelector('#result').innerHTML = arrayBuffer + '  '+arrayBuffer.byteLength;
+        }
+    reader.readAsArrayBuffer(this.files[0]);
+  }, false);*/
+  function getBase64(file) {
+$("#overlay").show();
+   var reader = new FileReader();
+   reader.readAsDataURL(file);
+   reader.onload = function () {
+   
+     //console.log(reader.result);
+	 		var attachment = {TicketID:TicketId, FileName:fileName, FileDescription:"",FileExtension:ext, FileBase64:reader.result};
+
+		var Description = $("#ticketDescription").val();
+			var formData = {TicketID:TicketId,Message:Description, Attachment:attachment};
+		console.log(formData);
+			$.ajax({
+	url: '/api/sitecore/Api/UpdateTicket',
+	type: 'post',
+	data : JSON.stringify(formData),
+	contentType: "application/json; charset=utf-8",
+	success: function (data) {
+	$("#overlay").hide();
+	$("#btnUpdate").prop("disabled", false);
+$('#updateTicketMdl').modal('hide');
+ClearForm();
+	alert(JSON.parse(data.oComplaints).Message);
+		}
+});
+   };
+   reader.onerror = function (error) {
+     console.log('Error: ', error);
+   };
+}
+var fileName = "";
+var ext = "";
+function ClearForm(){
+
+$("#ticketDescription").val("");
+$("#ticketFile").val(null);
+
+}
+function PostUpdateTicket(){
+try{
+$("#overlay").show();
+$("#btnUpdate").prop("disabled", true);
+if ($('#ticketFile')[0].files[0]!=null){
+			var fileSize = $('#ticketFile')[0].files[0].size/1024/1024;
+			if (fileSize >20){
+			alert("File Size exceeded the maximum allowed size (20 MBs)");
+			$("#btnUpdate").prop("disabled", false);
+			$("#overlay").hide();
+			return false;
+			}
+		var fileExtension = ['docx', 'pdf', 'png', 'jpg', 'jpeg'];
+        if ($.inArray($('#ticketFile').val().split('.').pop().toLowerCase(), fileExtension) == -1) {
+            alert("Invalid file extension");
+			$("#btnUpdate").prop("disabled", false);
+$("#overlay").hide();
+			return false;
+        }
+		fileName = $('#ticketFile').val();
+	var file = document.querySelector('#ticketFile').files[0];
+	}
+	if (file==null){
+
+		 		var attachment = null;
+
+		var Description = $("#ticketDescription").val();
+			var formData = {TicketID:TicketId,Message:Description, Attachment:attachment};
+		console.log(formData);
+			$.ajax({
+	url: '/api/sitecore/Api/UpdateTicket',
+	type: 'post',
+	data : JSON.stringify(formData),
+	contentType: "application/json; charset=utf-8",
+	success: function (data) {
+$("#overlay").hide();
+	$("#btnUpdate").prop("disabled", false);
+$('#updateTicketMdl').modal('hide');
+ClearForm();
+	alert(JSON.parse(data.oComplaints).Message);
+		}
+});
+	}
+	else{
+	ext = "." + $('#ticketFile').val().split('.').pop();
+
+	var fileBase64 = getBase64(file);
+	}
+
+return false;
+}
+catch(e){
+$("#overlay").hide();
+}
+}
+function UpdateTicket(TicketIdVal){
+TicketId = TicketIdVal;
+$('#updateTicketMdl').modal('toggle');
+$('#updateTicketMdl').modal('show');
+return false;
+
+}
+	function RetrieveTickets(CustomerType){
+
+$("#overlay").show();
+	if (CustomerType==0){
+		if ($("#crNumber").val()=="" && $("#affectedNumber").val()==""){
+		$("#overlay").hide();
+		return false;
+		}
+	var table = '<tbody><tr>                                    <td class="myTicketsHeading">S</td>                                    <td class="myTicketsHeading">Issue Type</td>                                    <td class="myTicketsHeading">Problem Category</td><td class="myTicketsHeading">Problem Type</td>                                    <td class="myTicketsHeading">Created On</td>                                    <td class="myTicketsHeading">Closed On</td>                                    <td class="myTicketsHeading">Status</td>                                    <td class="myTicketsHeading"></td>                                </tr>                            </tbody>';
+	$("#myTickets2").html();
+	$("#myTickets2").html(table);
+		        $.ajax({
+            url: '/api/sitecore/Api/MyTickets?AffectedNumber=' + $("#affectedNumber").val() + '&CustomerId=' + $("#crNumber").val() + '&CustomerType=' + CustomerType + '&language=' + '@lng',
+            type: 'get',
+            success: function (data) {
+			$("#overlay").hide();
+                //$("#problemType").empty().append("<option value='' disabled selected>@Html.T("Select your option")</option>");
+                //$("#issue").empty().append("<option value='' disabled selected>@Html.T("Select your option")</option>")
+               var count = 0;
+                    for (var i = 0; i < JSON.parse(data.oComplaints).RetrieveTicketsResult.Result.length; i++) {
+					count = parseInt(i)+1;
+                        $("#myTickets2").append("<tr><td>" + count + "</td><td><a" + (JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].Status != 0 ? "class='isDisabled'" : "") + " href='javascript:;' " + (JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].Status != 0 ? "" : "onclick='UpdateTicket(\"" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].TicketId + "\")'") + " >" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].Issue.Name + "</a></td><td>" +JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].ProblemCategory.Name + "</td><td>" +JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].ProblemType.Name + "</td><td>" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].RecordDate + "</td><td>" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].ClosureDate + "</td><td>" + (JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].Status == 0 ? "@Html.T("MyTicketsStatusOpen")" : "@Html.T("MyTicketsStatusClosed")") + "</td></tr>" );
+                    }
+
+              
+
+            }
+        });
+	}else{
+	        $.ajax({
+            url: '/api/sitecore/Api/MyTickets?AffectedNumber=' + '@Session["UserMobileNumber"]' + '&CustomerId=' + '@Session["UserQID"]' + '&CustomerType=' + CustomerType + '&language=' + '@lng',
+            type: 'get',
+            success: function (data) {
+$("#overlay").hide();
+                //$("#problemType").empty().append("<option value='' disabled selected>@Html.T("Select your option")</option>");
+                //$("#issue").empty().append("<option value='' disabled selected>@Html.T("Select your option")</option>")
+				var count = 0;
+                    for (var i = 0; i < JSON.parse(data.oComplaints).RetrieveTicketsResult.Result.length; i++) {
+					count = parseInt(i)+1;
+					    $("#myTickets").append("<tr><td>" + count + "</td><td><a" + (JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].Status != 0 ? "class='isDisabled'" : "") + "  href='javascript:;' " + (JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].Status != 0 ? "" : "onclick='UpdateTicket(\"" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].TicketId + "\")'") + " >" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].Issue.Name + "</a></td><td>" +JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].ProblemCategory.Name + "</td><td>" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].ProblemType.Name +"<td>" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].RecordDate + "</td><td>" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].ClosureDate + "</td><td>" + (JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].Status == 0 ? "@Html.T("MyTicketsStatusOpen")" : "@Html.T("MyTicketsStatusClosed")") + "</td></tr>" );
+                    }
+
+              
+
+            }
+        });
+		}
+		}
+  $(document).ready(function(){
+  RetrieveTickets(2);
+  });
+    function getUrlParameter(name) {
+        name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+        var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+        var results = regex.exec(location.search);
+        return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+    };
+
+</script>
+

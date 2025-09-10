@@ -1,0 +1,25 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@{
+
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var PublicationList = Renderingitem.GetMultiListValueItems(Templates.DataSourceSelector.Fields.SelectItem);
+}
+@if (Renderingitem == null || PublicationList == null)
+{
+    return;
+}
+<div class="card">
+    <div class="card-body">
+        <h3 class="news-headline"> @Html.T("MediaCenter")</h3>
+    </div>
+    <ul class="list-group list-group-flush">
+        @foreach (var item in PublicationList)
+        {
+            <li class="list-group-item">
+                <a href="@item.CRAUrl()"><span class="arrow-up"></span>@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle,item)</a>
+            </li>
+        }
+    </ul>
+</div>

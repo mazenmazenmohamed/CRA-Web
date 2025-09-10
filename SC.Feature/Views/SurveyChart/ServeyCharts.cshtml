@@ -1,0 +1,150 @@
+﻿@using Sitecore.Mvc
+@using SC.Common.Extensions
+@model List<SC.Feature.Controllers.SurveyChartController.ServeyOptions>
+
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+@*<div id="donutchart" style="width: 900px; height: 500px;"></div>
+
+
+    <script>
+        google.charts.load("current", { packages: ["corechart"] });
+        google.charts.setOnLoadCallback(drawChart);
+        function drawChart() {
+            var data = google.visualization.arrayToDataTable([
+                ['Task', 'Hours per Day'],
+                ['YES', 11],
+                ['NO', 2],
+                ['May be', 2]
+
+            ]);
+
+            var options = {
+                title: 'My Daily Activities',
+                pieHole: 0.4,
+                pieSliceText: 'value'
+
+            };
+
+            var chart = new google.visualization.PieChart(document.getElementById('donutchart'));
+            chart.draw(data, options);
+        }
+
+    </script>*@
+@if (Model == null)
+{
+    return;
+}
+@{
+    string[] itemsColor = { "blue_circle_bg", "orange_circle_bg", "green_circle_bg" };
+}
+@*<div class="container-fluid pt-5 px-lg-5 animatedParent animateOnce">
+        <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+            <div class="row d-md-flex newsList">
+                <div class="col-xl-9 pr-lg-5">
+                    <div class="survey_block">
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>*@
+<div class="survey_block onetest">
+    <div class="news-desc">
+        @{int counter = 0;}
+        @{int sm = 0;}
+        @foreach (var item in Model)
+        {
+            <div class="survey_item">
+                <h4>@Html.T(item.Name)</h4>
+                <div class="row">
+                    <div class="col-sm-4">
+
+                        @{ int i = 0; }
+                        <script>
+                            var Option@(counter) = [];
+                        </script>
+
+                        @foreach (var sumitem in item.Options)
+                        {
+                            var val1 = sumitem.Value;
+                            sm = sm + val1;
+                        }
+                        @foreach (var itemOption in item.Options)
+                        {
+                            var key = itemOption.Key;
+                            var val = itemOption.Value;
+
+
+                            var GV = (val * 100 / sm);
+                            <script>
+                                var keyvalue = new Object();
+                        keyvalue.Task = '@itemOption.Key';
+                        keyvalue.Data = @itemOption.Value;
+                        Option@(counter).push(keyvalue);
+                            </script>
+                            <div class="chart_numbers"><span class="@itemsColor[i]">@GV%</span><span>@itemOption.Key</span></div>
+                            i++;
+
+                        }
+
+                    </div>
+                    <div class="col-sm-8">
+                        <div class="chart_block" id="@(counter)_Chart" style="width: 100%; height: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+            <script>
+                $(document).ready(function () {
+                    google.charts.load("current", { packages: ["corechart"] });
+                    google.charts.setOnLoadCallback(drawChart@(counter));
+                    function drawChart@(counter)() {
+                        var data = new google.visualization.DataTable();
+                        data.addColumn('string', 'Task');
+                        data.addColumn('number', 'Data');
+                        for (var i = 0; i < Option@(counter).length; i++)
+                        {
+                            data.addRow([Option@(counter)[i].Task, parseInt(Option@(counter)[i].Data)]);
+                        }
+                var options = {
+                            pieHole: 0.4,
+                            pieSliceText: 'value',
+                    legend: 'none',
+                    slices: { 0: { color: '#00698f' }, 1: { color: '#ffa300' }, 2: { color: '#069948' }, 3: { color: '#00698f' }, 4: { color: '#ffa300' }, 5: { color: '#069948' } },
+                    chartArea: { width: 400, height: 300 },
+                    annotations: { alwaysOutside: true }
+                        };
+
+                        var chart = new google.visualization.PieChart(document.getElementById('@(counter)_Chart'));
+                        chart.draw(data, options);
+                    }
+
+                })
+            </script>
+            counter++;
+            sm = 0;
+        }
+
+
+    </div>
+</div>
+@*<script>
+                google.charts.load("current", { packages: ["corechart"] });
+                google.charts.setOnLoadCallback(drawChart);
+                function drawChart() {
+                    var data = google.visualization.arrayToDataTable([
+                        ['Task', ''],
+                        [@key, @val]
+
+                    ]);
+
+                    var options = {
+
+                        pieHole: 0.4,
+                        pieSliceText: 'value'
+                    };
+
+                    var chart = new google.visualization.PieChart(document.getElementById('donutchart'));
+                    chart.draw(data, options);
+                }
+
+    </script>*@

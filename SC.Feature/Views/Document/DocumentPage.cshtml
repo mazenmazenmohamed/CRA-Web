@@ -1,0 +1,243 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@{
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+	
+	int adddays = 0;
+    var ParameterAddDate = RenderingContext.Current.Rendering.Parameters["DateTimeAddDate"];
+    int.TryParse(ParameterAddDate, out adddays);
+}
+
+@{
+
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var DocumentTypeList = Renderingitem.GetMultiListValueItems(Templates.DocumentPage.Fields.DocumentType);
+    var DocumentFocusAreaList = Renderingitem.GetMultiListValueItems(Templates.DocumentPage.Fields.FocusArea);
+    var attacedfilesEn = Renderingitem.GetFileDropAreaFiles(Templates.DocumentPage.Fields.Files, "en");
+    var attacedfilesAr = Renderingitem.GetFileDropAreaFiles(Templates.DocumentPage.Fields.Files, "ar-QA");
+    var pagetitle = Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, page).ToString();
+    var toppadding = 100;
+    if (pagetitle.Length >= 144)
+    {
+        toppadding = 0;
+    }
+    else if (pagetitle.Length < 144 && pagetitle.Length >= 80)
+    {
+        toppadding = 70;
+    }
+    else if (pagetitle.Length < 80)
+    {
+        toppadding = 100;
+    }
+    <style>
+        .carousel-sub {
+            padding-top:@(toppadding)px !important;
+        }
+    </style>
+}
+<style>
+    .downloadBoxes h2.selectd {
+        color: #00698f;
+    }
+</style>
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, page) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(page.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid pt-5 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+            <div class="col-xl-9 pr-lg-5">
+                <div class="news-banner brandBg">
+                    <div class="news-date">
+                        <strong class="h6 d-block">@Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)Renderingitem.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).Day.ToString())</strong>
+                        @Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)Renderingitem.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).ToString("MMMM"))  @Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)Renderingitem.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).Year.ToString()
+                    </div>
+                    <h2 class="h1 banner-headline brandBgLight">@Html.Sitecore().Field(Templates.DocumentPage.Fields.DocumentTitle, Renderingitem)</h2>
+                </div>
+                <div class="row py-4">
+                    <div class="col-md-6">
+                        <div style="font-size: 24px;font-weight: 300;color: #000000;">
+                            @{int DCount = 0; }
+                            @if (DocumentTypeList != null && DocumentTypeList.ToList().Count > 0)
+                            {
+                                <b>
+                                    @Html.T("DocumentType")
+                                </b>
+
+                                foreach (var documenttype in DocumentTypeList)
+                                {
+                                    if (DCount > 0)
+                                    {
+                                        @Html.Raw(", &nbsp;")
+                                    }
+                                    @Html.Sitecore().Field(Templates.Category.Fields.CategoryName, documenttype);
+                                    DCount++;
+                                }
+
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+
+                        <div style="font-size: 24px;font-weight: 300;color: #000000; text-align: right;">
+                            @{int FCount = 0; }
+                            @if (DocumentFocusAreaList != null && DocumentFocusAreaList.ToList().Count > 0)
+                            {
+                                <b>
+                                    @Html.T("FocusArea")
+                                </b>
+
+                                foreach (var FocusArea in DocumentFocusAreaList)
+                                {
+                                    if (FCount > 0)
+                                    {
+                                        @Html.Raw(", &nbsp;")
+                                    }
+                                    @Html.Sitecore().Field(Templates.Category.Fields.CategoryName, FocusArea);
+                                    FCount++;
+                                }
+
+                            }
+
+
+                        </div>
+                    </div>
+                </div>
+                <p class="news-banner-tag m-0 p-0"></p>
+                <h3 class="h4 news-headline">@Html.Sitecore().Field(Templates.DocumentPage.Fields.DocumentShortDescription, Renderingitem)</h3>
+                <div class="news-desc">
+                    @Html.Sitecore().Field(Templates.DocumentPage.Fields.DocumentFullDescription, Renderingitem)
+                </div>
+                @if (attacedfilesEn != null && attacedfilesEn.Count > 0 || attacedfilesAr != null && attacedfilesAr.Count > 0)
+                {
+                    <div class="downloadBoxes">
+                        <section id="tabs">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-xs-12 w-100">
+                                        <nav>
+                                            <div class="nav nav-tabs nav-fill d-inline-flex" id="nav-tab" role="tablist">
+                                                @if (attacedfilesEn != null && attacedfilesEn.Count > 0)
+                                                {
+                                                    <a class="nav-item nav-link active" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true"><h3 class="h2">@Html.T("EnglishDownload")</h3></a>
+                                                }
+                                                @if (attacedfilesAr != null && attacedfilesAr.Count > 0)
+                                                {
+                                                    <a class="nav-item nav-link" id="nav-profile-tab" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false"><h3 class="h2">@Html.T("ArabicDownload")</h3></a>
+                                                }
+                                            </div>
+                                        </nav>
+                                        <div class="tab-content py-3 px-3 px-sm-0" id="nav-tabContent">
+                                            <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+                                                @if (attacedfilesEn != null && attacedfilesEn.Count > 0)
+                                                {
+
+                                                    <div class="row">
+                                                        @foreach (var file in attacedfilesEn)
+                                                        {
+                                                            <div class="col-md-6 d-flex">
+                                                                <div class="col w-100" style="flex: 1;">
+                                                                    <div class="row">
+                                                                        <div class="col-md-9 col-8">
+                                                                            <p class="dateFld">@Sitecore.DateUtil.ToServerTime(file.InnerItem.Created).Day.ToString() @Sitecore.DateUtil.ToServerTime(file.InnerItem.Created).ToString("MMMM") @Sitecore.DateUtil.ToServerTime(file.InnerItem.Created).Year.ToString()</p>
+                                                                            <h4 class="h3"><a aria-label="@Sitecore.DateUtil.ToServerTime(file.InnerItem.Created).Day.ToString() @Sitecore.DateUtil.ToServerTime(file.InnerItem.Created).ToString("MMMM") @Sitecore.DateUtil.ToServerTime(file.InnerItem.Created).Year.ToString(), @(!string.IsNullOrEmpty(file.Title)? file.Title:file.Name) File Download. Size: @file.Size KB" href="@Sitecore.StringUtil.EnsurePrefix('/', Sitecore.Resources.Media.MediaManager.GetMediaUrl(file))" target="_blank">@(!string.IsNullOrEmpty(file.Title)? file.Title:file.Name)</a></h4>
+                                                                        </div>
+                                                                        <div class="col-md-3 col-4">
+                                                                            <div class="whiteFileBox">
+                                                                                <a tabindex="-1" href="@Sitecore.StringUtil.EnsurePrefix('/', Sitecore.Resources.Media.MediaManager.GetMediaUrl(file))" target="_blank">
+                                                                                    <img aria-hidden="true" alt="Document icon" src="/assets/cra/images/DocumentIcon/@(file.Extension.ToLower()).png" />
+                                                                                </a>
+                                                                                <p>@file.Size KB</p>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <p class="mb-0"></p>
+
+                                                                    <div class="colBottomGrad" style=" margin-top: 0; margin-bottom: 0; position: absolute; width: 100%; bottom: 0; margin-left: -15px;"></div>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    </div>
+
+                                                }
+                                            </div>
+                                            <div class="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
+                                                @if (attacedfilesAr != null && attacedfilesAr.Count > 0)
+                                                {
+
+                                                    <div class="row">
+                                                        @foreach (var file in attacedfilesAr)
+                                                        {
+                                                            <div class="col-md-6 d-flex">
+                                                                <div class="col w-100" style="flex: 1;">
+                                                                    <div class="row">
+                                                                        <div class="col-md-9 col-8">
+                                                                            <p class="dateFld">@file.InnerItem.Created.DateofDate() @file.InnerItem.Created.MonthofDate() @file.InnerItem.Created.YearofDate(1)</p>
+                                                                            <h4 class="h3"><a aria-label="@Sitecore.DateUtil.ToServerTime(file.InnerItem.Created).Day.ToString() @Sitecore.DateUtil.ToServerTime(file.InnerItem.Created).ToString("MMMM")  @Sitecore.DateUtil.ToServerTime(file.InnerItem.Created).Year.ToString(), @(!string.IsNullOrEmpty(file.Title) ? file.Title : file.Name) File Download. Size: @file.Size KB" href="@Sitecore.StringUtil.EnsurePrefix('/', Sitecore.Resources.Media.MediaManager.GetMediaUrl(file))" target="_blank">@(!string.IsNullOrEmpty(file.Title) ? file.Title : file.Name)</a></h4>
+                                                                        </div>
+                                                                        <div class="col-md-3 col-4">
+                                                                            <div class="whiteFileBox">
+                                                                                @if (file.Extension == "doc" || file.Extension == "pdf" || file.Extension == "word" || file.Extension == "Xls" || file.Extension == "Xlsx")
+                                                                                {
+                                                                                    <a tabindex="-1" href="@Sitecore.StringUtil.EnsurePrefix('/', Sitecore.Resources.Media.MediaManager.GetMediaUrl(file))" target="_blank"> <img src="/assets/cra/images/DocumentIcon/@(file.Extension.ToLower()).png" /></a>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <a tabindex="-1" href="@Sitecore.StringUtil.EnsurePrefix('/', Sitecore.Resources.Media.MediaManager.GetMediaUrl(file))" target="_blank"> <img src="/assets/cra/images/DocumentIcon/Defultdoc.png" /></a>
+                                                                                }
+                                                                                <p>@file.Size KB</p>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <p class="mb-0"></p>
+                                                                    <div class="colBottomGrad" style=" margin-top: 0; margin-bottom: 0; position: absolute; width: 100%; bottom: 0; margin-left: -15px;"></div>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    </div>
+
+                                                }
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                }
+                @Html.Sitecore().Placeholder("PageDocument")
+            </div>
+            @Html.Sitecore().TrueDynamicPlaceholder("DocumentMediaCenter", true)
+
+        </div>
+    </div>
+    <!-- end .newsSec -->
+</div>
+<!-- end .newsEventBlocks -->
+</div>

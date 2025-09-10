@@ -1,0 +1,33 @@
+/*---- blind class -----*/
+*{background-color: #000000 !important; color: #FFF !important;}
+img, nav a:hover, .sliderBG, .carousel-sub, .news-banner, .craPub, .survey, .col:hover .libImg .newsDate {
+-webkit-filter: grayscale(100%) !important;
+  -moz-filter: grayscale(100%) !important;
+  -ms-filter: grayscale(100%) !important;
+  -o-filter: grayscale(100%) !important;
+  filter: grayscale(100%) !important;
+  filter: gray !important; /* IE 6-9 */
+  filter: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='grayscale'><feColorMatrix type='matrix' values='0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0 0 0 1 0'/></filter></svg>#grayscale");
+}
+a, img, .carousel,  .carousel > *, .carousel-inner, .carousel *, .carousel-caption, nav .headerIcons *, nav .headerIcons > * {background-color: transparent !important; }
+a, div > a, * > a {color: yellow !important;}
+a:hover, div > a:hover, * > a:hover {color: white !important;}
+.mainNav a { background: #000 !important;}
+.dropdown .dropdown-menu, .btn {border: 1px solid #FFF !important; color: #FFF !important; background: #000 !important;}
+.dropdown .dropdown-menu, .dropdown .dropdown-menu .dropdown-item {background-color: #000 !important;}
+a.bright {background-color: yellow !important; border-radius: 50%;}
+.navbar-light .navbar-toggler {background-color: yellow !important;}
+.navbar-light .navbar-toggler-icon {background-color: transparent !important;}
+.news-paging .page-item:first-child .page-link:hover, .news-paging .page-item:last-child .page-link:hover, .newsList .card .list-group-item a:hover, .newsList .card .list-group-item.active > a, .colBottomGrad {
+background: #666666; background: -moz-linear-gradient(left, #666666 0%, #999999 100%); /* FF3.6-15 */
+background: -webkit-linear-gradient(left, #666666 0%,#999999 100%); /* Chrome10-25,Safari5.1-6 */
+background: linear-gradient(to right, #666666 0%,#999999 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#666666', endColorstr='#999999',GradientType=1 ); /* IE6-9 */
+}
+.newsEventBlocks div.col{
+    background: #ffffff;
+    box-shadow: 0px 0px 50px rgba(0,0,0,0.1);
+    margin: 0 20px;
+    padding: 15px;
+	    border: 1px solid #FFF;
+}

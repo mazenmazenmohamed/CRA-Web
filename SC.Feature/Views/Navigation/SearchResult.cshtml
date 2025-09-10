@@ -1,0 +1,250 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@model SC.Feature.Models.SearchResult
+
+@*<table>
+
+
+        @foreach (var searchitem in Model)
+        {
+            var item = searchitem.GetItem();
+            <tr>
+                <td>
+                    <h1><a href="@item.CRAUrl()"> @item.Fields[Templates.PageData.Fields.PageTitle] </a> </h1>
+                    @if (item.Fields[Templates.PageContent.Fields.PageContent].HasValue && !string.IsNullOrWhiteSpace(item.Fields[Templates.PageContent.Fields.PageContent].Value))
+                    {
+                    <p>@Html.Sitecore().FiledWithTruncateAtWord(Templates.PageContent.Fields.PageContent, item, 250)</p>
+                    }
+                </td>
+            </tr>
+        }
+    </table>*@
+@*@Html.Sitecore().TrueDynamicPlaceholder("SearchResultWithFilter", true)*@
+<div class="container-fluid pt-3 px-lg-5">
+    <p class="smallHeading">@Html.T("FilterBy")</p>
+    <div class="filterBox">
+
+        <form class="row align-items-end" action="/search" method="get">
+            <div class="col-xl-4 col-md-6">
+                <div class="form-group row">
+                    <label for="Q" class="col-xl-3 col-form-label text-xl-right">@Html.T("Search")</label>
+                    <div class="col-xl-9">
+                        @*<input type="text" class="form-control" name="Q" placeholder="Type your search here">*@
+                        @Html.TextBoxFor(x => x.Q, new { placeholder = Html.T("Typeyoursearchhere"), @class = "form-control firstSearchField" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6">
+                <div class="form-group row">
+                   @*<label class="col-xl-2 col-form-label text-xl-right">@Html.T("Date")</label>*@
+                    <div class="col-xl-6 col-sm-6">
+						<label for="F"  class="dateFTlabel en" >Date From (DD/MM/YYYY)</label>
+						<label for="F"  class="dateFTlabel ar">تاريخ ل من عند (DD/MM/YYYY)</label>
+                        @Html.TextBoxFor(x => x.F, "{0:dd/mm/yyyy}", new { placeholder = Html.T("From"), @class = "form-control datepicker" })
+                        @*<input type="text" class="form-control datepicker"  data-date-format='dd/mm/yyyy' name="F" id="F"  placeholder="@Html.T("From")">*@
+                    </div>
+                    <div class="col-xl-6 col-sm-6">
+						<label for="T" class="dateFTlabel en">Date To (DD/MM/YYYY)</label>
+						<label for="T" class="dateFTlabel ar">تاريخ إلى (DD/MM/YYYY)</label>
+                        @*<input type="text" class="form-control datepicker" data-date-format='dd/mm/yyyy' name="T" id="T" placeholder="@Html.T("To")">*@
+                        @Html.TextBoxFor(x => x.T, "{0:MM/dd/yyyy}", new { placeholder = Html.T("To"), @class = "form-control datepicker" })
+                    </div>
+            </div></div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="form-group row">
+                    <label for="N" class="col-xl-4 col-form-label text-xl-right">@Html.T("Category")</label>
+                    <div class="col-xl-8">
+                        @*<select class="form-control">
+                                <option value="Focus Area" selected="selected">Select</option>
+                                <option value="Mobile Number Portability">Mobile Number Portability</option>
+                                <option value="Consumer Protection and Fair Trading">Consumer Protection and Fair Trading</option>
+                                <option value="Communications Technology">Communications Technology</option>
+                            </select>*@
+                        @*@Html.DropDownListFor(x => x.N, Model.FocusArea, new { @onchange = "this.form.submit();", @class = "form-control combobox" })*@
+						@Html.DropDownListFor(x => x.N, Model.FocusArea, new {  @class = "form-control combobox" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-1 col-md-6">
+                <label for="sbmtBtn" class="col-12 d-none d-md-block d-xl-none col-form-label"><span class="sr-only">Search</span></label>
+                <button id="sbmtBtn" class="btn btn-light btn-block" type="submit"><span class="fa fa-search"></span>
+				<span class="sr-only">Search</span>
+				</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+<div class="container-fluid py-4 px-lg-5">
+@{
+int countSearch = 0;
+}
+        @foreach (var searchitem in Model.SearchList)
+        {
+			var item = searchitem.GetItem();
+			if (item != null)
+            {
+			                if (Convert.ToString(searchitem.TemplateId) == "{46AF4510-BFAB-4C2C-80B4-83FAB4282911}")
+                {
+					countSearch++;
+                }
+                else if (Convert.ToString(searchitem.TemplateId) == "{D54167B0-AF72-458C-B3A6-808A8E6DB241}")
+                {
+					countSearch++;
+                }
+                else if (Convert.ToString(searchitem.TemplateId) == "{4257616B-DA2C-4B7F-BE0F-455BC6415E4F}")
+                {
+					countSearch++;
+                }
+                else if (Convert.ToString(searchitem.TemplateId) == "{AE803861-EB39-4D3F-A254-401B0C28CD1D}")
+                {
+					countSearch++;
+                }
+                else if (Convert.ToString(searchitem.TemplateId) == "{FF2D4C0F-81A2-4397-9D77-94B75BAA82CF}")
+                {
+				countSearch++;
+                }
+                else if (Convert.ToString(searchitem.TemplateId) == "{E3AFF563-4BDF-4A68-A77A-477760998F58}")
+                {
+					countSearch++;
+                }
+                else if (Convert.ToString(searchitem.TemplateId) == "{58ED6DAC-C6D6-4A83-AE7F-80EED66EC2CC}")
+                {
+					countSearch++;
+                }
+			
+			}
+		}
+    <h1 class="h4 news-headline">@Html.T("SearchResults") (@countSearch)</h1>
+	
+    <div class="searchResultsBlock">
+
+        @foreach (var searchitem in Model.SearchList)
+        {
+            var item = searchitem.GetItem();
+			
+            if (item != null)
+            {
+
+                if (Convert.ToString(searchitem.TemplateId) == "{46AF4510-BFAB-4C2C-80B4-83FAB4282911}")
+                {
+				if (Html.Sitecore().FiledWithTruncateAtWord(Templates.NewsPage.Fields.NewsShortDescription, item, 200).ToString()!=""){
+                    <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                        <p><a href="@item.CRAUrl()">@Html.Sitecore().FiledWithTruncateAtWord(Templates.NewsPage.Fields.NewsShortDescription, item, 200)</a></p>
+                    </div>
+					}
+					else{
+					    <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                    </div>
+					}
+                }
+                else if (Convert.ToString(searchitem.TemplateId) == "{D54167B0-AF72-458C-B3A6-808A8E6DB241}")
+                {
+				if (Html.Sitecore().FiledWithTruncateAtWord(Templates.DocumentPage.Fields.DocumentShortDescription, item, 200).ToString()!=""){
+                    <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                        <p><a href="@item.CRAUrl()">@Html.Sitecore().FiledWithTruncateAtWord(Templates.DocumentPage.Fields.DocumentShortDescription, item, 200)</a></p>
+                    </div>
+					}
+					else{
+					   <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+
+                    </div>
+					}
+                }
+                else if (Convert.ToString(searchitem.TemplateId) == "{4257616B-DA2C-4B7F-BE0F-455BC6415E4F}")
+                {
+				if (Html.Sitecore().FiledWithTruncateAtWord(Templates.Videos.Fields.VideoShortDescription, item, 200).ToString()!=""){
+                    <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                        <p><a href="@item.CRAUrl()">@Html.Sitecore().FiledWithTruncateAtWord(Templates.Videos.Fields.VideoShortDescription, item, 200)</a></p>
+                    </div>
+					}
+					else{
+                    <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                    </div>					
+					}
+                }
+                else if (Convert.ToString(searchitem.TemplateId) == "{AE803861-EB39-4D3F-A254-401B0C28CD1D}")
+                {
+				if(Html.Sitecore().FiledWithTruncateAtWord(Templates.EventPage.Fields.EventShortDescription, item, 200).ToString()!=""){
+                    <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                        <p><a href="@item.CRAUrl()">@Html.Sitecore().FiledWithTruncateAtWord(Templates.EventPage.Fields.EventShortDescription, item, 200)</a></p>
+                    </div>
+					}
+					else{
+					 <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                    </div>
+					}
+                }
+                else if (Convert.ToString(searchitem.TemplateId) == "{FF2D4C0F-81A2-4397-9D77-94B75BAA82CF}")
+                {
+				if(Html.Sitecore().FiledWithTruncateAtWord(Templates.PhotoGallery.Fields.GalleryshortDescription, item, 200).ToString()!=""){
+                    <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                        <p><a href="@item.CRAUrl()">@Html.Sitecore().FiledWithTruncateAtWord(Templates.PhotoGallery.Fields.GalleryshortDescription, item, 200)</a></p>
+                    </div>
+					}
+					else{
+                    <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                    </div>					
+					}
+                }
+                else if (Convert.ToString(searchitem.TemplateId) == "{E3AFF563-4BDF-4A68-A77A-477760998F58}")
+                {
+				if(Html.Sitecore().FiledWithTruncateAtWord(Templates.PressReleases.Fields.PressShortDescription, item, 200).ToString()!=""){
+                    <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                        <p><a href="@item.CRAUrl()">@Html.Sitecore().FiledWithTruncateAtWord(Templates.PressReleases.Fields.PressShortDescription, item, 200)</a></p>
+                    </div>
+					}
+					else{
+                    <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                    </div>					
+					}
+                }
+                else if (Convert.ToString(searchitem.TemplateId) == "{58ED6DAC-C6D6-4A83-AE7F-80EED66EC2CC}")
+                {
+				if(Html.Sitecore().FiledWithTruncateAtWord(Templates.PublicationsPage.Fields.ShortDescription, item, 200).ToString()!=""){
+                    <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                        <p><a href="@item.CRAUrl()">@Html.Sitecore().FiledWithTruncateAtWord(Templates.PublicationsPage.Fields.ShortDescription, item, 200)</a></p>
+                    </div>
+					}
+					else{
+                    <div class="mb-3 pb-1">
+                        <h5><a href="@item.CRAUrl()">@item.Fields[Templates.PageData.Fields.PageTitle]</a></h5>
+                    </div>					
+					}
+                }
+                @*else
+                {
+                    <div class="mb-3 pb-1">
+                        <h5>@item.Fields[Templates.PageData.Fields.PageTitle]</h5>
+                        <p><a href="@item.CRAUrl()">@Html.Sitecore().FiledWithTruncateAtWord(Templates.PageContent.Fields.PageContent, item, 200)</a></p>
+                    </div>
+                }*@
+           
+
+            }
+        }
+    </div>
+</div>
+<script>
+$(document).ready(function(){
+$("#T").attr("data-date-format","dd/mm/yyyy");
+$("#F").attr("data-date-format","dd/mm/yyyy");
+$("div.mb-3.pb-1:empty,a:empty").remove();
+})
+
+</script>

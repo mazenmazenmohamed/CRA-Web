@@ -1,0 +1,22 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@{
+    /**/
+
+
+
+    var RenderingitemPage = Html.Sitecore().CurrentRendering.Item;
+    var Child = RenderingitemPage.Children;
+}
+@Html.Sitecore().Field(Templates.OtherServicesLeftContent.Fields.OtherServicesLeftContent, RenderingitemPage)
+@*@if (Child != null && Child.ToList().Count > 0)
+{
+    foreach (var item in Child.ToList())
+    {
+        @Html.Sitecore().Field(Templates.OtherServicesLeftContent.Fields.OtherServicesLeftContent, item)
+    }
+}*@
+
+
+
+

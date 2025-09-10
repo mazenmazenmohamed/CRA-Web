@@ -1,0 +1,170 @@
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@using Sitecore.Mvc.Helpers;
+@using Sitecore.Data;
+@using Sitecore.Resources.Media;
+@using Sitecore.Data.Fields;
+@using Sitecore.Data.Items;
+@using Sitecore;
+
+@{
+
+    var dataSourceItem = RenderingContext.CurrentOrNull.Rendering.Item;
+    Sitecore.Data.Fields.MultilistField multiselectField = dataSourceItem.Fields[Templates.QualifiedSignatureCreationDesign.Fields.SelectSignatureItemTab];
+    Sitecore.Data.Items.Item[] items = multiselectField.GetItems();
+
+    var counter = 0;
+    var header = "";
+    var collapse = "";
+    var collapse1 = "";
+
+    var Renderingitem = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (Renderingitem == null)
+    { return; }
+    else
+    {
+        if (Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+
+<div class="carousel-sub @(isarlanguare ? "ar_ver" : "")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h2>@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h2>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+
+<div class="container-fluid px-lg-5">
+    <div class="services-main">
+        <div class="business-dicription news-desc">
+            @Html.Sitecore().Field(Templates.PageContent.Fields.PageContent, Renderingitem)
+
+            <div class="faq-section">
+                <div class="accordion" id="accordion1">
+                    @foreach (var item in items)
+                    {
+                        counter = counter + 1;
+                        header = "heading" + counter;
+                        collapse = "collapse" + counter;
+                        collapse1 = "#collapse" + counter;
+                        var expandableClass = counter == 1 ? "true" : "false";
+                        var collapseshowcClass = counter == 1 ? "show" : "";
+                        var backgroundColor = counter != 1 ? "collapsed" : "";
+
+                        <div class="card">
+                            <div class="card-header" id="@header">
+                                <h5 class="mb-0">
+                                    <button class="btn btn-link @backgroundColor" type="button" data-toggle="collapse" data-target="@collapse1" aria-expanded="@expandableClass" aria-controls="@collapse">
+                                        <span>@item.Fields[Templates.QualifiedSignatureCreationDesign.Fields.Name]</span>
+                                        <i class="fa fa-chevron-down"></i>
+                                    </button>
+                                </h5>
+                            </div>
+                            <div id="@collapse" class="collapse @collapseshowcClass" aria-labelledby="@header" data-parent="#accordion1" style="">
+                                <div class="card-body">
+                                    <table class="table ">
+                                        <tr>
+                                            <th>
+                                                @Sitecore.Globalization.Translate.Text("Name")
+                                            </th>
+                                            <td>
+                                                @item.Fields[Templates.QualifiedSignatureCreationDesign.Fields.Name]
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>
+                                                @Sitecore.Globalization.Translate.Text("Applicant")
+                                            </th>
+                                            <td>@item.Fields[Templates.QualifiedSignatureCreationDesign.Fields.Applicant]</td>
+                                        </tr>
+                                        <tr>
+                                            <th colspan="2" class="bg-light">
+                                                @Sitecore.Globalization.Translate.Text("DesignationReport")
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                            <th>
+                                                @Sitecore.Globalization.Translate.Text("Issuer")
+                                            </th>
+                                            <td>@item.Fields[Templates.QualifiedSignatureCreationDesign.Fields.Issuer]</td>
+                                        </tr>
+                                        <tr>
+                                            <th>
+                                                @Sitecore.Globalization.Translate.Text("Reference")
+                                            </th>
+                                            <td>@item.Fields[Templates.QualifiedSignatureCreationDesign.Fields.Reference]</td>
+                                        </tr>
+                                        <tr>
+                                            <th>
+                                                @Sitecore.Globalization.Translate.Text("URL")
+                                            </th>
+                                            <td>
+                                                <a href="@item.LinkFieldUrl(Templates.QualifiedSignatureCreationDesign.Fields.URL)">@item.LinkFieldUrl(Templates.QualifiedSignatureCreationDesign.Fields.URL)</a>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>
+                                                @Sitecore.Globalization.Translate.Text("ExpirationDate")
+                                            </th>
+                                            <td>@item.Fields[Templates.QualifiedSignatureCreationDesign.Fields.ExpirationDate]</td>
+                                        </tr>
+                                        <tr>
+                                            <th>
+                                                @Sitecore.Globalization.Translate.Text("CCCertificationReport")
+                                            </th>
+                                            <td>
+                                                <table class="table table-bordered">
+                                                    <tr>
+                                                        <th> @Sitecore.Globalization.Translate.Text("Reference")</th>
+                                                        <td>
+                                                            @item.Fields[Templates.QualifiedSignatureCreationDesign.Fields.CertificateReference]
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th> @Sitecore.Globalization.Translate.Text("Issuer")</th>
+                                                        <td>
+                                                            @item.Fields[Templates.QualifiedSignatureCreationDesign.Fields.CertificateIssuer]
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>@Sitecore.Globalization.Translate.Text("urlToReport")</th>
+                                                        <td>
+                                                            <a href="@item.LinkFieldUrl(Templates.QualifiedSignatureCreationDesign.Fields.URLtoreport)">@item.LinkFieldUrl(Templates.QualifiedSignatureCreationDesign.Fields.URLtoreport)</a>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>@Sitecore.Globalization.Translate.Text("issuanceDate")</th>
+                                                        <td>
+                                                            @Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)Renderingitem.Fields[Templates.QualifiedSignatureCreationDesign.Fields.Issuancedate]).DateTime).Day.ToString()) @Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)Renderingitem.Fields[Templates.QualifiedSignatureCreationDesign.Fields.Issuancedate]).DateTime).ToString("MMMM")) @Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)Renderingitem.Fields[Templates.QualifiedSignatureCreationDesign.Fields.Issuancedate]).DateTime).Year.ToString())
+
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    </div>

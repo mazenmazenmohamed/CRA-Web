@@ -1,0 +1,90 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@model SC.Feature.Models.CareerFormViewModel
+@{
+
+    Html.EnableClientValidation(true);
+    Html.EnableUnobtrusiveJavaScript(true);
+}
+@using (Ajax.BeginRouteForm(Sitecore.Mvc.Configuration.MvcSettings.SitecoreRouteName, FormMethod.Post, new AjaxOptions { HttpMethod="POST",OnSuccess="appliedSuccess" }, new { enctype = "multipart/form-data" })
+
+)
+
+{
+    <div id="message"></div>
+<div id="applicationDiv">
+    @Html.Sitecore().FormHandler("Career", "CareerForm")
+    <div class="col-sm-6" id="cureerForm">
+
+        <div class="form-group">
+            <label for="exampleInputEmail1">First Name</label>
+            @Html.TextBoxFor(x => Model.FirstName, new { @class = "form-control" })
+            @*@Html.ValidateFor(x => Model.FirstName)*@
+        </div>
+
+    </div>
+    <div class="col-sm-6">
+
+        <div class="form-group">
+            <label for="exampleInputEmail1">Last Name</label>
+            @Html.TextBoxFor(x => Model.LastName, new { @class = "form-control" })
+            @*@Html.ValidateFor(x => Model.LastName)*@
+        </div>
+    </div>
+    <div class="col-sm-6">
+        <div class="form-group">
+            <label for="exampleInputEmail1">Mobile Number</label>
+            @Html.TextBoxFor(x => Model.MobileNumber, new { @class = "form-control" })
+            @*@Html.ValidateFor(x => Model.MobileNumber)*@
+        </div>
+    </div>
+    <div class="col-sm-6">
+
+        <div class="form-group">
+            <label for="exampleInputEmail1">Email</label>
+            @Html.TextBoxFor(x => Model.Email, new { @class = "form-control" })
+            @*@Html.ValidateFor(x => Model.Email)*@
+        </div>
+
+    </div>
+    <div class="col-sm-6">
+        <div class="form-group">
+            <label for="exampleInputEmail1">Experience</label>
+            @Html.TextBoxFor(x => Model.Experience, new { @class = "form-control" })
+            @*@Html.ValidateFor(x => Model.Experience)*@
+        </div>
+    </div>
+    <div class="col-sm-6">
+        <div class="form-group">
+            <label for="exampleFormControlFile1">CV</label>
+            <input type="file" class="form-control-file" name="cv">
+            @*@Html.ValidateFor(x => Model.cv)*@
+        </div>
+
+    </div>
+    <div class="col-sm-12">
+        <div class="form-group">
+            <label for="exampleInputEmail1">Description</label>
+            @Html.TextAreaFor(x => Model.Description, new { @class = "form-control" })
+            @*@Html.ValidateFor(x => Model.Description)*@
+        </div>
+
+    </div>
+    <button type="submit" class="btn btn-primary">Submit</button>
+</div>
+}
+<script>
+    function appliedSuccess(data) {
+        
+        if (data.status) {
+            $("#applicationDiv").hide();
+            $("#message").html(data.Message);
+            setTimeout(function () {
+                window.location.href = "/education-development-institute/vacancies";
+            }, 2000);
+        }
+        else {
+            $("#message").val(data.Message);
+        }
+    }
+</script>

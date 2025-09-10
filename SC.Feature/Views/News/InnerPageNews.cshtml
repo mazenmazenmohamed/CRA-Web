@@ -1,0 +1,28 @@
+﻿@model  IList<Sitecore.Data.Items.Item>
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@if (Model == null)
+{
+    return;
+}
+<h2 class="block__title block-title"><a href="/media-center/news" class="block-title-link">News</a></h2>
+<div class="view view-news view-id-news view-display-id-block_2 view-dom-id-b2fe0acf6017a5c6631081736907826e">
+    <div class="view-content">
+        @foreach (var item in Model)
+        {
+
+            <div class="views-row views-row-1 views-row-odd views-row-first views-row-last">
+                <div class="views-field views-field-title">
+                    <span class="field-content">
+                        <a href="@item.EDIUrl()">@item.Fields[Templates.NewsPage.Fields.NewsTitle]</a>
+                    </span>
+                </div>
+                <div class="field field-name-field-news-published-date field-type-datetime field-label-hidden">
+                    <span class="date-display-single" property="dc:date" datatype="xsd:dateTime" content="@item.Fields[Templates.NewsPage.Fields.PublishedDate]">@item.Fields[Templates.NewsPage.Fields.PublishedDate].DateInDDMMMMYYY()</span>
+                </div>
+            </div>
+
+        }
+    </div>
+</div>

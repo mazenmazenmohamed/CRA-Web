@@ -1,0 +1,57 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@model  SC.Feature.Models.NavigationItems
+@if (Model == null && Model.Items == null)
+{ return; }
+@{
+
+    IList<SC.Feature.Models.NavigationItem> allmenulists = new List<SC.Feature.Models.NavigationItem>();
+    foreach (var item in Model.Items)
+    {
+        allmenulists.Add(item);
+        if (item.Children != null && item.Children.Items.Any())
+        {
+            foreach (var firstchild in item.Children.Items)
+            {
+                allmenulists.Add(firstchild);
+                if (firstchild.Children != null && firstchild.Children.Items.Any())
+                {
+                    foreach (var secondChild in firstchild.Children.Items)
+                    {
+                        allmenulists.Add(secondChild);
+                    }
+                }
+            }
+        }
+    }
+    var totalitm = 0;
+    var counter = 0;
+    if (allmenulists == null || !allmenulists.Any())
+    { return; }
+    else
+    {
+        totalitm = allmenulists.Count;
+    }
+
+}
+<div class="col-md-6 col-lg-4 col-xl-2">
+    <ul>
+        @foreach (var item in allmenulists)
+        {
+
+            if (counter != 0 && counter % 4 == 0)
+            {
+                @Html.Raw("</ul></div>")
+                @Html.Raw("<div class='col-md-6 col-lg-4 col-xl-2'><ul>")
+
+            }
+
+            <li>
+                <a href="@item.Url">@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, item.Item)</a>
+            </li>
+            counter = counter + 1;
+
+        }
+    </ul>
+</div>
+

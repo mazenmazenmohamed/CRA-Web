@@ -1,0 +1,107 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@model  SC.Feature.Models.NavigationItems
+
+@{
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+	var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, page) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(page.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+
+@if (Model.Items != null)
+{
+    <div class="container-fluid pt-4 px-lg-5 animatedParent animateOnce">
+        <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+            <div class="row d-md-flex newsList">
+                <div class="col-xl-12 px-lg-5">
+
+                    <div class="gen-content row">
+                        @foreach (var item in Model.Items)
+                        {
+                            var hasChildren = item.Children != null && item.Children.Items.Any();
+                            var cssClass = "";
+
+                            <div class="col-sm-6 col-md-4 col-xl-3">
+                                <div class="col">
+
+                                    @if (hasChildren)
+                                    {
+                                        cssClass += " dropdown";
+                                    }
+
+                                    @*<li class="menu__item is-expanded first expanded menu-mlid-663 @cssClass">*@
+                                    <ul>
+                                        @if (hasChildren)
+                                        {
+                                            <h2 class="h4">
+                                                <a href="@item.Url">
+                                                    @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, item.Item)<span class="caret"></span>
+                                                </a>
+                                            </h2>
+
+                                            foreach (var subitem in item.Children.Items)
+                                            {
+                                                <li>
+                                                    <a href="@subitem.Url" target="@subitem.Target">@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, subitem.Item)</a>
+                                                    @if (subitem.Children != null && subitem.Children.Items.Any())
+                                                    {
+                                                        <ul class="menu">
+                                                            @foreach (var chilrenitem in subitem.Children.Items)
+                                                            {
+                                                                <li class="menu__item is-leaf first leaf menu-mlid-1417"><a href="@chilrenitem.Url" class="menu__link">@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, chilrenitem.Item)</a></li>
+                                                            }
+                                                        </ul>
+
+                                                    }
+                                                </li>
+                                            }
+
+                                        }
+                                        else
+                                        {
+                                            <h2 class="h4">
+                                                <a class="text-uppercase" href="@item.Url" target="@item.Target">
+                                                    @Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, item.Item)
+                                                </a>
+                                            </h2>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                        }
+                        @Html.Sitecore().Placeholder("PageDocument")
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
+

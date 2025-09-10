@@ -1,0 +1,32 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@{
+    var RenderMediaLinks = Html.Sitecore().CurrentRendering.Item;
+}
+@if (RenderMediaLinks == null)
+{
+    return;
+}
+@{
+
+    var socialLinks = RenderMediaLinks.Children.ToList();
+    var counter = 0;
+}
+
+    @*@Html.Sitecore().TrueDynamicPlaceholder("FooterDownloadOurAPP", true)*@
+    <div class="fooContact text-center">
+        <p>
+        @foreach (var item in socialLinks)
+        {
+            if (counter != 0 && counter % 4 == 0)
+            {
+                @Html.Raw("</p>")
+                @Html.Raw("<p>")
+
+            }
+            <a class="d-inline-block" href="@item.LinkFieldUrl(Templates.SocialMediaLink.Fields.Link)">@Html.Sitecore().ImageField(Templates.SocialMediaLink.Fields.Icon, item)</a>
+            counter = counter + 1;
+        }
+        </p>
+    </div>
+

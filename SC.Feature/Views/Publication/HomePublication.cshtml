@@ -1,0 +1,50 @@
+﻿@model  IList<Sitecore.Data.Items.Item>
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@if (Model == null)
+{
+    return;
+}
+<div class="craPub">
+    <div class="container px-lg-5">
+        <h2 class="fWeightNor fs-36 mb-5">@Html.T("CRApublications")</h2>
+		</div>
+		<div class="container animatedParent animateOnce text-center">
+        <ul id="content-slider" class="content-slider" aria-hidden="true">
+            @foreach (var item in Model)
+            {
+                if (item.GetFile(Templates.PublicationsPage.Fields.UploadDocument) == null)
+                {
+                    <li>
+                        <a class="pubDownload" href="#">@Html.Sitecore().ImageField(Templates.PublicationsPage.Fields.PublicationImage, item)</a>
+                    </li>
+                }
+                else
+                {
+                    var documentList = item.GetFile(Templates.PublicationsPage.Fields.UploadDocument);
+                    <li>
+                        <a class="pubDownload" href="@Sitecore.StringUtil.EnsurePrefix('/', Sitecore.Resources.Media.MediaManager.GetMediaUrl(documentList))" target="_blank">@Html.Sitecore().ImageField(Templates.PublicationsPage.Fields.PublicationImage, item)</a>
+                    </li>
+                }
+
+            }
+        </ul>
+		</div>
+        <div class="container px-lg-5">
+            @{
+                var publications = Sitecore.Context.Database.GetItem("{B1DFF482-FF60-4043-B36A-26BE9424556D}");
+                if (publications != null)
+                {
+                    <a aria-label="Check @Html.T("AllReports")" href="@publications.CRAUrl()" class="btn btn-primary readBtn-white animated pulse">@Html.T("AllReports") &nbsp;&nbsp;&nbsp; <img aria-hidden="true" alt="@Html.T("AllReports")" class="pb-1" src="/assets/cra/images/dropdownBlue.png" /></a>
+
+                }
+                else
+                {
+                    <a aria-label="Check @Html.T("AllReports")" href="" class="btn btn-primary readBtn-white animated pulse">@Html.T("AllReports") &nbsp;&nbsp;&nbsp; <img aria-hidden="true" alt="@Html.T("AllReports")" class="pb-1" src="/assets/cra/images/dropdownBlue.png" /></a>
+
+                }
+            }
+        </div> 
+</div>
+

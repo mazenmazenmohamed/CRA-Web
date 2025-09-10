@@ -1,0 +1,146 @@
+﻿@model SC.Feature.Models.PressReleasesListViewModel
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@{
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+
+	var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+<style>
+    .img-fluid1 {
+        width: 399px;
+        height: 177px;
+    }
+</style>
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, page) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(page.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid pt-3 px-lg-5">
+    <p class="smallHeading">@Html.T("FilterBy")</p>
+    <div class="filterBox">
+
+        <form class="row">
+            <div class="col-xl-4 col-md-6">
+                <div class="form-group row">
+                    <label for="NewsEvent" class="col-xl-4 col-form-label text-xl-right">@Html.T("NewsAndEvent")</label>
+                    <div class="col-xl-8">
+
+                        @Html.DropDownListFor(x => x.NewsEvent, Model.NewsEvent, new { @onchange = "this.form.submit();", @class = "form-control combobox" })
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6">
+                <div class="form-group row">
+                    <label for="FocusArea" class="col-xl-4 col-form-label text-xl-right">@Html.T("FocusArea")</label>
+                    <div class="col-xl-8">
+
+                        @Html.DropDownListFor(x => x.FocusArea, Model.FocusArea, new { @onchange = "this.form.submit();", @class = "form-control combobox" })
+
+                    </div>
+                </div>
+            </div>
+        </form>
+
+    </div>
+</div>
+<div class="container-fluid pt-5 px-lg-5">
+    <div class="no-gutters align-items-stretch newsEventBlocks">
+        <div class="row d-md-flex newsList">
+            @if (Model.PressRelList != null)
+            {
+                foreach (var item in Model.PressRelList)
+                {
+                    var NewsOREvent = item.GetMultiListValueItems(Templates.PressReleases.Fields.NewsOREventType);
+                    var focusitem = item.GetMultiListValueItems(Templates.PressReleases.Fields.FocusArea);
+                    <div class="col-sm-6 col-md-4">
+                        <div class="col newsEventBlocks newsSec" style="min-height: 358px;">
+                            <div class="libImg">
+                                <div class="newsDate"> <span>@Html.T(item.Fields[Templates.PressReleases.Fields.PublishedDate].DateofDate())</span><span>@Html.T(item.Fields[Templates.PressReleases.Fields.PublishedDate].MonthofDate())@Html.T(item.Fields[Templates.PressReleases.Fields.PublishedDate].YearofDate())</span> </div>
+                                <div class="bottom_curve"></div>
+                                @Html.Sitecore().ImageField(Templates.PressReleases.Fields.PressImage, item, cssClass: "img-fluid1")
+                                <div class="newsArrow animated fadeInLeft"> <a tabindex="-1" href="@item.CRAUrl()"><img aria-hidden="true" alt="Press Release Arrow" src="/assets/cra/images/eventArrow.png" /></a> </div>
+                            </div>
+                            <div class="newsTxt">
+                                <h2 class="h5 newsTitle"><a href="@item.CRAUrl()" class="black">
+								<span class="sr-only">@Html.T(item.Fields[Templates.PressReleases.Fields.PublishedDate].DateofDate()), @Html.T(item.Fields[Templates.PressReleases.Fields.PublishedDate].MonthofDate())@Html.T(item.Fields[Templates.PressReleases.Fields.PublishedDate].YearofDate())</span>
+								@Html.Raw(Html.TruncateAtWord(item.Fields[Templates.PressReleases.Fields.PressTitle].Value, 53))</a></h2>
+                                <p>@Html.Raw(Html.TruncateAtWord(item.Fields[Templates.PressReleases.Fields.PressShortDescription].Value, 100))</p>
+                            </div>
+                            <div class="libSection">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        @if (NewsOREvent != null && NewsOREvent.ToList().Count > 0)
+                                        {
+                                            <p>@Html.T("NewsAndEvent")</p>
+                                            <h3 class="h6">
+                                                @foreach (var documenttype in NewsOREvent)
+                                                {
+                                                    @Html.Sitecore().Field(Templates.Category.Fields.CategoryName, documenttype)
+                                                    @Html.T(",")
+                                                }
+                                            </h3>
+                                        }
+                                    </div>
+                                    <div class="col-md-6">
+                                        @if (focusitem != null && focusitem.ToList().Count > 0)
+                                        {
+                                            <p>@Html.T("FocusArea")</p>
+                                            <h3 class="h6">
+                                                @foreach (var FocusArea in focusitem)
+                                                {
+                                                    @Html.Sitecore().Field(Templates.Category.Fields.CategoryName, FocusArea)
+                                                    @Html.T(",")
+                                                }
+                                            </h3>
+                                        }
+                                    </div>
+                                </div>
+                                <p class="libInfo">@Html.Sitecore().Field(Templates.PressReleases.Fields.PressShortDescription, item)</p>
+                            </div>
+                        </div>
+                        <div class="colBottomGrad"></div>
+                    </div>
+                }
+            }
+        </div>
+        <!-- end .newsSec -->
+
+        @if (Model.TotlaPage > 1)
+        {<div class="news-paging">
+                <nav aria-label="Page navigation example">
+
+                    @{Html.RenderPartial("_Paging", Model);}
+
+                </nav>
+            </div>
+        }
+
+
+    </div>
+    <!-- end .newsEventBlocks -->
+</div>

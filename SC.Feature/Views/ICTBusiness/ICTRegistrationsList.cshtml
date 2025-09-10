@@ -1,0 +1,60 @@
+﻿
+    <div class="container mt-5">
+        <h2 class="mb-4">Submitted Registrations</h2>
+        <div id="resultTable"></div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            //const qid = sessionStorage.getItem("QID");
+            const qid = "@Session["QID"]";
+
+            if (!qid) {
+                $("#resultTable").html("<div class='alert alert-danger'>No QID found in session.</div>");
+                return;
+            }
+
+            $.ajax({
+                url: `/api/sitecore/ICTAPI/ListRegistrationsByQid?qid=${encodeURIComponent(qid)}`,
+                method: "GET",
+                success: function (response) {
+                    if (!response || !response.value || response.value.length === 0) {
+                        $("#resultTable").html("<div class='alert alert-warning'>No registrations found for your QID.</div>");
+                        return;
+                    }
+
+                    let rows = response.value.map(r => `
+                        <tr>
+                            <td>${r.cra_companyregistrationid}</td>
+                            <td>${r.cra_companynameen || ''}</td>
+                            <td>${r.cra_firstname || ''}</td>
+                            <td>${r.cra_lastname || ''}</td>
+                            <td>${r["statuscode@OData.Community.Display.V1.FormattedValue"] || r.statuscode}</td>
+                            <td><a href='/Services/ICT-Business/ICT-Business-Registration-Form?registrationId=${r.cra_companyregistrationid}'>Edit</a></td>
+                        </tr>`).join('');
+
+                    $("#resultTable").html(`
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Registration ID</th>
+                                    <th>Company Name</th>
+                                    <th>First Name</th>
+                                    <th>Last Name</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    `);
+                },
+                error: function (xhr) {
+                    $("#resultTable").html(`<div class='alert alert-danger'>Error: ${xhr.responseText}</div>`);
+                }
+            });
+        });
+    </script>
+
+

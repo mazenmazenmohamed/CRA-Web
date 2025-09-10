@@ -1,0 +1,43 @@
+﻿@model SC.Feature.Models.ICTWebinarsVideosModel
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@using Sitecore.Mvc
+@if (Model == null)
+{
+    return;
+}
+
+@{var page = Html.Sitecore().CurrentRendering.Item; }
+<div class="container-fluid pt-4 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+            <div class="col-xl-12 pr-lg-5">
+                @foreach (var item in Model.ICTWebinarsVideosList)
+                {
+                    <div class=" row mb-5">
+                        <div class="col-lg-8">
+                            <h4 class="color-brand">@Html.Raw(item.Fields[Templates.ICTWebinarsVideoPage.Fields.VideoTitle].Value)</h4>
+                            @Html.Raw(item.Fields[Templates.ICTWebinarsVideoPage.Fields.VideoDescription].Value)
+                        </div>
+                        @{
+                            var MediaFile = (Sitecore.Data.Fields.LinkField)item.Fields[Templates.ICTWebinarsVideoPage.Fields.VideoLink];
+                        }
+                            <div class="col-lg-4">
+                                <div class="embed-responsive embed-responsive-16by9">
+                                    <iframe width="100%" height="100%" src="@MediaFile.GetFriendlyUrl()" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                </div>
+                            </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+@if (Model.TotlaPage > 1)
+{<div class="news-paging">
+        <nav aria-label="Page navigation example">
+            @{Html.RenderPartial("_Paging", Model);}
+        </nav>
+    </div>
+}
+

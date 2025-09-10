@@ -1,0 +1,10 @@
+﻿@using Sitecore.Mvc
+@model Sitecore.Mvc.Presentation.RenderingModel
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@using SC.Feature.Repositories
+<form class="form-inline my-2 my-lg-0 position-relative header-form-inline" action="/search">
+	<label for="headerSearch" class="sr-only">Search</label>
+    <input id="headerSearch" class="form-control mr-sm-2 headerSearch" name="q" type="search" placeholder="@Html.T("Search")">
+	<button type="submit" class="btn headerSearchBtn"><span class="sr-only">Search</span><i aria-hidden="true" class="fa fa-search"></i></button>
+</form>

@@ -1,0 +1,53 @@
+﻿@model  IList<Sitecore.Data.Items.Item>
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@if (Model == null)
+{
+    return;
+}
+<h2 class="block__title block-title"><a href="/media-center/news" class="block-title-link">News</a></h2>
+<div class="view view-news view-id-news view-display-id-block_1 view-dom-id-0cb93a1cac43852a3d5f2699180c735f">
+    <div class="NewsSlider">
+        <ul class="slides">
+            @foreach (var item in Model)
+            {
+                <li>
+                    <div class="view-header">
+                        <p>@Html.Sitecore().ImageField(Templates.NewsPage.Fields.NewsImage, item)</p>
+                    </div>
+                    <div class="view-content ">
+                        <div class="views-row views-row-1 views-row-odd views-row-first views-row-last">
+                            <div class="views-field views-field-title">
+                                <span class="field-content">
+                                    <a href="@item.EDIUrl()">@item.Fields[Templates.NewsPage.Fields.NewsTitle]</a>
+                                </span>
+                            </div>
+                            <div class="field field-name-field-news-published-date field-type-datetime field-label-hidden">
+                                <span class="date-display-single" property="dc:date" datatype="xsd:dateTime" content="@item.Fields[Templates.NewsPage.Fields.PublishedDate]">@item.Fields[Templates.NewsPage.Fields.PublishedDate].DateInDDMMMMYYY()</span>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+</div>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $('.NewsSlider').flexslider({
+            animation: "slide",
+            animationLoop: false,
+            pausePlay: false,
+            mousewheel: true,
+            touch: true,
+            controlNav: false,
+            directionNav: false,
+            rtl: true,
+
+
+        });
+
+    });
+</script>

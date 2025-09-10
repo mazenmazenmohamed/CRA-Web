@@ -1,0 +1,94 @@
+﻿
+@using SC.Common.Extensions;
+@using SC.Common.Infrastructure;
+@using Sitecore.Data;
+@{
+    /**/
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+
+}
+<div class="carousel-sub @(isarlanguare ? "ar_ver" : "")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h2>@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h2>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid px-lg-5">
+    <div class="services-main">
+        <div class="services-list">
+            <div class="services-details">
+                <div class="row " style="display:none">
+                    <div class="col-md-3">
+                        <div class="eventTitle mb-4">@Html.T("ICT_ICTBusiness")</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="eventTitle mb-4">@Html.T("ICT_General")</div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-xl-6 col-container">
+                        <div class="card">
+                            <div class="card-body">
+                                @Html.Sitecore().Field("Details", Renderingitem)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-container">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="eventTitle">@Html.T("ICT_Classification_Related_Page")</div>
+                                <ul class="list-group list-group-flush mb-3">
+                                    @{
+                                        var relatedPage = ((Sitecore.Data.Fields.MultilistField)Renderingitem.Fields["Related Page"]).GetItems();
+
+                                        for (int i = 0; i < relatedPage.Length; i++)
+                                        {
+
+                                            var document = Sitecore.Context.Database.GetItem(new Sitecore.Data.ID(relatedPage[i].ID.Guid));
+                                            <li class="list-group-item">
+                                                <a href="@document.Url()">@relatedPage[i].Fields["NavigationTitle"].Value</a>
+                                            </li>
+
+                                        }
+                                    }
+                                </ul>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-container">
+                        <div class="card">
+                            <div class="card-body">
+
+                                @Html.Sitecore().Field("Contact Details", Renderingitem)
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

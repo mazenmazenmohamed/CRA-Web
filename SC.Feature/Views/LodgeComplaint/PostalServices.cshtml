@@ -1,0 +1,1532 @@
+﻿@using SC.Common.Extensions;
+@using SC.Common.Infrastructure;
+@using Sitecore.Data;
+@using Sample35;
+@{
+    string[] keys = Request.Form.AllKeys;
+
+    for (int i = 0; i < keys.Length; i++)
+    {
+        Session[keys[i]] = Request.Form[keys[i]];
+    }
+
+    Session["LoggedIn"] = "false";
+    if (Session["UserMobileNumber"] != null)
+    {
+        Session["LoggedIn"] = "true";
+    }
+
+}
+<style>
+    .buttonbox {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%)
+    }
+
+    .spinner-button {
+        border: 2px solid #000;
+        display: inline-block;
+        padding: 8px 20px 9px;
+        font-size: 12px;
+        color: #000;
+        background-color: transparent
+    }
+
+    .btn-primary:disabled {
+        color: #fff;
+        background-color: #000;
+        border-color: #000
+    }
+
+    .spinner-button:hover {
+        background-color: #000;
+        border: 2px solid #000;
+        color: #fff
+    }
+
+    .spinner-button i {
+        color: #fff
+    }
+
+    .spinner-button:hover i {
+        color: #fff
+    }
+
+    .fa {
+        color: #fff
+    }
+
+        .fa:hover {
+            color: #fff
+        }
+</style>
+@{
+    /**/
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+
+}
+@{
+    var TicketType = Sitecore.Context.Database.Items.GetItem("{27B6A2BF-42BF-424A-A4BE-ACAFDF8E8D85}");
+    var ProblemType = Sitecore.Context.Database.Items.GetItem("{1CE76BEB-B0DB-4CDF-A731-26DEC10E8E31}");
+    var CustomerType = Sitecore.Context.Database.Items.GetItem("{78865237-B81F-474D-BB43-E8AD9648C66F}");
+    var SPChannel = Sitecore.Context.Database.Items.GetItem("{2390CF8E-9372-4CA9-8B73-3C92310877C6}");
+    var ComplaintStatus = Sitecore.Context.Database.Items.GetItem("{84511FAD-27AD-4055-8DB2-AF457E93427F}");
+    var RenderingitemPage = Html.Sitecore().CurrentRendering.Item;
+    var lng = Sitecore.Context.Language;
+    var loginUrlRedirect = "window.location.href='https://naslogin.crastaging.com/SingleSignOn.aspx?lang=" + lng.ToString().Replace("-QA", "") + "&service=3'";
+}
+
+
+<script src="https://www.google.com/recaptcha/api.js"></script>
+<script type="text/javascript" src="~/assets/cra/js/moment.js"></script>
+<script src="~/assets/cra/js/momentjs-business.js"></script>
+<style>
+    #overlay {
+        background: #ffffff;
+        color: #666666;
+        position: fixed;
+        height: 100%;
+        width: 100%;
+        z-index: 5000;
+        top: 0;
+        left: 0;
+        float: left;
+        text-align: center;
+        padding-top: 25%;
+        opacity: .80;
+    }
+
+    .spinner {
+        margin: 0 auto;
+        height: 64px;
+        width: 64px;
+        animation: rotate 0.8s infinite linear;
+        border: 5px solid firebrick;
+        border-right-color: transparent;
+        border-radius: 50%;
+    }
+
+    @@keyframes rotate {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+<div id="overlay" style="display:none">
+    <div class="spinner"></div>
+</div>
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h2>@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h2>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid pt-4 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+            <div class="col-xl-9">
+                <h2 class="headline">@Html.Sitecore().Field(Templates.PageContent.Fields.HeaderTitle, page)</h2>
+            </div>
+            <div class="col-xl-9">
+                <hr>
+                <div class="news-desc">
+                    <div style="display:@(HttpContext.Current.Session["LoggedIn"].ToString() == "true" ? "none" : "block")">@Html.Sitecore().Field(Templates.PageContent.Fields.PageContent, page)</div>                    <div class="card mb-4" style="background:none !important;">
+                        <form>
+                            <input value="@Html.T("NAS Login")" style="display:@(HttpContext.Current.Session["LoggedIn"].ToString() == "true" ? "none" : "block")" type="button" class="btn btn-primary" onclick="location.href='https://nasloginstg.cra.gov.qa/SingleSignOn.aspx?lang=@lng.ToString().Replace("-QA","")&service=3'">
+                            <input value="@Html.T("NAS Logout")" style="display:@(HttpContext.Current.Session["LoggedIn"].ToString() == "true" ? "block" : "none" )" type="button" class="btn btn-primary" onclick="sessionStorage.clear();location.href='@Url.Action("LogoutHandler", "LodgeComplaint")'">
+                        </form>
+                    </div>
+                    <div class="ConsumersComplaint" style="display:@(HttpContext.Current.Session["LoggedIn"].ToString() == "true" ? "block" : "none")">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-12">
+
+                                    <div class="selected-complaint" id="Menu1">
+
+                                        <div class="card">
+                                            <div class="card-body">
+                                                    <a href="~/Complaints/Main-Page">
+                                                        <i class="fa fa-angle-left"></i> @Html.T("Forms_Main_Page")
+                                                    </a>
+                                                    <ul class="nav nav-pills mb-3" id="pills-tab2" role="tablist">
+                                                        <li class="nav-item">
+                                                            <button class="nav-link active" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">
+                                                                <i class="fa fa-file-text" aria-hidden="true"></i> @Html.T("Service Request")
+                                                            </button>
+                                                        </li>
+                                                        <li class="nav-item">
+                                                            <button class="nav-link" id="pills-contact-tab" data-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">
+                                                                <i class="fa fa-ticket" aria-hidden="true"></i>@Html.T("My Tickets")
+                                                            </button>
+                                                        </li>
+                                                    </ul>
+                                                    <div class="tab-content" id="pills-tabContent2">
+                                                        <div class="tab-pane fade show active" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
+                                                            <form id="complaintForm" onsubmit='@(Session["LoggedIn"] == "true" ? "return CreateTicket(); return false;" : "return false;")' @(Session["LoggedIn"] != "true" ? "novalidate" : "" )>
+                                                                <div class="row">
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="ticketType">@Html.T("Ticket Type")</label>
+                                                                            <select required id="ticketType" class="form-control">
+                                                                                <option value="" disabled selected>@Html.T("Select your option")</option>
+                                                                                @foreach (Sitecore.Data.Items.Item item in TicketType.GetChildren())
+                                                                                {
+                                                                                    <option value="@item.Fields["Value"]">
+                                                                                        @item.Fields["Title"]
+                                                                                    </option>
+                                                                                }
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6" style="display:none">
+                                                                        <div class="form-group">
+                                                                            <label for="serviceAccountType">@Html.T("Service Account Type")</label>
+                                                                            <select id="serviceAccountType" class="form-control">
+                                                                                <option value="" disabled selected>@Html.T("Select your option")</option>
+                                                                                <option value="Postal">@Html.T("Postal")</option>
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="postalServiceProvider">@Html.T("Postal Service Provider")</label>
+                                                                            <select required id="postalServiceProvider" class="form-control">
+                                                                                <option value="" disabled selected>@Html.T("Select your option")</option>
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="problemType">@Html.T("Problem Type")</label>
+                                                                            <select required id="problemType" class="form-control" onchange="PopulateIssue();">
+                                                                                <option value="" disabled selected>@Html.T("Select your option")</option>
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="issue">@Html.T("Issue")</label>
+                                                                            <select required id="issue" class="form-control">
+                                                                                <option value="" disabled selected>@Html.T("Select your option")</option>
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-check checkbox complaint mt-1 pt-4">
+                                                                            <input type="checkbox" class="form-check-input" id="specialNeedsCustomer" name="specialNeedsCustomer" value="1">
+                                                                            <label class="form-check-label" for="exampleCheck1">@Html.T("Special Needs Customer")</label>
+                                                                        </div>
+
+                                                                    </div>
+                                                                    <div class="col-md-6" id="divSpecialNeedsRegistrationNumber" style="display:none;">
+                                                                        <div class="form-group">
+                                                                            <label for="specialNeedsRegistrationNumber">@Html.T("Special Needs Registration Number")</label>
+                                                                            <input type="text" id="specialNeedsRegistrationNumber" class="form-control">
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="shipmentSourceCountry">@Html.T("Shipment Source Country")</label>
+                                                                            <select required id="shipmentSourceCountry" class="form-control">
+                                                                                <option value="" disabled selected>@Html.T("Select your option")</option>
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="shipmentTrackingNumber">@Html.T("Shipment Tracking Number")</label>
+                                                                            <input type="text" id="shipmentTrackingNumber" class="form-control" required>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="serviceProviderComplaintStatus">@Html.T("Service Provider Complaint Status")</label>
+                                                                            <select required id="serviceProviderComplaintStatus" class="form-control">
+                                                                                <option value="" disabled selected>@Html.T("Select your option")</option>
+                                                                                @foreach (Sitecore.Data.Items.Item item in ComplaintStatus.GetChildren())
+                                                                                {
+                                                                                    <option value="@item.Fields["Value"]">
+                                                                                        @item.Fields["Title"]
+                                                                                    </option>
+                                                                                }
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="complaintDate">@Html.T("Date of Complaint with the Service Provider")</label>
+                                                                            <input type="date" id="complaintDate" class="form-control" required onchange="checkComplaintDate()">
+                                                                            <span style="color:red;display:none" id="dateComplaint10DaysGrace">@Html.T("POSTAL_10 days grace")</span>
+                                                                            <span style="color:red;display:none" id="dateComplaint8DaysGrace">@Html.T("POSTAL_8 days grace")</span>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="spComplaintChannel">@Html.T("SP Complaint Channel")</label>
+                                                                            <select required id="spComplaintChannel" class="form-control">
+                                                                                <option value="" disabled selected>@Html.T("Select your option")</option>
+                                                                                @foreach (Sitecore.Data.Items.Item item in SPChannel.GetChildren())
+                                                                                {
+                                                                                    <option value="@item.Fields["Value"]">
+                                                                                        @item.Fields["Title"]
+                                                                                    </option>
+                                                                                }
+                                                                            </select>
+                                                                            <label style="color:green"><i>@Html.T("SP Channel")</i></label>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="exampleInputEmail1">@Html.T("Customer Type")</label>
+                                                                            <select class="form-control" aria-label="Default select example" id="customerType" required onchange="addToSS(this);CustomerType();">
+                                                                                <option value="" disabled selected>@Html.T("Select your option")</option>
+                                                                                @foreach (Sitecore.Data.Items.Item item in CustomerType.GetChildren())
+                                                                                {
+                                                                                    <option value="@item.Fields["Value"]">
+                                                                                        @item.Fields["Title"]
+                                                                                    </option>
+                                                                                }
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6" id="divCRNumber" style="display:none">
+                                                                        <div class="form-group">
+                                                                            <label for="">@Html.T("CR Number")</label>
+                                                                            <input type="number" class="form-control" aria-describedby="emailHelp" placeholder="" id="crNumber" required onchange="addToSS(this);">
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6" id="divCorporateName" style="display:none">
+                                                                        <div class="form-group">
+                                                                            <label for="">@Html.T("Corporate Name")</label>
+                                                                            <input type="text" class="form-control" placeholder="" aria-describedby="emailHelp" required id="corporateName" required onchange="addToSS(this);">
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6 complaint">
+                                                                        <label>@Html.T("Did You Complain Your Service Provider")</label>
+                                                                        <div class="form-check radio-input">
+                                                                            <input class="form-check-input" type="radio" required name="complainServiceProvider" value="1" onchange="ComplainServiceProvider();">
+                                                                            <label class="form-check-label" for="flexRadioDefault1">@Html.T("POSTAL_Yes")</label>
+                                                                        </div>
+                                                                        <div class="form-check radio-input">
+                                                                            <input class="form-check-input" type="radio" required name="complainServiceProvider" value="2" onchange="ComplainServiceProvider();">
+                                                                            <label class="form-check-label" for="flexRadioDefault2">@Html.T("POSTAL_No")</label>
+                                                                        </div>
+                                                                        <span style="color:red;display:none" id="serviceProviderMsgNo">@Html.T("POSTAL_Service Provider Postal No Msg")</span>
+
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="spComplaintReferenceNumber">@Html.T("SP Complaint Reference Number")</label>
+                                                                            <input type="text" id="spComplaintReferenceNumber" class="form-control">
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="contactNumber">@Html.T("Contact Number")</label>
+                                                                            <input type="tel" id="contactNumber" class="form-control" required>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <div class="form-group">
+                                                                            <label for="identificationNumber">@Html.T("Identification Number")</label>
+                                                                            <input type="text" id="identificationNumber" class="form-control" readonly value="@Session["UserQID"]">
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-12">
+                                                                        <div class="form-group">
+                                                                            <label for="problemDescription">@Html.T("Problem Description")</label>
+                                                                            <textarea required id="problemDescription" class="form-control" rows="5"></textarea>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-12">
+                                                                        <button id="btnSubmitComplaint" @(Session["LoggedIn"] != "true" ? "onclick=" + @loginUrlRedirect : "" ) name="btnSubmitComplaint" class="btn btn-primary btn-lg g-recaptcha"
+                                                                                data-sitekey="6LcHdK8ZAAAAAPfL8yDPIykzbT3juYtWXpzelXHQ"
+                                                                                @(Session["LoggedIn"] == "true" ? "data-callback=onSubmit" : "")
+                                                                                @(Session["LoggedIn"] == "true" ? "data-action=submit" : "")>
+                                                                            @Html.T("Submit Complaint")
+                                                                        </button>
+                                                                        <input type="submit" id="hdSubmit" style="display:none;" />
+                                                                    </div>
+                                                                </div>
+                                                            </form>
+                                                        </div>
+                                                        <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
+                                                            <div class="table-responsive my-ticket">
+                                                                <table class="table  table-bordered" id="myTickets">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th scope="col">@Html.T("MyTicketsClosedOn")</th>
+                                                                            <th scope="col">@Html.T("MyTicketsProblemType")</th>
+                                                                            <th scope="col">@Html.T("MyTicketsStatus")</th>
+                                                                            <th scope="col">@Html.T("MyTicketsViewTicketDetails")</th>
+                                                                            <th scope="col">@Html.T("MyTicketsFollowUp")</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                            <div class="news-paging p-0">
+                                                                <nav aria-label="Page navigation example">
+                                                                    <ul class="pagination justify-content-center">
+                                                                        <li class="page-item"><a class="page-link" href="?page=5"><i aria-hidden="true" class="material-icons">chevron_left</i><span class="sr-only">Previous Page</span></a></li>
+                                                                        <li class="page-item"><a class="page-link" href="?page=1"><span class="sr-only">Page</span> 1</a></li>
+                                                                        <li class="page-item"><a class="page-link" href="?page=2"><span class="sr-only">Page</span> 2</a></li>
+                                                                        <li class="page-item"><a class="page-link" href="?page=3"><span class="sr-only">Page</span> 3</a></li>
+                                                                        <li class="page-item active"><a class="page-link" href="javascript:void(0);"><span class="sr-only">Current Page</span> 4</a></li>
+                                                                        <li class="page-item"><a class="page-link" href="?page=7"><span class="sr-only">Page</span> 5</a></li>
+                                                                        <li class="page-item"><a class="page-link" href="?page=7"><i aria-hidden="true" class="material-icons">chevron_right</i><span class="sr-only">Next Page</span></a></li>
+                                                                    </ul>
+                                                                </nav>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Modal -->
+                <div id="modalDetails">
+
+                </div>
+                <div id="updateTicketMdl" class="modal fade UpdateModalTicket" role="dialog">
+
+                    <div class="modal-dialog">
+                        <!-- Modal content-->
+                        <div class="modal-content">
+                            <div class="modal-header border-0 me-auto">
+
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body pt-0">
+                                <form id="frmUpdate" name="frmUpdate" enctype="multipart/form-data" method="post" onsubmit="return PostUpdateTicket();">
+                                    <input type="hidden" id="applicationId" />
+                                    <div class="form-row">
+                                        <div class="col-lg-14">
+                                            <div class="form-group col-lg-12 mb-3">
+                                                <span>@Html.T("Ticket_Description")</span>
+                                                <textarea type="number" class="form-control form-control-lg" id="ticketDescription" rows="6" cols="60"></textarea>
+                                            </div>
+                                            <div class="form-group col-lg-12">
+                                                <span>@Html.T("Ticket_Attachment")</span>
+                                                <input class="form-control form-control-lg" type="file" id="ticketFile" name="ticketFile">
+                                            </div>
+                                            <div class="form-group col-lg-12">
+                                                <div>
+                                                    <div class="grecaptcha-badge" data-style="bottomright">
+                                                        <div class="grecaptcha-logo">
+                                                            <iframe title="reCAPTCHA" src="https://www.google.com/recaptcha/api2/anchor?ar=1&amp;k=6LcHdK8ZAAAAAPfL8yDPIykzbT3juYtWXpzelXHQ&amp;co=aHR0cHM6Ly93d3cuY3JhLmdvdi5xYTo0NDM.&amp;hl=en&amp;v=Gg72x2_SHmxi8X0BLo33HMpr&amp;size=invisible&amp;sa=submit&amp;cb=q2v22b6dk5y1" width="256" height="60" role="presentation" name="a-897skoif6oqa" frameborder="0" scrolling="no" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation allow-modals allow-popups-to-escape-sandbox"></iframe>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="text-center mt-4 w-100">
+                                                    <button id="btnUpdate" class="btn-brand " data-callback="onSubmit" data-action="submit"> Update </button>
+                                                </div>
+
+                                                <input type="submit" id="hdSubmit" style="display:none;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            @Html.Sitecore().TrueDynamicPlaceholder("OtherServices", true)
+            @*<div class="col-xl-3">
+                    <div class="row">
+                        <div class="col-sm-6 col-xl-12">
+
+                        </div>
+                    </div>
+                </div>*@
+        </div>
+        <!-- end .newsSec -->
+    </div>
+    <!-- end .newsEventBlocks -->
+</div>
+<script src="/assets/cra/js/custom.js"></script>
+<script src="/assets/cra/js/jquery.twbsPagination.js"></script>
+<script type="text/javascript">
+    var ticketNumber = "";
+    function checkComplaintDate() {
+        const input = document.getElementById("complaintDate");
+        const checkbox = document.getElementById("specialNeedsCustomer");
+        const selectedDate = new Date(input.value);
+        const today = new Date();
+
+        selectedDate.setHours(0, 0, 0, 0);
+        today.setHours(0, 0, 0, 0);
+
+        const diffTime = selectedDate - today;
+        const diffDays = Math.abs(Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+        const grace10 = document.getElementById("dateComplaint10DaysGrace");
+        const grace8 = document.getElementById("dateComplaint8DaysGrace");
+
+        // Hide both spans initially
+        grace10.style.display = "none";
+        grace8.style.display = "none";
+
+        // Apply logic based on checkbox and days difference
+        if (checkbox.checked && diffDays <= 8) {
+            grace8.style.display = "inline";
+            $("#btnSubmitComplaint").prop("disabled", "disabled");
+        } else if (!checkbox.checked && diffDays <= 10) {
+            grace10.style.display = "inline";
+            $("#btnSubmitComplaint").prop("disabled", "disabled");
+        }
+        else {
+            grace10.style.display = "none";
+            grace8.style.display = "none";
+            $("#btnSubmitComplaint").removeAttr("disabled");
+        }
+    }
+    function SetApplicationId(applicationId) {
+        ticketNumber = applicationId;
+    }
+    function PostUpdateTicket() {
+        try {
+            $("#overlay").show();
+            var Description = $("#ticketDescription").val();
+            $("#btnUpdate").prop("disabled", true);
+            if ($('#ticketFile')[0].files[0] == null && Description == "") {
+                alert("Please add a comment or attach a file");
+                $("#overlay").hide();
+                $("#btnUpdate").prop("disabled", false);
+                return false;
+            }
+            $("#btnUpdate").prop("disabled", true);
+            if ($('#ticketFile')[0].files[0] != null) {
+
+                var fileSize = $('#ticketFile')[0].files[0].size / 1024 / 1024;
+                if (fileSize > 20) {
+                    alert("File Size exceeded the maximum allowed size (20 MBs)");
+                    $("#btnUpdate").prop("disabled", false);
+                    $("#overlay").hide();
+                    return false;
+                }
+                var fileExtension = ['docx', 'pdf', 'png', 'jpg', 'jpeg'];
+                if ($.inArray($('#ticketFile').val().split('.').pop().toLowerCase(), fileExtension) == -1) {
+                    alert("Invalid file extension");
+                    $("#btnUpdate").prop("disabled", false);
+                    $("#overlay").hide();
+                    return false;
+                }
+                fileName = $('#ticketFile').val();
+                var file = document.querySelector('#ticketFile').files[0];
+            }
+            var Description = $("#ticketDescription").val();
+            // Create a FormData object to store the file and other data
+            var formData = new FormData();
+            formData.append("file", file);
+            formData.append("ticketNumber", ticketNumber);
+            formData.append("body", Description);
+
+
+            $.ajax({
+                url: '/api/sitecore/Api/UpdateTicket',
+                type: 'post',
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (data) {
+                    $("#overlay").hide();
+                    $("#btnUpdate").prop("disabled", false);
+                    $('#updateTicketMdl').modal('hide');
+                    ClearForm();
+                    alert("Successfully updated.");
+                },
+                error: function (error) {
+                    console.log("Error updating: " + error);
+                }
+            });
+
+            return false;
+        }
+        catch (e) {
+            $("#overlay").hide();
+        }
+    }
+    function ClearForm() {
+
+        $("#ticketDescription").val("");
+        $("#ticketFile").val(null);
+
+    }
+
+    var fileName = "";
+    var ext = "";
+    function setPagination() {
+        pageSize = 10;
+        pagesCount = $("#myTickets tbody tr").length;
+        var totalPages = Math.ceil(pagesCount / pageSize);
+        $('.pagination').twbsPagination({
+            totalPages: totalPages,
+            visiblePages: 5,
+            first: '',
+            prev: '<i aria-hidden="true" class="material-icons">chevron_left</i>',
+            next: '<i aria-hidden="true" class="material-icons">chevron_right</i>',
+            last: '',
+            onPageClick: function (event, page) {
+                var startIndex = (pageSize * (page - 1))
+                var endIndex = startIndex + pageSize
+                $(' tbody tr').hide().filter(function () {
+                    var idx = $(this).index();
+                    return idx >= startIndex && idx < endIndex;
+                }).show()
+            }
+        });
+    }
+</script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        PopulatePostalServiceProvider();
+        PopulateProblemType();
+        PopulateCountries();
+moment.updateLocale('us', {
+   workingWeekdays: [0, 1, 2, 3, 4, 5]
+});
+$("[name='applicationSubmitted']").attr("required",false);
+$("#applicationDate").attr("required",false);
+$("#callerNumber").attr("required",false);
+$("#specialNeedsRegistrationNumber").attr("required",false);
+$("#crNumber").attr("required",false);
+  });
+
+function getSS(){
+console.log(sessionStorage);
+for (var i = 0; i < sessionStorage.length; i++){
+
+	var id = sessionStorage.key(i);
+	var value = sessionStorage.getItem(sessionStorage.key(i));
+	//alert(id);
+	if($("#" + id)!=null){
+	 $("#" + id).val(value);
+	 }
+	if (id=="problemCategory"){
+		//PopulateProblemType();
+
+		}
+		if(id=="problemType"){
+			PopulateProblemType(value);
+			//PopulateIssue();
+		}
+	if (id=="issue"){
+		//PopulateIssue(value);
+		}
+		if (id=="customerType"){
+		CustomerType();
+		}
+		if (id=="complainServiceProvider"){
+
+		$("input[name='complainServiceProvider'][value='" + value + "']").prop('checked', true);
+		ComplainServiceProvider();
+		}
+		if (id=="spComplaintStatus"){
+			ComplainServiceProvider();
+		}
+		if(id=="spChannel"){
+			SPChannel();
+		}
+		if(id=="specialNeedsCustomer"){
+		$("input[name='specialNeedsCustomer'][value='" + value + "']").prop('checked', true);
+		SpecialNeedsCustomer();
+		}
+		if(id=="applicationSubmitted"){
+		$("input[name=applicationSubmitted][value='" + value + "']").prop('checked', 'checked');
+		ApplicationSubmitted(value);
+		}
+}
+}
+function addToSS(object){
+if (object.id==""){
+sessionStorage.setItem(object.getAttribute("name"), object.value);
+
+
+}
+else{
+sessionStorage.setItem(object.id, object.value);
+if (object.id=="ticketType"){
+//TicketType();
+}
+}
+    }
+            function PopulateCountries() {
+
+
+$("#overlay").show();
+        $.ajax({
+            url: '/api/sitecore/Api/GetCountries?lng=@lng&serviceAccountType=5',
+            type: 'get',
+            success: function (data) {
+$("#overlay").hide();
+                $("#shipmentSourceCountry").empty().append("<option value='' disabled selected>@Html.T("Select your option")</option>");
+                $.each(JSON.parse(data.oComplaints.Result), function (key, modelName) {
+                    for (var i = 0; i < modelName.shipmentSourceCountries.length; i++) {
+                        $("#shipmentSourceCountry").append("<option value='" + modelName.shipmentSourceCountries[i].code + "'>" + modelName.shipmentSourceCountries[i].name + "</option>");
+                    }
+                });
+
+
+            }
+        });
+    }
+
+    function PopulateIssue() {
+$("#overlay").show();
+        $.ajax({
+            url: '/api/sitecore/Api/GetIssue?ProblemType=' + $("#problemType").find(':selected').data("code") + '&lng=' + '@lng',
+            type: 'get',
+            success: function (data) {
+$("#overlay").hide();
+                $("#issue").empty().append("<option value='' disabled selected>@Html.T("Select your option")</option>");
+
+                $.each(JSON.parse(data.oComplaints.Result), function (key, modelName) {
+
+                    for (var i = 0; i < modelName.issues.length; i++) {
+                        $("#issue").append("<option value='" + modelName.issues[i].code + "'>" + modelName.issues[i].name + "</option>");
+                    }
+                });
+
+
+            }
+        });
+    }
+function convertToJSONDate(strDate){
+
+  var splitted = strDate.split("-");
+
+  var dt = new Date(splitted[0],splitted[1]-1,splitted[2]);
+
+  var newDate = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate(), dt.getHours(), dt.getMinutes(), dt.getSeconds(), dt.getMilliseconds()));
+
+  return '/Date(' + newDate.getTime() + ')/';
+}
+	function CreateTicket(){
+
+
+try{
+    $("#overlay").show();
+    var origin = 2; //website
+    var ticketType = $("#ticketType").val();
+
+    $("#btnSubmitComplaint").prop("disabled", true);
+    var serviceAccountType = 5; //portal
+    var firstName = "@Session["FirstNameEn"]";
+    var corporateName = $("#corporateName").val();
+	var lastName = "@Session["LastNameEn"]";
+	var middleName = "@Session["MiddleNameEn"]";
+    var emailAddress = "@Session["UserEmail"]";
+	var contactNumber = $("#contactNumber").val();
+	var contactNumber = $("#contactNumber").val();
+    //var customerType = 1;
+    var customerType = $("#customerType").val();
+    var customerId = "@Session["UserQID"]";
+    var postalServiceProvider = $("#postalServiceProvider").val();
+	var lng = "@lng";
+	var lngValue = lng == "en" ? 1033 : 1025;
+	var problemType = $("#problemType").val();
+    var issue = $("#issue").val();
+    var specialNeedsRegistrationNumber = $("#specialNeedsRegistrationNumber").val();
+    var shipmentSourceCountry = $("#shipmentSourceCountry").val();
+    var shipmentTrackingNumber = $("#shipmentTrackingNumber").val();
+    var specialNeedsCustomer = $("input[name='specialNeedsCustomer']:checked").val();
+    if (specialNeedsCustomer == "1")
+        specialNeedsCustomer = true;
+    else
+        specialNeedsCustomer = false;
+    var serviceProviderComplaintStatus = $("#serviceProviderComplaintStatus").val();
+    var problemSummary = $("#problemDescription").val();
+    var complaintDate = $("#complaintDate").val();
+    var spComplaintChannel = $("#spComplaintChannel").val();
+    var spComplaintReferenceNumber = $("#spComplaintReferenceNumber").val();
+    var formData = {
+        callerChannel: 1,
+        callerNumber: contactNumber,
+        postalServiceProviderCode: postalServiceProvider,
+        issueCode: issue,
+        corporateName: corporateName,
+        specialNeedsRegistrationNumber: parseInt(specialNeedsRegistrationNumber),
+        shipmentSourceCountryCode: shipmentSourceCountry,
+        shipmentTrackingNumber: shipmentTrackingNumber,
+        specialNeedsCustomer: specialNeedsCustomer,
+        spComplaintStatus: parseInt(serviceProviderComplaintStatus),
+        spDateOfComplaint: complaintDate,
+        spComplaintChannel: parseInt(spComplaintChannel),
+        spComplaintReferenceNumber: spComplaintReferenceNumber,
+        firstName: firstName,
+        lastName: lastName,
+        serviceAccountType: serviceAccountType,
+        ticketType: parseInt(ticketType),
+        problemType: problemType,
+        contactNumber: contactNumber,
+        email: emailAddress,
+        customerType: parseInt(customerType),
+        customerId: customerId,
+        crNumber: $("#crNumber").val(),
+        problemSummary: problemSummary,
+        didTheCustomerComplaintToTheServiceProvider: 100000001
+    };
+    console.log(JSON.stringify(formData));
+	$.ajax({
+	url: '/api/sitecore/Api/CreateTicketPostal',
+	type: 'post',
+        data: JSON.stringify(formData),
+	contentType: "application/json; charset=utf-8",
+        success: function (data) {
+
+            $("#overlay").hide();
+            if (data.oComplaints != "") {
+                console.log(JSON.parse(data.oComplaints));
+                if (JSON.parse(data.oComplaints).errorType==1) {
+                    alert(JSON.parse(data.oComplaints).message);
+                    sessionStorage.clear();
+                    return;
+                }
+                if (JSON.parse(data.oComplaints).data.ticketNumber != "Ticket was added successfully") {
+                    alert("Ticket was added successfully");
+                    sessionStorage.clear();
+                    window.location.reload();
+                }
+                else {
+                    alert("Error in creating ticket!");
+                    sessionStorage.clear();
+                }
+                $("#btnSubmitComplaint").prop("disabled", false);
+
+            }
+            else {
+                alert("Error in creating ticket!");
+                sessionStorage.clear();
+            }
+            $("#btnSubmitComplaint").prop("disabled", false);
+        }
+
+});
+	return false;
+}
+catch(e){
+$("#overlay").hide();
+}
+
+return false;
+	}
+    function PopulatePostalServiceProvider() {
+$("#overlay").show();
+        $.ajax({
+            url: '/api/sitecore/Api/GetPostalServiceProvider?lng=@lng&serviceAccountType=5',
+            type: 'get',
+            success: function (data) {
+$("#overlay").hide();
+                $("#postalServiceProvider").empty().append("<option value='' disabled selected>@Html.T("Select your option")</option>");
+                //$("#issue").empty().append("<option value='' disabled selected>@Html.T("Select your option")</option>")
+                $.each(JSON.parse(data.oComplaints.Result), function (key, modelName) {
+                    for (var i = 0; i < modelName.postalServiceProviders.length; i++) {
+                        $("#postalServiceProvider").append("<option value='" + modelName.postalServiceProviders[i].code + "'>" + modelName.postalServiceProviders[i].name + "</option>");
+                    }
+
+					if (typeof(value)!="undefined"){
+
+                        $("#postalServiceProvider").val(value).change();
+						//PopulateIssue();
+
+						}
+
+                });
+
+
+            }
+        });
+    }
+    function PopulateProblemType() {
+
+
+$("#overlay").show();
+        $.ajax({
+            url: '/api/sitecore/Api/GetProblemType?lng=@lng&serviceAccountType=5',
+            type: 'get',
+            success: function (data) {
+$("#overlay").hide();
+                $("#problemType").empty().append("<option value='' disabled selected>@Html.T("Select your option")</option>");
+                $("#issue").empty().append("<option value='' disabled selected>@Html.T("Select your option")</option>")
+                $.each(JSON.parse(data.oComplaints.Result), function (key, modelName) {
+                    for (var i = 0; i < modelName.problemTypes.length; i++) {
+                        $("#problemType").append("<option value='" + modelName.problemTypes[i].id + "' data-code='" + modelName.problemTypes[i].code + "'>" + modelName.problemTypes[i].name + "</option>");
+                    }
+
+					if (typeof(value)!="undefined"){
+
+						$("#problemType").val(value).change();
+						PopulateIssue();
+
+						}
+
+                });
+
+
+            }
+        });
+    }
+    function IssueValidation() {
+
+    }
+function addWeekdays(date, days) {
+  date = moment(date); // use a clone
+  while (days > 0) {
+    date = date.add(1, 'days');
+    // decrease "days" only if it's a weekday.
+    if (date.isoWeekday() !== 6 && date.isoWeekday() !== 7) {
+      days -= 1;
+    }
+  }
+  return date;
+}
+    function ApplicationSubmitted(val) {
+        var ticketType = $("#ticketType").val();
+        if (ticketType == "1") {
+            if (val == "")
+                $("input[name='applicationSubmitted']").removeAttr('checked');
+            var applicationSubmittedVal = $("input[name='applicationSubmitted']:checked").val();
+            if (applicationSubmittedVal == "1") {
+                $("#divLessThan10days").hide();
+                $("#divApplicationDate").show();
+				$("#applicationDate").attr("required",true);
+                var now = new Date();
+
+                var day = ("0" + now.getDate()).slice(-2);
+                var month = ("0" + (now.getMonth() + 1)).slice(-2);
+
+                var today = now.getFullYear() + "-" + (month) + "-" + (day);
+                var d = new Date(today);
+
+				//d.setDate(addWeekdays(d, -10));
+				d = moment(moment(d).format("YYYY-MM-DD"), 'YYYY-MM-DD').businessSubtract(11)._d;
+
+                //d.setDate(d.getDate() - 10);
+                var pastDay = moment(d).format("YYYY-MM-DD");
+                $('#applicationDate').val(pastDay);
+                $('#applicationDate').attr('max', pastDay);
+                $('#applicationDate').attr('min', '1979-12-31');
+
+                var today2 = now.getFullYear() + "-" + (month) + "-" + (day);
+                var d2 = new Date(today);
+                d2.setDate(d2.getDate() - 2);
+                var pastDay2 = moment(d2).format("YYYY-MM-DD");
+                $('#complaintDate').val(pastDay2);
+                $('#complaintDate').attr('max', pastDay2);
+                $('#complaintDate').attr('min', '1979-12-31');
+
+                $("#btnSubmitComplaint").prop("disabled", false);
+            } else if (applicationSubmittedVal == "2") {
+                $("#divApplicationDate").hide();
+				$("#applicationDate").attr("required",false);
+                $("#divLessThan10days").show();
+                //DisableEnableSubmitBtn();
+                //$("#btnSubmitComplaint").prop("disabled", true);
+
+
+            }
+            else {
+                $("#divApplicationDate").hide();
+				$("#applicationDate").attr("required",false);
+                $("#divLessThan10days").hide();
+                $("#divApplicationSubmitted").hide();
+                $("#btnSubmitComplaint").prop("disabled", false);
+            }
+        }
+        AddValidationForWeekends();
+    }
+    function CustomerType() {
+        //if (ticketType == "1") {
+            if ($("#customerType").val() == "2") {
+                $("#divCRNumber").show();
+                $("#crNumber").attr("required", true);
+                $("#divCorporateName").show();
+                $("#corporateName").attr("required", true);
+
+            }
+            else {
+                $("#divCRNumber").hide();
+                $("#crNumber").attr("required", false);
+                $("#divCorporateName").hide();
+                $("#corporateName").attr("required", false);
+            }
+        //}
+    }
+    function ComplainServiceProvider() {
+        var ticketType = $("#ticketType").val();
+        if (ticketType == "1") {
+            var complainServiceProvider = $("input[name='complainServiceProvider']:checked").val();
+            var specialNeedsCustomer = $("input[name='specialNeedsCustomer']:checked").val();
+            if (specialNeedsCustomer != "1") {
+                var spComplaintStatus = $("#spComplaintStatus").val();
+                $("#spComplaintStatus").prop("required", false);
+                var problemCategory = $("#problemCategory").val() == null ? sessionStorage.getItem("problemCategory") : $("#problemCategory").val();
+
+                var problemType = $("#problemType option:selected").text();
+                var issue = $("#issue option:selected").text();
+                var serviceStatus = $("#serviceStatus option:selected").text();
+                var applicationSubmittedVal = $("input[name='applicationSubmitted']:checked").val();
+                //if (applicationSubmittedVal=="2")
+                //$("#btnSubmitComplaint").prop("disabled", true);
+                $("#complaintDate").prop("required", false);
+                $("#complaintReferenceNumber").prop("required", false);
+                $("#serviceProviderMsgNo").hide()
+                if (complainServiceProvider == "1") {
+                    // if (complainServiceProvider == "1" && typeof (specialNeedsCustomer) == "undefined") {
+                    if (spComplaintStatus == "1") {
+
+                        if ($("#problemType option:selected").text().trim() == "Delay in Installation"
+                            || $("#problemType option:selected").text().trim() == "Delay in Transfer") {
+                            var now = new Date();
+
+                            var day = ("0" + now.getDate()).slice(-2);
+                            var month = ("0" + (now.getMonth() + 1)).slice(-2);
+
+                            var today = now.getFullYear() + "-" + (month) + "-" + (day);
+                            var d = new Date(today);
+                            d.setDate(d.getDate() - 2);
+                            var pastDay = moment(d).format("YYYY-MM-DD");
+                            $('#complaintDate').val(pastDay);
+                            $('#complaintDate').attr('max', pastDay);
+                            $('#complaintDate').attr('min', '1979-12-31');
+                            $("#serviceProviderMsg").hide();
+                        }
+                        if ($("#problemType option:selected").text().trim() != "Delay in Installation"
+                            && $("#problemType option:selected").text().trim() != "Delay in Transfer") {
+                            if (serviceStatus.toLowerCase() == "disconnected" && problemCategory.trim() == "1") {
+                                var now = new Date();
+
+                                var day = ("0" + now.getDate()).slice(-2);
+                                var month = ("0" + (now.getMonth() + 1)).slice(-2);
+
+                                var today = now.getFullYear() + "-" + (month) + "-" + (day);
+                                var d = new Date(today);
+                                d.setDate(d.getDate() - 2);
+                                var pastDay = moment(d).format("YYYY-MM-DD");
+                                $('#complaintDate').val(pastDay);
+                                $('#complaintDate').attr('max', pastDay);
+                                $('#complaintDate').attr('min', '1979-12-31');
+                                $("#serviceProviderMsg").hide();
+                            }
+                            if (serviceStatus.toLowerCase() == "disconnected" && problemCategory.trim() == "2") {
+                                var now = new Date();
+
+                                var day = ("0" + now.getDate()).slice(-2);
+                                var month = ("0" + (now.getMonth() + 1)).slice(-2);
+
+                                var today = now.getFullYear() + "-" + (month) + "-" + (day);
+                                var d = new Date(today);
+                                d.setDate(d.getDate() - 3);
+                                var pastDay = moment(d).format("YYYY-MM-DD");
+                                $('#complaintDate').val(pastDay);
+                                $('#complaintDate').attr('max', pastDay);
+                                $('#complaintDate').attr('min', '1979-12-31');
+                                $("#serviceProviderMsg").hide();
+                            }
+                            if (serviceStatus.toLowerCase() == "active") {
+                                var now = new Date();
+
+                                var day = ("0" + now.getDate()).slice(-2);
+                                var month = ("0" + (now.getMonth() + 1)).slice(-2);
+
+                                var today = now.getFullYear() + "-" + (month) + "-" + (day);
+                                var d = new Date(today);
+                                d.setDate(d.getDate() - 30);
+                                var pastDay = moment(d).format("YYYY-MM-DD");
+                                $('#complaintDate').val(pastDay);
+                                $('#complaintDate').attr('max', pastDay);
+                                $('#complaintDate').attr('min', '1979-12-31');
+                                $("#serviceProviderMsg").hide();
+                            }
+                        }
+                    }
+                    else {
+                        var now = new Date();
+                        var day = ("0" + now.getDate()).slice(-2);
+                        var month = ("0" + (now.getMonth() + 1)).slice(-2);
+                        var today = now.getFullYear() + "-" + (month) + "-" + (day);
+                        var d = new Date(today);
+                        d.setDate(d.getDate() - 0);
+                        var pastDay = moment(d).format("YYYY-MM-DD");
+                        $('#complaintDate').val(pastDay);
+                        $('#complaintDate').attr('max', pastDay);
+                        $('#complaintDate').attr('min', '1979-12-31');
+                        $("#serviceProviderMsg").hide();
+                    }
+                    }
+                    else {
+                        var now = new Date();
+                        var day = ("0" + now.getDate()).slice(-2);
+                        var month = ("0" + (now.getMonth() + 1)).slice(-2);
+                        var today = now.getFullYear() + "-" + (month) + "-" + (day);
+                        var d = new Date(today);
+                        d.setDate(d.getDate() - 0);
+                        var pastDay = moment(d).format("YYYY-MM-DD");
+                        $('#complaintDate').val(pastDay);
+                        $('#complaintDate').attr('max', pastDay);
+                        $('#complaintDate').attr('min', '1979-12-31');
+                        $("#serviceProviderMsg").hide();
+                    }
+
+                if (complainServiceProvider == "2") {
+                    $("#serviceProviderMsgNo").show();
+                    //DisableEnableSubmitBtn();
+                    //$("#btnSubmitComplaint").prop("disabled", true);
+                }
+                if (complainServiceProvider == "1") {
+                    $("#complaintReferenceNumber").prop("required", true);
+                    $("#spComplaintStatus").prop("required", true);
+                    $("#complaintDate").prop("required", true);
+                }
+            }
+            else {
+                if (complainServiceProvider == "2") {
+                    $("#serviceProviderMsgNo").show();
+                    //DisableEnableSubmitBtn();
+                    //$("#btnSubmitComplaint").prop("disabled", true);
+                }
+                else {
+                    $("#serviceProviderMsgNo").hide();
+
+                }
+            }
+        }
+        //AddValidationForWeekends();
+    }
+    function SPChannel() {
+        var ticketType = $("#ticketType").val();
+        if (ticketType == "1") {
+            var spChannel = $("#spChannel").val();
+            if (spChannel == "1") {
+                $("#divCallerNumber").show();
+				$("#callerNumber").attr("required",true);
+            }
+            else
+                $("#divCallerNumber").hide();
+				$("#callerNumber").attr("required",false);
+        }
+
+    }
+    function ComplainServiceProvider() {
+        var complainServiceProvider = $("input[name='complainServiceProvider']:checked").val();
+        if (complainServiceProvider == 1) {
+            $("#btnSubmitComplaint").removeAttr("disabled");
+            $("#serviceProviderMsgNo").hide();
+
+        }
+        else {
+            $("#btnSubmitComplaint").prop("disabled","disabled")
+            $("#serviceProviderMsgNo").show();
+        }
+
+    }
+    function SpecialNeedsCustomer() {
+        var ticketType = $("#ticketType").val();
+        if (ticketType == "1") {
+
+            var specialNeedsCustomer = $("input[name='specialNeedsCustomer']:checked").val();
+            if (specialNeedsCustomer == "1") {
+                $("#divSpecialNeedsRegistrationNumber").show();
+				$("#specialNeedsRegistrationNumber").attr("required",true);
+                var now = new Date();
+
+                var day = ("0" + now.getDate()).slice(-2);
+                var month = ("0" + (now.getMonth() + 1)).slice(-2);
+
+                var today = now.getFullYear() + "-" + (month) + "-" + (day);
+                var d = new Date(today);
+                d.setDate(d.getDate() - 2);
+                var pastDay = moment(d).format("YYYY-MM-DD");
+                $('#complaintDate').val(pastDay);
+                $('#complaintDate').attr('max', pastDay);
+                $('#complaintDate').attr('min', '1979-12-31');
+                $("#serviceProviderMsg").hide();
+                $("#serviceProviderMsgNo").hide();
+
+            }
+            else {
+                $("#divSpecialNeedsRegistrationNumber").hide();
+				$("#specialNeedsRegistrationNumber").attr("required",false);
+            }
+            //ComplainServiceProvider();
+        }
+    }
+    function onSubmit(token) {
+        $("#hdSubmit").click();
+		//CreateTicket();
+        return false;
+        //if ($('#complaintForm')[0].checkValidity()) {
+        //    document.getElementById("complaintForm").submit();
+        //}
+    }
+    function DisableEnableSubmitBtn() {
+        //$("#btnSubmitComplaint").prop("disabled", @(HttpContext.Current.Session["LoggedIn"].ToString() == "true" ? "false" : "true"))
+    }
+    $(window).on('load', function () {
+        //$("#btnSubmitComplaint").prop("disabled", @(HttpContext.Current.Session["LoggedIn"].ToString() == "true" ? "false" : "true"))
+        var ticketType = $("#ticketType").val();
+        if (ticketType == "2") {
+            $("#complaintDate").hide();
+			$("#applicationDate").attr("required",false);
+            $(".complaint").hide();
+        }
+        if (getUrlParameter("tickettype") == "Inquiry" || sessionStorage.getItem("ticketType")=="2" ) {
+            $("#ticketType").val("2");
+            $(".complaint").hide();
+			$("[name='complainServiceProvider']").attr("required",false);
+			$("#applicationDate").attr("required",false);
+$("#spComplaintStatus").attr("required",false);
+$("#complaintReferenceNumber").attr("required",false);
+$("#complaintDate").attr("required",false);
+$("#specialNeedsRegistrationNumber").attr("required",false);
+$("#spChannel").attr("required",false);
+$("#callerNumber").attr("required",false);
+        }
+        else if (getUrlParameter("tickettype") == "Complaint") {
+            $("#ticketType").val("1");
+        };
+        //var date = document.querySelector('[type=date]');
+
+
+        //date.addEventListener('input', noMondays);
+    });
+    function AddValidationForWeekends() {
+        var date = document.querySelector('[type=date]');
+
+
+        var day = new Date($(date).val()).getUTCDay();
+
+        // Days in JS range from 0-6 where 0 is Sunday and 6 is Saturday
+        try {
+            /*if (day == 5 || day == 6) {
+                $(date)[0].setCustomValidity('Please pick any date other than weekends.');
+            } else {
+                $(date)[0].setCustomValidity('');
+
+            }*/
+        }
+        catch (e) {
+
+        }
+    }
+    function noMondays(e) {
+e.target.setCustomValidity('');
+        /*var day = new Date(e.target.value).getUTCDay();
+
+        // Days in JS range from 0-6 where 0 is Sunday and 6 is Saturday
+        if (day == 5 || day == 6) {
+            e.target.setCustomValidity('Please pick any date other than weekends.');
+        } else {
+            e.target.setCustomValidity('');
+
+        }*/
+
+    }
+    function TicketType() {
+        var ticketType = $("#ticketType").val();
+		//sessionStorage.clear();
+        if (ticketType == "2") {
+            window.location.href = "/Complaints/Domain-Registry?tickettype=Inquiry"
+        }
+        else {
+            window.location.href = "/Complaints/Domain-Registry?tickettype=Complaint"
+        }
+    }
+    function getUrlParameter(name) {
+        name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+        var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+        var results = regex.exec(location.search);
+        return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+    };
+
+</script>
+<script type="text/javascript">
+    $('#show-more-content').hide();
+    $('#show-more').click(function () {
+        $('#show-more-content').show(300);
+        $('#show-less').show();
+        $('#show-more').hide();
+    });
+    $('#show-less').click(function () {
+        $('#show-more-content').hide(150);
+        $('#show-more').show();
+        $(this).hide();
+    });
+</script>
+<script type="text/javascript">
+    $('#show-more-area').hide();
+    $('#show-btn').click(function () {
+        $('#show-more-area').show(300);
+        $('#less-btn').show();
+        $('#show-btn').hide();
+    });
+    $('#less-btn').click(function () {
+        $('#show-more-area').hide(150);
+        $('#show-btn').show();
+        $(this).hide();
+    });
+</script>
+<script type="text/javascript">
+    $('#show-more-area1').hide();
+    $('#show-btn1').click(function () {
+        $('#show-more-area1').show(300);
+        $('#less-btn1').show();
+        $('#show-btn1').hide();
+    });
+    $('#less-btn1').click(function () {
+        $('#show-more-area1').hide(150);
+        $('#show-btn1').show();
+        $(this).hide();
+    });
+</script>
+<script type="text/javascript">
+    var divs = ["Menu1", "Menu2", "Menu3", "Menu4"];
+    var visibleDivId = null;
+
+    function toggleVisibility(divId) {
+        if (visibleDivId === divId) {
+            //visibleDivId = null;
+        } else {
+            visibleDivId = divId;
+        }
+        hideNonVisibleDivs();
+    }
+
+    function hideNonVisibleDivs() {
+        var i, divId, div;
+        for (i = 0; i < divs.length; i++) {
+            divId = divs[i];
+            div = document.getElementById(divId);
+            if (visibleDivId === divId) {
+                div.style.display = "block";
+            } else {
+                div.style.display = "none";
+            }
+        }
+    }
+    $(document).ready(function () {
+        var QID = '@Session["UserQID"]';
+        if (QID != "")
+            RetrieveTickets(2);
+
+    });
+    	function RetrieveTickets(CustomerType){
+
+$("#overlay").show();
+	if (CustomerType==0){
+		if ($("#crNumber").val()=="" && $("#affectedNumber").val()==""){
+		$("#overlay").hide();
+		return false;
+		}
+	var table = '<tbody><tr>                                    <td class="myTicketsHeading">S</td>                                    <td class="myTicketsHeading">Issue Type</td>                                    <td class="myTicketsHeading">Problem Category</td><td class="myTicketsHeading">Problem Type</td>                                    <td class="myTicketsHeading">Created On</td>                                    <td class="myTicketsHeading">Closed On</td>                                    <td class="myTicketsHeading">Status</td>                                    <td class="myTicketsHeading"></td>                                </tr>                            </tbody>';
+	$("#myTickets2").html();
+	$("#myTickets2").html(table);
+		        $.ajax({
+            url: '/api/sitecore/Api/MyTickets?AffectedNumber=' + $("#affectedNumber").val() + '&CustomerId=' + $("#crNumber").val() + '&CustomerType=' + CustomerType + '&language=' + '@lng',
+            type: 'get',
+                    success: function (data) {
+
+			$("#overlay").hide();
+                //$("#problemType").empty().append("<option value='' disabled selected>@Html.T("Select your option")</option>");
+                //$("#issue").empty().append("<option value='' disabled selected>@Html.T("Select your option")</option>")
+               var count = 0;
+                    for (var i = 0; i < JSON.parse(data.oComplaints).RetrieveTicketsResult.Result.length; i++) {
+					count = parseInt(i)+1;
+                        $("#myTickets").append("<tr><td>" + count + "</td><td><a" + (JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].Status != 0 ? "class='isDisabled'" : "") + " href='javascript:;' " + (JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].Status != 0 ? "" : "onclick='UpdateTicket(\"" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].TicketId + "\")'") + " >" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].Issue.Name + "</a></td><td>" +JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].ProblemCategory.Name + "</td><td>" +JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].ProblemType.Name + "</td><td>" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].RecordDate + "</td><td>" + JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].ClosureDate + "</td><td>" + (JSON.parse(data.oComplaints).RetrieveTicketsResult.Result[i].Status == 0 ? "@Html.T("MyTicketsStatusOpen")" : "@Html.T("MyTicketsStatusClosed")") + "</td></tr>" );
+                    }
+
+
+
+            }
+        });
+	}else{
+	        $.ajax({
+            url: '/api/sitecore/Api/MyTickets?CustomerId=' + '@Session["UserQID"]'  + '&lng=' + '@lng',
+            type: 'get',
+                success: function (data) {
+$("#overlay").hide();
+                    var count = 0;
+                    try {
+                        for (var i = 0; i < JSON.parse(data.oComplaints.Result).data.tickets.length; i++) {
+                            count = parseInt(i) + 1;
+                            var result = JSON.parse(data.oComplaints.Result).data.tickets[i];
+
+                            if (parseInt(result.serviceAccountType.value) == 5) {
+                                var customerType = "";
+                                if (result.customerType == null) {
+                                    customerType = "NA";
+                                } else if (result.customerType == "1") {
+                                    customerType = "@Html.T("Individual")";
+                                }
+                                else {
+                                    customerType = "@Html.T("Corporate")";
+                                }
+                                var htmlString = `<div class="modal fade complaint-details" id="detailsPopup` + count + `" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-lg">
+                              <div class="modal-content">
+                                <div class="modal-header me-auto border-0">
+
+                                  <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+                                </div>
+                                <div class="modal-body">
+                                  <form class="selected-complaint m-0">
+                                    <div class="row ">
+             <div class="col-md-6">
+                                        <div class="form-group">
+                                          <label for="">@Html.T("Ticket Number")</label>
+                                          <span>: `+ ((result.ticketNumber) == null ? "NA" : result.ticketNumber) + `</span>
+
+                                        </div>
+                                      </div>
+                                        <div class="col-md-6">
+                                        <div class="form-group">
+                                          <label for="">@Html.T("CustomerName")</label>
+                                          <span>: `+ ((result.customerName) == null ? "NA" : result.customerName) + `</span>
+
+                                        </div>
+</div>
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                          <label for="">@Html.T("TicketType")</label>
+                                          <span>: `+ ((result.ticketType.label) == null ? "NA" : result.ticketType.label) + `</span>
+
+                                        </div>
+                                      </div>
+
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                          <label for="">@Html.T("Problem Type")</label>
+                                          <span>: `+ ((result.problemType.name) == null ? "NA" : result.problemType.name) + `</span>
+
+                                        </div>
+                                      </div>
+                                      <div class="col-md-6" style="display:none">
+                                        <div class="form-group">
+                                          <label for="">@Html.T("Customer Type")</label>
+                                          <span>: `+ customerType + `</span>
+                                        </div>
+                                      </div>
+                                      <div class="col-md-6" style="display:none">
+                                        <div class="form-group">
+                                          <label for="">@Html.T("CR Number")</label>
+                                          <span>: `+ ((result.crNumber) == null ? "NA" : result.crNumber) + ` </span>
+                                        </div>
+                                      </div>
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                          <label for="">@Html.T("Contact Number")</label>
+                                          <span>: `+ ((result.contactNumber) == null ? "NA" : result.contactNumber) + `</span>
+                                        </div>
+                                      </div>
+
+                                      <div class=" col-md-6">
+                                        <div class="form-group">
+                                          <label for="">@Html.T("Qatari ID")</label>
+                                          <span>: `+ ((result.qid) == null ? "NA" : result.qid) + `</span>
+                                        </div>
+                                      </div>
+                                      <div class="col-12 ">
+                                        <div class="form-group d-flex">
+                                          <label for="">@Html.T("Complaint Description")</label>&nbsp;:&nbsp;
+                                          <span>`+ ((result.problemSummary) == null ? "NA" : result.problemSummary.toString().replace("\n", "<br/>")) + `</span>
+                                        </div>
+                                      </div>
+
+                                    </div>
+                                  </form>
+                                </div>
+
+                              </div>
+                            </div>
+                          </div>`;
+                                $("#modalDetails").append(htmlString);
+
+                                $("#myTickets tbody").append("<tr><td>" + moment(result.createdOn).format('DD-MM-YYYY') + "</td><td>" + result.problemType.name + "</td><td>" + result.status + "</td><td><a href='#'' data-toggle='modal' data-target='#detailsPopup" + count + "'>@Html.T("Form_Click_Here")</a></td><td><a onclick=\"SetApplicationId('" + result.ticketNumber + "')\" href=\"#\" data-toggle=\"modal\" data-target=\"#updateTicketMdl\">@Html.T("Form_Click_Here")</a></td></tr>");
+                            }
+                        }
+                        setPagination();
+                    }
+                    catch (e) {
+                        $("#overlay").hide();
+                    }
+
+
+            }
+        });
+		}
+		}
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const specialNeedsCheckbox = document.getElementById('specialNeedsCustomer'); // Checkbox
+        const specialNeedsTextbox = document.getElementById('specialNeedsRegistrationNumber'); // Textbox
+
+        specialNeedsCheckbox.addEventListener('change', function () {
+            if (specialNeedsCheckbox.checked) {
+                specialNeedsTextbox.setAttribute('required', 'true'); // Make the textbox required
+                
+                $("#divSpecialNeedsRegistrationNumber").show();
+            } else {
+                specialNeedsTextbox.removeAttribute('required'); // Remove the required attribute
+                $("#divSpecialNeedsRegistrationNumber").hide();
+            
+            }
+        });
+
+        const spComplaintStatus = document.getElementById('serviceProviderComplaintStatus'); // Dropdown or select field
+        const spComplaintReference = document.getElementById('spComplaintReferenceNumber'); // Textbox
+
+        spComplaintStatus.addEventListener('change', function () {
+            const statusValue = spComplaintStatus.value;
+
+            if (statusValue === '2' || statusValue === '1') {
+                spComplaintReference.setAttribute('required', 'true'); // Make the textbox required
+            } else if (statusValue === '3') {
+                spComplaintReference.removeAttribute('required'); // Remove the required attribute
+            }
+        });
+    });
+</script>
+

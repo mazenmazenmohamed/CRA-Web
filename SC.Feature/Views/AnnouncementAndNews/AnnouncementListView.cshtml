@@ -1,0 +1,68 @@
+﻿@model SC.Feature.Models.AnnouncementAndNewsListViewModel
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@{
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+<style>
+    .img-fluid1 {
+        width: 399px;
+        height: 177px;
+    }
+</style>
+<div class="row d-md-flex newsList">
+
+    @foreach (var item in Model.AnnouncementAndNewsList)
+    {
+        <div class="col-sm-6 col-md-4 col-xl-3 d-flex">
+            <div class="col newsEventBlocks newsSec">
+                <div class="newsImg position-relative mb-2" style="min-height: 177px;">
+                    <div class="newsDate"> <span>@Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.AnnouncementAndNews.Fields.PublishedDate]).DateTime).Day.ToString())</span><span>@Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.NewsPage.Fields.PublishedDate]).DateTime).ToString("MMMM"))</span> </div>
+                    <div class="bottom_curve"></div>
+                    @Html.Sitecore().ImageField(Templates.AnnouncementAndNews.Fields.AnnouncementImage, item, cssClass: "img-fluid")
+                    <div class="newsArrow animated fadeInLeft"> <a tabindex="-1" href="@item.CRAUrl()"><img aria-hidden="true" alt="News Arrow" src="/assets/cra/images/eventArrow.png" /></a> </div>
+                </div>
+                <div class="newsTxt">
+                    <h2 class="newsTitle">
+                        <a href="@item.CRAUrl()" class="black">
+                            <span class="sr-only">@Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.AnnouncementAndNews.Fields.PublishedDate]).DateTime).Day.ToString()), @Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.NewsPage.Fields.PublishedDate]).DateTime).ToString("MMMM"))</span>
+                            @Html.Raw(Html.TruncateAtWord(item.Fields[Templates.AnnouncementAndNews.Fields.AnnouncementTitle].Value, 53))
+                        </a>
+                    </h2>
+                    <p>@Html.Raw(Html.TruncateAtWord(item.Fields[Templates.AnnouncementAndNews.Fields.AnnouncementShortDescription].Value, 100))</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+@if (Model.TotlaPage > 1)
+{<div class="news-paging">
+        <nav aria-label="Page navigation example">
+
+            @{Html.RenderPartial("_Paging", Model);}
+
+        </nav>
+    </div>
+}
+

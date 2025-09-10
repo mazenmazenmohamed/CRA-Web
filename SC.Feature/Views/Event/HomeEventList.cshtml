@@ -1,0 +1,54 @@
+﻿@using Sitecore.Mvc
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@model  IList<Sitecore.Data.Items.Item>
+
+@if (Model == null || Model.Count <= 0)
+{
+    return;
+}
+
+@{
+    int adddays = 0;
+    var ParameterAddDate = RenderingContext.Current.Rendering.Parameters["DateTimeAddDate"];
+    int.TryParse(ParameterAddDate, out adddays);
+}
+<div class="col-md-12 col-xl-3 eventSec">
+    <div class="col">
+        <div class="eventTitle">@Html.T("Events")</div>
+
+        <ul class="list-unstyled">
+            @foreach (var item in Model)
+            {
+                <li class="media">
+                    <div class="eventDate mr-3">
+                        <span>@Html.T(Sitecore.DateUtil.IsoDateToDateTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.EventPage.Fields.StartDate]).Value).Day.ToString())</span><span>@Html.T(Sitecore.DateUtil.IsoDateToDateTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.EventPage.Fields.StartDate]).Value).ToString("MMMM"))</span>
+                    </div>
+                    <div class="media-body">
+                        <a aria-label="@Html.T(Sitecore.DateUtil.IsoDateToDateTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.EventPage.Fields.StartDate]).Value).Day.ToString()) @Html.T(Sitecore.DateUtil.IsoDateToDateTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.EventPage.Fields.StartDate]).Value).ToString("MMMM")),@Html.Sitecore().Field(Templates.EventPage.Fields.EventTitle, item)" href="@item.CRAUrl()" class="black">@Html.Sitecore().Field(Templates.EventPage.Fields.EventTitle, item)</a>
+                    </div>
+                </li>
+            }
+
+        </ul>
+    </div>
+
+</div>
+
+
+@*<div id="EventSlider" class="flexslider">
+        <ul class="slides">
+            @foreach (var slideritem in Model)
+            {
+                <li>
+                    @Html.Sitecore().ImageField(Templates.EventPage.Fields.EventImage, slideritem, cssClass: "img-responsive", mw: 800, mh: 540)
+                    <div class="slide_text">
+                        <div class="slide_title"><a href="@slideritem.LinkFieldUrl(Templates.SliderItem.Fields.RedirectUrl)"> @slideritem.Fields[Templates.EventPage.Fields.EventTitle]</a></div>
+                        <div class="slide_byline">@slideritem.Fields[Templates.EventPage.Fields.EventShortDescription]</div>
+                    </div>
+                </li>
+
+            }
+        </ul>
+
+    </div>*@

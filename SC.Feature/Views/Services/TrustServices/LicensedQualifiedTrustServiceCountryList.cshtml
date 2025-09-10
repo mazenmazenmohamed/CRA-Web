@@ -1,0 +1,66 @@
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+
+@{
+    var dataSourceItem = RenderingContext.CurrentOrNull.Rendering.Item;
+    Sitecore.Data.Fields.MultilistField multiselectField = dataSourceItem.Fields[Templates.PageLQTSCountryList.Fields.SelectLQTS];
+    Sitecore.Data.Items.Item[] items = multiselectField.GetItems();
+
+
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, page) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(page.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid px-lg-5">
+    <div class="services-main">
+        <div class="business-dicription news-desc">
+            <div class="faq-section">
+                <h2 class="h4">@dataSourceItem.Fields[Templates.PageLQTSCountryList.Fields.Title]</h2>
+                <div class="card">
+                    <div>
+                        <div class="card-body">
+                            <div class="row">
+                                @foreach (var item in items)
+                                {
+                                    <div class="col-sm-4 tsp-block py-2">
+
+                                        <a href="@item.LinkFieldUrl(Templates.LQTSCountryListPage.Fields.Link)" target="@item.LinkFieldTarget(Templates.LQTSCountryListPage.Fields.Link)">
+                                            @item.LinkFieldOptions(Templates.LQTSCountryListPage.Fields.Link, LinkFieldOption.Text)
+                                        </a>
+                                    </div>
+
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

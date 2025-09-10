@@ -1,0 +1,83 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@{
+    /**/
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+	var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+@{
+    var RenderingitemPage = Html.Sitecore().CurrentRendering.Item;
+}
+
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid pt-4 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+            <div class="col-xl-9">
+                <h2 class="headline">@Html.Sitecore().Field(Templates.PageContent.Fields.HeaderTitle, page)</h2>
+            </div>
+            <div class="col-xl-9 pr-lg-5">
+                <hr>
+                <div class="news-desc">
+                      @Html.Sitecore().Field(Templates.PageContent.Fields.PageContent, page)
+					  
+					  <div class="card mb-1">
+                        <div class="card-body">
+						<div class="row">
+                                <div class="col-md-8">@Html.Sitecore().TrueDynamicPlaceholder("ContactMap", true)</div>
+                                @Html.Sitecore().Field(Templates.ContactUs.Fields.ContactDetails, RenderingitemPage)
+                            </div>
+							</div></div>
+							
+							
+							
+                    <div class="card mb-4">
+                        <div class="card-body">
+													
+                            @Html.Sitecore().TrueDynamicPlaceholder("ContactForm", true)
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @Html.Sitecore().TrueDynamicPlaceholder("OtherServices", true)
+            @*<div class="col-xl-3">
+                <div class="row">
+                    <div class="col-sm-6 col-xl-12">
+
+                    </div>
+                </div>
+            </div>*@
+        </div>
+        <!-- end .newsSec -->
+    </div>
+    <!-- end .newsEventBlocks -->
+</div>
+

@@ -1,0 +1,207 @@
+﻿<div id="divSegments">
+    @*<div class="form-check px-0" id="divMainCatServices" style="display:none">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+
+                    <label class="form-check-label" for="chkServicesTraditional">
+                        <span>@Sitecore.Globalization.Translate.Text("Services")</span>
+                        <small class="d-block">Traditional IT Services (managed services, project oriented, support services, other) or Emerging Technology (ET) specific services</small>
+                    </label>
+
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.CheckBox("MainCat", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkServicesTraditional", @value = "Services" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="chkServicesTraditional">
+                        <span> الخدمات</span>
+                        <small class="d-block">خدمات تكنولوجيا المعلومات التقليدية (الخدمات المدارة أو الموجهة للمشاريع أو خدمات الدعم أو غيرها) أو الخدمات الخاصة بتكنولوجيا الناشئة (Emerging Technology)</small>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0" id="divMainCatSoftware" style="display:none">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+
+                    <label class="form-check-label" for="chkSoftware">
+                        <span>Software (including platforms)</span>
+                        <small class="d-block">Traditional IT applications, applications deployment and development, infrastructure software or Emerging Technology (ET) specific platforms or software</small>
+                    </label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.CheckBox("MainCat", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkSoftware", @value = "Software", @checked = "" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="chkSoftware">
+                        <span> البرمجيات (بما في ذلك المنصات)</span>
+                        <small class="d-block">التطبيقات، نشر التطبيقات وتطويرها، برامج البنية التحتية المتعلقة بتكنولوجيا المعلومات التقليدية، أو الأنظمة الأساسية والبرامج الخاصة بالتكنولوجيا الناشئة (Emerging Technology)</small>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0" id="divMainCatHardware" style="display:none">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+
+                    <label class="form-check-label" for="chkHardware">
+                        <span> Hardware (including infrastructure)</span>
+                        <small class="d-block">Traditional IT devices, infrastructure, other hardware / infrastructure, or Emerging Technology (ET) specific hardware and infrastructure</small>
+                    </label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.CheckBox("MainCat", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkHardware", @value = "Hardware", @checked = "" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="chkHardware">
+                        <span> الأجهزة/ المعدات (بما في ذلك البنية التحتية)</span>
+                        <small class="d-block">الأجهزة أو البنية التحتية (أو غيرها من الأجهزة / البنية التحتية) الخاصة بتكنولوجيا المعلومات التقليدية أو الأجهزة والبنية التحتية الخاصة بالتكنولوجيا الناشئة (Emerging Technology)</small>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0" id="divMainCatTelecom" style="display:none">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+
+                    <label class="form-check-label" for="chkTelecommunications">
+                        <span>Telecommunications services</span>
+                        <small class="d-block">Fixed / mobile / other data or voices telecommunications networks and services</small>
+                    </label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.CheckBox("MainCat", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkTelecommunications", @value = "Telecommunications" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="chkTelecommunications">
+                        <span> خدمات الاتصالات</span>
+                        <small class="d-block">
+                            البيانات أو شبكات الاتصالات الثابتة / المتنقلة / الأخرى أو الصوتية
+                        </small>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+
+                    <label class="form-check-label" for="chkNone">
+                        <span>None of the above </span>
+                        <small class="d-block text-danger">Upon selecting this option, the survey will be terminated since your business profile does not match with the scope of the study. Please review and confirm your response.</small>
+                    </label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.CheckBox("MainCat", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkNone" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="chkNone">
+                        <span>لا شيء مما سبق [إنهاء الاستبيان في حالة اختيار هذه الإجابة] </span>
+                        <small class="d-block text-danger">
+                            عند تحديد هذا الخيار، سيتم إنهاء الاستطلاع نظراً لأن تعريف عملكم لا يتطابق مع نطاق الدراسة. يرجى مراجعة وتأكيد ردكم.
+                        </small>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>*@
+</div>
+
+<script type="text/javascript">
+    function DisplayHideSegments(oSegments) {
+        let container = $("#divSegments");
+        container.empty(); // Clear previous content
+
+        // Dynamically generate checkboxes for each segment
+        oSegments.forEach(item => {
+            let checkboxId = `chk${item.ictSegmentEn.replace(/\s+/g, '')}`; // Remove spaces for ID consistency
+            let divId = `divMainCat${item.ictSegmentEn.replace(/\s+/g, '')}`;
+
+            let segmentHtml = `
+            <div class="form-check px-0" id="${divId}" style="display:block">
+                <div class="row mb-3">
+                    <div class="col">
+                        <div class="text-left" dir="ltr">
+                            <label class="form-check-label" for="${checkboxId}">
+                                <span>${item.ictSegmentEn}</span>
+                                <small class="d-block">${item.descriptionEn}</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-auto text-center">
+                        <input type="checkbox" class="chkSegment form-check-input mx-0 mt-2" 
+                               name="MainCat" id="${checkboxId}" 
+                               value="${item.segmentId}" required>
+                    </div>
+                    <div class="col">
+                        <div class="text-right" dir="rtl">
+                            <label class="form-check-label" for="${checkboxId}">
+                                <span>${item.ictSegmentAr}</span>
+                                <small class="d-block">${item.descriptionAr}</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+            container.append(segmentHtml);
+        });
+
+        // Static "None of the above" option
+        let noneOfTheAboveHtml = `
+        <div class="form-check px-0">
+            <div class="row mb-3">
+                <div class="col">
+                    <div class="text-left" dir="ltr">
+                        <label class="form-check-label" for="chkNone">
+                            <span>None of the above </span>
+                            <small class="d-block text-danger">
+                                Upon selecting this option, the survey will be terminated since your business profile 
+                                does not match with the scope of the study. Please review and confirm your response.
+                            </small>
+                        </label>
+                    </div>
+                </div>
+                <div class="col-auto text-center">
+                    <input type="checkbox" class="form-check-input mx-0 mt-2" 
+                           name="MainCat" id="chkNone">
+                </div>
+                <div class="col">
+                    <div class="text-right" dir="rtl">
+                        <label class="form-check-label" for="chkNone">
+                            <span>لا شيء مما سبق [إنهاء الاستبيان في حالة اختيار هذه الإجابة] </span>
+                            <small class="d-block text-danger">
+                                عند تحديد هذا الخيار، سيتم إنهاء الاستطلاع نظراً لأن تعريف عملكم لا يتطابق مع نطاق الدراسة.
+                                يرجى مراجعة وتأكيد ردكم.
+                            </small>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+        container.append(noneOfTheAboveHtml); // Append the static option at the end
+    }
+
+</script>

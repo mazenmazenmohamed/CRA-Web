@@ -1,0 +1,54 @@
+﻿@model SC.Feature.Models.EventViewModel
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@using Sitecore.Mvc
+@if (Model == null)
+{
+    return;
+}
+@{
+    int adddays = 0;
+    var ParameterAddDate = RenderingContext.Current.Rendering.Parameters["DateTimeAddDate"];
+    int.TryParse(ParameterAddDate, out adddays);
+}
+<style>
+    .img-fluid1 {
+        min-height: 178px;
+    }
+
+    .newsList .d-flex .col {
+        flex: 1;
+    }
+</style>
+<div class="row d-md-flex newsList">
+    @foreach (var item in Model.EventList)
+    {
+        <div class="col-sm-6 col-md-4 col-xl-3 d-flex">
+            <div class="col newsEventBlocks newsSec" style="min-height: 358px;">
+                <div class="newsImg position-relative mb-2" style="min-height: 177px;">
+                    <div class="newsDate"> <span>@Html.T(Sitecore.DateUtil.IsoDateToDateTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.EventPage.Fields.StartDate]).Value).Day.ToString())</span><span>@Html.T(Sitecore.DateUtil.IsoDateToDateTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.EventPage.Fields.StartDate]).Value).ToString("MMMM"))</span> </div>
+                    <div class="bottom_curve"></div>
+                    @Html.Sitecore().ImageField(Templates.EventPage.Fields.EventImage, item, cssClass: "img-fluid img-fluid1")
+                    <div class="newsArrow animated fadeInLeft"> <a tabindex="-1" href="@item.CRAUrl()"><img  aria-hidden="true" alt="Event Arrow" src="/assets/cra/images/eventArrow.png" /></a> </div>
+                </div>
+                <div class="newsTxt">
+                    <h2 class="h5 newsTitle"><a href="@item.CRAUrl()" class="black">
+					<span class="sr-only">@Html.T(Sitecore.DateUtil.IsoDateToDateTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.EventPage.Fields.StartDate]).Value).Day.ToString()), @Html.T(Sitecore.DateUtil.IsoDateToDateTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.EventPage.Fields.StartDate]).Value).ToString("MMMM"))</span>
+					@Html.Raw(Html.TruncateAtWord(item.Fields[Templates.EventPage.Fields.EventTitle].Value, 53))</a></h2>
+                    <p>@Html.Raw(Html.TruncateAtWord(item.Fields[Templates.EventPage.Fields.EventShortDescription].Value, 100))</p>
+
+                </div>
+            </div>
+        </div>
+    }
+</div>
+@if (Model.TotlaPage > 1)
+{<div class="news-paging">
+        <nav aria-label="Page navigation example">
+
+            @{Html.RenderPartial("_Paging", Model);}
+
+        </nav>
+    </div>
+}
+

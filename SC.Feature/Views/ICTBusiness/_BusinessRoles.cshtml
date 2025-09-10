@@ -1,0 +1,153 @@
+﻿
+<input id="chckGropIdHidden" class="chckGropIdHidden" required="required" />
+
+<div id="divBusinessRoles" class="form-group checkbox-group">
+    @*<div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="chkRoleTopManagement">@Sitecore.Globalization.Translate.Text("I am in a top management and related decision-maker position in the company / ICT division")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.CheckBox("chkRoleTopManagement", false, new { @class = "form-check-input mx-0 mt-2", @id = "chkRoleTopManagement" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="chkRoleTopManagement">@Sitecore.Globalization.Translate.Text("أشغل منصبا إدارياً عاليا وأتخذ القرارات في الشركة/ قسم تكنولوجيا المعلومات والاتصالات")</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="chkRoleCompanyManagement">@Sitecore.Globalization.Translate.Text("I am involved in the company’s management and decision-making process")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.CheckBox("chkRoleCompanyManagement", false, new { @class = "form-check-input mx-0 mt-2", @id = "chkRoleCompanyManagement" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="chkRoleCompanyManagement">@Sitecore.Globalization.Translate.Text("أنا معنيّ(ة) بعملية إدارة الشركة واتخاذ القرارات")</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="chkRoleICTExecutive">@Sitecore.Globalization.Translate.Text("I am an ICT executive or other similar position")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.CheckBox("chkRoleICTExecutive", false, new { @class = "form-check-input mx-0 mt-2", @id = "chkRoleICTExecutive" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="chkRoleICTExecutive">@Sitecore.Globalization.Translate.Text("أنا مسؤول(ة) تنفيذي(ة) في قسم تكنولوجيا المعلومات والاتصالات أو منصب مشابه آخر")</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="chkRoleAnotherRelevantRole">@Sitecore.Globalization.Translate.Text("Another relevant role (please specify):")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.CheckBox("chkRoleAnotherRelevantRole", false, new { @class = "form-check-input mx-0 mt-2", @id = "chkRoleAnotherRelevantRole" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="chkRoleAnotherRelevantRole">@Sitecore.Globalization.Translate.Text("دور آخر ذو صلة (يرجى التحديد)")</label>
+                </div>
+            </div>
+        </div>
+    </div>*@
+</div>
+<div class="form-group" id="anotherRoleDiv" style="display: none;">
+    <div class="row align-items-end align-items-lg-start">
+        <div class="col-md-4 col-6">
+            <div class="text-left" dir="ltr">
+                <label for="anotherRoleInput">Role</label>
+            </div>
+        </div>
+        <div class="col-md-4 order-3 order-md-2">
+            <input class="form-control" id="anotherRoleInput" name="anotherRoleInput" required type="text" value="">
+        </div>
+        <div class="col-md-4 col-6 order-2 order-md-3">
+            <div class="text-right" dir="rtl">
+                <label for="anotherRoleInput">دور</label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    function DisplayBusinessRoles(data) {
+        console.log(data);
+        let container = $("#divBusinessRoles");
+        container.empty(); // Clear previous content
+
+        data.forEach(item => {
+            let checkboxId = `chkRole${item.cra_value}`;
+            let checkboxHtml = `
+            <div class="form-check px-0">
+                <div class="row mb-3">
+                    <div class="col">
+                        <div class="text-left" dir="ltr">
+                            <label class="form-check-label" for="${checkboxId}">
+                                ${item.cra_nameen}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-auto text-center">
+                        <input type="checkbox" value="${item.cra_value}" class="form-check-input mx-0 mt-2" id="${checkboxId}" name="chkRole">
+                    </div>
+                    <div class="col">
+                        <div class="text-right" dir="rtl">
+                            <label class="form-check-label" for="${checkboxId}">
+                                ${item.cra_namear}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+            container.append(checkboxHtml);
+        });
+        $("#chkRole769940003").click(function () {
+            if ($(this).is(":checked")) {
+                $("#anotherRoleDiv").show();
+            } else {
+                $("#anotherRoleDiv").hide();
+            }
+        });
+
+        /* Added by Rakesh on 25-Sep-2023 */
+        $('#step-3 .checkbox-group .form-check-input').on('change', function () {
+            $('#step-3 .checkbox-group .form-check-input').not(this).prop('checked', false);
+        });
+
+        $('#step-3 .checkbox-group .form-check-input:not(#chkRole769940003)').on('change', function () {
+            $("#anotherRoleDiv").hide();
+        });
+
+        $("#chkRole769940003").click(function () {
+            if ($(this).is(":checked")) {
+                $("#anotherRoleDiv").show();
+            } else {
+                $("#anotherRoleDiv").hide();
+            }
+        });
+        /* Added by Rakesh on 25-Sep-2023 End */
+    }
+
+</script>

@@ -1,0 +1,159 @@
+﻿
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@using Sitecore.Mvc.Helpers;
+@using Sitecore.Data;
+@using Sitecore.Resources.Media;
+@using Sitecore.Data.Fields;
+@using Sitecore.Data.Items;
+@using Sitecore;
+@using Sitecore.Links
+
+@{
+
+    var dataSourceItem = RenderingContext.CurrentOrNull.Rendering.Item;
+    Sitecore.Data.Fields.MultilistField multiselectFieldInformation = dataSourceItem.Fields[Templates.LQTSPage.Fields.LicensedServiceProviders];
+    Sitecore.Data.Items.Item[] itemsData = multiselectFieldInformation.GetItems();
+
+    Sitecore.Data.Fields.MultilistField multiselectFieldInformation2 = dataSourceItem.Fields[Templates.LQTSPage.Fields.SelectInfo];
+    Sitecore.Data.Items.Item[] detailedInfo = multiselectFieldInformation2.GetItems();
+
+    var subItem = new List<Item>();
+
+
+
+
+
+    var counter = 1;
+    var header = "";
+    var collapse = "";
+    var collapse1 = "";
+
+    var Renderingitem = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (Renderingitem == null)
+    { return; }
+    else
+    {
+        if (Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+
+}
+
+<div class="carousel-sub @(isarlanguare ? "ar_ver" : "")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h2>@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h2>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid px-lg-5">
+    <div class="services-main">
+        <div class="business-dicription news-desc">
+
+
+            <div class="faq-section">
+                <div class="accordion" id="accordion1">
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <h5 class="mb-0">
+                                <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                    <span>@dataSourceItem.Fields[Templates.LQTSPage.Fields.Heading]</span>
+                                    <i class="fa fa-chevron-down"></i>
+                                </button>
+                            </h5>
+                        </div>
+                        <div id="collapseOne" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion1" style="">
+                            <div class="card-body">
+                                @foreach (var item in itemsData)
+                                {
+                                    <div class="row">
+                                        @{var subitem1 = item.Children.ToList();
+
+                                        }
+
+                                        @foreach (var childItem in subitem1)
+                                        {
+                                            <div class="col-sm-6 tsp-block">
+
+                                                <a href="@childItem.LinkFieldUrl(Templates.LQTSPage.Fields.ServiceProvidersLink))">
+                                                    @childItem.LinkFieldOptions(Templates.LQTSPage.Fields.ServiceProvidersLink, LinkFieldOption.Text)
+                                                </a>
+                                                @{
+                                                    Sitecore.Data.Fields.MultilistField multiselectFieldInformation1 = childItem.Fields[Templates.LQTSPage.Fields.StampsList];
+                                                    Sitecore.Data.Items.Item[] Stamps = multiselectFieldInformation1.GetItems();
+                                                }
+                                                @foreach (var stamp in Stamps)
+                                                {
+                                                    <span class="badge badge-warning">@stamp.Fields[Templates.LQTSPage.Fields.StampName]</span>
+                                                }
+
+                                            </div>
+                                        }
+
+
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+
+
+
+                <h2 class="h4 mt-5">@dataSourceItem.Fields[Templates.LQTSPage.Fields.Title]</h2>
+                @foreach (var item in detailedInfo)
+                {
+                    <div class="accordion" id="accordionExample">
+                        @{var subitem1 = item.Children.ToList();
+
+                        }
+                        @foreach (var childItem in subitem1)
+                        {
+                            counter = counter + 1;
+                            header = "heading" + counter;
+                            collapse = "collapse" + counter;
+                            collapse1 = "#collapse" + counter;
+
+                            <div class="card">
+                                <div class="card-header" id="@header">
+                                    <h5 class="mb-0">
+                                        <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="@collapse1" aria-expanded="false" aria-controls="@collapse">
+                                            <span>
+                                                @childItem.Fields[Templates.LQTSPage.Fields.FieldTitle]
+                                            </span>
+                                            <i class="fa fa-chevron-down"></i>
+                                        </button>
+                                    </h5>
+                                </div>
+                                <div id="@collapse" class="collapse" aria-labelledby="@header" data-parent="#accordionExample" style="">
+                                    <div class="card-body">
+                                        @Html.Raw(childItem.Fields[Templates.LQTSPage.Fields.FieldData])
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+
+        </div>
+    </div>
+</div>
+    </div>

@@ -1,0 +1,145 @@
+﻿@model SC.Feature.Models.PhotoGalleryViewModel
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@using System.Linq;
+@if (Model == null)
+{
+    return;
+}
+
+@{
+    var Renderingitems = Html.Sitecore().CurrentRendering.Item;
+
+}
+@{
+
+
+    var Renderingitem = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (Renderingitem == null)
+    { return; }
+    else
+    {
+        if (Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+
+}
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid pt-3 px-lg-5">
+    <h3 class="news-headline my-4">@Sitecore.Globalization.Translate.Text("Photo_Albums")</h3>
+
+    <!-- Albums Search -->
+    <div class="filterBox">
+        <form class="row">
+            <div class="col-xl-4 col-md-6">
+                <div class="form-group row">
+                    <label for="q" class="col-xl-3 col-form-label text-xl-right">@Sitecore.Globalization.Translate.Text("Photo_Albums_Search")</label>
+                    <div class="col-xl-9">
+                        <input class="form-control" id="str"  name="str" placeholder="@Sitecore.Globalization.Translate.Text("Photo_Albums_Search_Here")" type="text" value="@Request.QueryString["str"]">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-1 col-md-6">
+                <label for="sbmtBtn" class="col-12 d-none d-md-block d-xl-none col-form-label"><span class="sr-only">@Sitecore.Globalization.Translate.Text("Photo_Albums_Search")</span></label>
+                <button id="sbmtBtn" class="btn btn-light btn-block" type="submit" onclick="window.location.href = '/Media/Photo-Gallery?str=' + $('#str').val()">
+                    <span class="fa fa-search"></span>
+                    <span class="sr-only">@Sitecore.Globalization.Translate.Text("Photo_Albums_Search")</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Albums Listing -->
+    <div class=" newsEventBlocks  pt-5">
+        <div class="newsSec newColListing animatedParent animateOnce">
+            <div class="row">
+                @if (Model.PhotoList != null)
+                {
+                    foreach (var item in Model.PhotoList)
+                    {
+                    <div class="col-lg-6 d-flex">
+                        <div class="col newsEventBlocks newsSec">
+                            <div class="row">
+                                <div class="col-sm-6 d-flex">
+                                    @{var PhotoGalleryList = item.GetMultiListValueItems(Templates.PhotoGallery.Fields.GalleryImages); }
+                                    @if (PhotoGalleryList != null && PhotoGalleryList.ToList().Count > 0)
+                                    {
+                                        <img class="img-fluid galleryAlbImg" src="@PhotoGalleryList.FirstOrDefault().ImageUrl()" alt />
+                                    }
+
+                                </div>
+                                <div class="col-sm-6 d-flex">
+                                    <div class="newsTxt">
+                                        <div class="dateRow">
+                                            <h4><i aria-hidden="true" class="fa fa-calendar"></i> @Html.T(item.Fields[Templates.PhotoGallery.Fields.PublishedDate].DateofDate()) @Html.T(item.Fields[Templates.PhotoGallery.Fields.PublishedDate].MonthofDate()) @Html.T(item.Fields[Templates.PhotoGallery.Fields.PublishedDate].YearofDate())</h4>
+                                        </div>
+                                        <h5 class="newsTitle"><a href="@item.CRAUrl()" class="black">@Html.Raw(Html.TruncateAtWord(item.Fields[Templates.PhotoGallery.Fields.GalleryTitle].Value, 53))</a></h5>
+                                        <p>@Html.Raw(Html.TruncateAtWord(item.Fields[Templates.PhotoGallery.Fields.GalleryshortDescription].Value, 100)) </p>
+                                        <a href="@item.CRAUrl()">@Sitecore.Globalization.Translate.Text("Photo_Albums_See_More")</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                                            }
+                                        }
+
+            </div>
+            <!-- End Albums Listing -->
+        </div>
+        @if (Model.TotlaPage > 1)
+        {<div class="news-paging">
+                <nav aria-label="Page navigation example">
+
+                    @{Html.RenderPartial("_Paging", Model);}
+
+                </nav>
+            </div>
+            <style>
+                .pagination {
+                    display: block;
+                    text-align: center;
+                }
+
+                    .pagination .page-item {
+                        display: inline-table;
+                        vertical-align: middle;
+                    }
+
+                .news-paging .page-item:first-child .page-link, .news-paging .page-item:last-child .page-link {
+                    margin: 0px 10px;
+                    height: 32px;
+                    width: 32px;
+                    line-height: 48px;
+                }
+
+                html[dir="rtl"] .news-paging .page-item:first-child .page-link,
+                html[dir="rtl"] .news-paging .page-item:last-child .page-link {
+                    transform: rotateZ(180deg);
+                }
+            </style>
+        }
+
+    </div>
+</div>
+
+

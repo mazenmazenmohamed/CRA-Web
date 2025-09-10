@@ -1,0 +1,110 @@
+﻿<div class="radiogroup" id="radiogroup-3">
+    @*<div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="rdEmployees1">@Sitecore.Globalization.Translate.Text("1 – 10 employees")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.RadioButton("rdFulltimeEmployees", "1 – 10 employees", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "rdEmployees1", @value = "1 – 10 employees" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="rdEmployees1">@Sitecore.Globalization.Translate.Text("موظف واحد – 10 موظفين")</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+
+                    <label class="form-check-label" for="rdEmployees1150">@Sitecore.Globalization.Translate.Text("11 – 50 employees")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.RadioButton("rdFulltimeEmployees", "11 – 50 employees", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "rdEmployees1150", @value = "11 – 50 employees" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="rdEmployees1150">@Sitecore.Globalization.Translate.Text("11 – 50 موظفاً")</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="rdEmployees51250">@Sitecore.Globalization.Translate.Text("51 – 250 employees")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.RadioButton("rdFulltimeEmployees", "51 – 250 employees", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "rdEmployees51250", @value = "51 – 250 employees" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="rdEmployees51250">@Sitecore.Globalization.Translate.Text("51 – 250 موظفاً")</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="rdEmployees250">@Sitecore.Globalization.Translate.Text("250+ employees")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.RadioButton("rdFulltimeEmployees", "250+ employees", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "rdEmployees250", @value = "250+ employees" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="rdEmployees250">@Sitecore.Globalization.Translate.Text("أكثر من 250 موظفاً")</label>
+                </div>
+            </div>
+        </div>
+    </div>*@
+</div>
+
+<script type="text/javascript">
+    function DisplayNumberEmployees(data) {
+        let container = $("#radiogroup-3");
+        container.empty(); // Clear previous content
+        data.forEach((item, index) => {
+            let radioId = `rdEmployees${item.cra_value}`;
+            let isChecked = index === 0 ? "checked" : ""; // Set first radio button as checked
+
+            let radioHtml = `
+            <div class="form-check px-0">
+                <div class="row mb-3">
+                    <div class="col">
+                        <div class="text-left" dir="ltr">
+                            <label class="form-check-label" for="${radioId}">
+                                ${item.cra_nameen}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-auto text-center">
+                        <input type="radio" class="form-check-input mx-0 mt-2" 
+                               name="rdFulltimeEmployees" id="${radioId}" 
+                               value="${item.cra_value}" ${isChecked} required>
+                    </div>
+                    <div class="col">
+                        <div class="text-right" dir="rtl">
+                            <label class="form-check-label" for="${radioId}">
+                                ${item.cra_namear}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+            container.append(radioHtml);
+        });
+    }
+</script>

@@ -1,0 +1,67 @@
+﻿@model  IList<Sitecore.Data.Items.Item>
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@if (Model == null)
+{
+    return;
+}
+
+@{
+    int adddays = 0;
+    var ParameterAddDate = RenderingContext.Current.Rendering.Parameters["DateTimeAddDate"];
+    int.TryParse(ParameterAddDate, out adddays);
+}
+<!--
+<style>
+    .newsImg, .newsImg.img-fluid1 {
+        min-height: 190px;
+    }
+
+    .newsEventBlocks div.cold {
+        background: #ffffff;
+        box-shadow: 0px 0px 50px rgba(0,0,0,0.1);
+        margin: 0 20px;
+        padding: 15px;
+        flex: 1;
+    }
+</style>
+-->
+<div class="col-md-12 col-xl-9 newsSec animatedParent animateOnce">
+    <div class="row no-gutters">
+        @foreach (var news in Model)
+        {
+            <div class="col-md-4 d-flex">
+                <div class="cold">
+                    <div class="newsImg position-relative mb-2">
+                        <div class="newsDate">
+                            <span>@Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)news.Fields[Templates.NewsPage.Fields.PublishedDate]).DateTime).Day.ToString())</span><span>@Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)news.Fields[Templates.NewsPage.Fields.PublishedDate]).DateTime).ToString("MMMM"))</span>
+                        </div>
+                        <div class="bottom_curve"></div>
+                        @Html.Sitecore().ImageField(Templates.NewsPage.Fields.NewsImage, news, cssClass: "img-fluid img-fluid1")
+                        <div class="newsArrow animated fadeInLeft">
+                            <a  tabindex="-1"  aria-hidden="true" href="@news.CRAUrl()">
+							<span class="sr-only">News Of @Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)news.Fields[Templates.NewsPage.Fields.PublishedDate]).DateTime).Day.ToString()), @Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)news.Fields[Templates.NewsPage.Fields.PublishedDate]).DateTime).ToString("MMMM"))</span>
+							<img aria-hidden="true" alt="News Arrow" src="~/assets/cra/images/eventArrow.png" /></a>
+                        </div>
+                    </div>
+                    <div class="newsTxt">
+                        <h3 class="newsTitle"><a href="@news.CRAUrl()" class="black">
+						<span class="sr-only">@Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)news.Fields[Templates.NewsPage.Fields.PublishedDate]).DateTime).Day.ToString()), @Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)news.Fields[Templates.NewsPage.Fields.PublishedDate]).DateTime).ToString("MMMM"))</span>
+						@Html.Raw(Html.TruncateAtWord(news.Fields[Templates.NewsPage.Fields.NewsTitle].Value, 53))</a></h3>
+                        <p>@Html.Raw(Html.TruncateAtWord(news.Fields[Templates.NewsPage.Fields.NewsShortDescription].Value, 100))</p>
+                    </div>
+                </div>
+
+            </div>
+        }
+
+    </div>
+    <div class="readMore animatedParent animateOnce" style="text-align: inherit;">
+        @{
+            var pressReleases = Sitecore.Context.Database.GetItem("{25B0701F-C9BE-4489-BE4F-72FD829A302E}");
+        }
+        <a aria-label="Check @Html.T("AllPressReleases")" href="@pressReleases.CRAUrl()" class="btn btn-primary readBtn animated pulse">@Html.T("AllPressReleases") &nbsp;&nbsp;&nbsp; <img aria-hidden="true" alt="@Html.T("AllPressReleases")" class="pb-1" src="/assets/cra/images/dropdown.png" /></a>
+    </div>
+				
+</div>

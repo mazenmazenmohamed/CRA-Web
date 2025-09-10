@@ -1,0 +1,76 @@
+﻿<div class="typeChckGrp" id="typeChckGrp-1">
+    @*<div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="chkITET">@Sitecore.Globalization.Translate.Text("Information Technology + Emerging Technologies ")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.CheckBox("rdTypeOfCompany", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkITET", @value = "IT + ET" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="chkITET">@Sitecore.Globalization.Translate.Text("تكنولوجيا المعلومات  + التقنيات الناشئة")</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+
+                    <label class="form-check-label" for="chkCT">@Sitecore.Globalization.Translate.Text("Communications Technology")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.CheckBox("rdTypeOfCompany", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkCT", @value = "CT" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="chkCT">@Sitecore.Globalization.Translate.Text("تكنولوجيا  الاتصالات ")</label>
+                </div>
+            </div>
+        </div>
+    </div>*@
+</div>
+<script type="text/javascript">
+    function DisplayCompanyTechnologies(data) {
+        let container = $("#typeChckGrp-1");
+        container.empty(); // Clear previous content
+
+        data.forEach(item => {
+            let checkboxId = `chkTech${item.cra_value}`;
+
+            let checkboxHtml = `
+            <div class="form-check px-0">
+                <div class="row mb-3">
+                    <div class="col">
+                        <div class="text-left" dir="ltr">
+                            <label class="form-check-label" for="${checkboxId}">
+                                ${item.cra_nameen}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-auto text-center">
+                        <input type="checkbox" class="form-check-input mx-0 mt-2" 
+                               name="rdTypeOfCompany" id="${checkboxId}" 
+                               value="${item.cra_value}" required>
+                    </div>
+                    <div class="col">
+                        <div class="text-right" dir="rtl">
+                            <label class="form-check-label" for="${checkboxId}">
+                                ${item.cra_namear}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+            container.append(checkboxHtml);
+        });
+    }
+
+</script>

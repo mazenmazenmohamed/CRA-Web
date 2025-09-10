@@ -1,0 +1,51 @@
+﻿@model  IList<Sitecore.Data.Items.Item>
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@if (Model == null && Model.Count <= 0)
+{
+    return;
+}
+
+<h2 class="block__title block-title"><a href="/qatar-foundation-ib-0/IB-Workshops" class="block-title-link">IB Workshops</a></h2>
+<div class="view view-programs view-id-programs view-display-id-block_1 view-dom-id-3da6b971cb850461272d9b13072a6fa1">
+    <div class="WorkshopSessionSlider">
+        <ul class="slides">
+            @foreach (var item in Model)
+            {
+                <li>
+                    <div class="view-header">
+                        <p>@Html.Sitecore().ImageField(Templates.WorkshopsSession.Fields.Workshopimage, item)</p>
+                    </div>
+                    <div class="view-content ">
+                        <div class="views-row views-row-1 views-row-odd views-row-first views-row-last">
+                            <div class="views-field views-field-title">
+                                <span class="field-content">
+                                    <a href="@item.EDIUrl()">@item.Fields[Templates.WorkshopsSession.Fields.WorkshopTitle]</a>
+                                </span>
+                            </div>
+                            <div class="field field-name-field-news-published-date field-type-datetime field-label-hidden">
+                                <span class="date-display-start" property="dc:date" datatype="xsd:dateTime" content="@item.Fields[Templates.WorkshopsSession.Fields.WorkshopFromDate]">@item.Fields[Templates.WorkshopsSession.Fields.WorkshopFromDate].DateInDDMMMMYYY()</span> to <span class="date-display-end" property="dc:date" datatype="xsd:dateTime" content="@item.Fields[Templates.WorkshopsSession.Fields.WorkshopToDate]">@item.Fields[Templates.WorkshopsSession.Fields.WorkshopToDate].DateInDDMMMMYYY()</span>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.WorkshopSessionSlider').flexslider({
+            animation: "slide",
+            animationLoop: false,
+            pausePlay: false,
+            mousewheel: true,
+            touch: true,
+            controlNav: false,
+            directionNav: false,
+            rtl: true,
+
+        });
+    });
+</script>

@@ -1,0 +1,249 @@
+﻿@using SC.Common.Extensions;
+@using SC.Common.Infrastructure;
+@using Sitecore.Data;
+@using Sample35;
+@{
+    string[] keys = Request.Form.AllKeys;
+
+    for (int i = 0; i < keys.Length; i++)
+    {
+        Session[keys[i]] = Request.Form[keys[i]];
+    }
+
+    Session["LoggedIn"] = "false";
+    if (Session["UserMobileNumber"] != null)
+    {
+        Session["LoggedIn"] = "true";
+    }
+
+}
+<style>
+    .buttonbox {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%)
+    }
+
+    .spinner-button {
+        border: 2px solid #000;
+        display: inline-block;
+        padding: 8px 20px 9px;
+        font-size: 12px;
+        color: #000;
+        background-color: transparent
+    }
+
+    .btn-primary:disabled {
+        color: #fff;
+        background-color: #000;
+        border-color: #000
+    }
+
+    .spinner-button:hover {
+        background-color: #000;
+        border: 2px solid #000;
+        color: #fff
+    }
+
+    .spinner-button i {
+        color: #fff
+    }
+
+    .spinner-button:hover i {
+        color: #fff
+    }
+
+    .fa {
+        color: #fff
+    }
+
+        .fa:hover {
+            color: #fff
+        }
+</style>
+@{
+    /**/
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+
+}
+@{
+    var TicketType = Sitecore.Context.Database.Items.GetItem("{E0663641-995B-4AE6-8EBB-E070EFAFA75B}");
+    var ProblemType = Sitecore.Context.Database.Items.GetItem("{1CE76BEB-B0DB-4CDF-A731-26DEC10E8E31}");
+    var CustomerType = Sitecore.Context.Database.Items.GetItem("{78865237-B81F-474D-BB43-E8AD9648C66F}");
+
+
+    var RenderingitemPage = Html.Sitecore().CurrentRendering.Item;
+    var lng = Sitecore.Context.Language;
+    var loginUrlRedirect = "window.location.href='https://nasloginstg.cra.gov.qa/SingleSignOn.aspx?lang=" + lng.ToString().Replace("-QA", "") + "&service=2'";
+}
+
+
+<script src="https://www.google.com/recaptcha/api.js"></script>
+<script type="text/javascript" src="~/assets/cra/js/moment.js"></script>
+<script src="~/assets/cra/js/momentjs-business.js"></script>
+<style>
+    #overlay {
+        background: #ffffff;
+        color: #666666;
+        position: fixed;
+        height: 100%;
+        width: 100%;
+        z-index: 5000;
+        top: 0;
+        left: 0;
+        float: left;
+        text-align: center;
+        padding-top: 25%;
+        opacity: .80;
+    }
+
+    .spinner {
+        margin: 0 auto;
+        height: 64px;
+        width: 64px;
+        animation: rotate 0.8s infinite linear;
+        border: 5px solid firebrick;
+        border-right-color: transparent;
+        border-radius: 50%;
+    }
+
+    @@keyframes rotate {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+<div id="overlay" style="display:none">
+    <div class="spinner"></div>
+</div>
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h2>@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h2>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid pt-4 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+            <div class="col-xl-9">
+                <h2 class="headline">@Html.Sitecore().Field(Templates.PageContent.Fields.HeaderTitle, page)</h2>
+            </div>
+            <div class="col-xl-9">
+                <hr>
+                <div class="news-desc">
+                    <div>@Html.Sitecore().Field(Templates.PageContent.Fields.PageContent, page)</div>                    <div class="card mb-4" style="background:none !important;">
+                    </div>
+                    @*<div class="col-xl-3">
+                    <div class="row">
+                        <div class="col-sm-6 col-xl-12">
+
+                        </div>
+                    </div>
+                </div>*@
+                </div>
+                <!-- end .newsSec -->
+            </div>
+            @Html.Sitecore().TrueDynamicPlaceholder("OtherServices", true)
+
+            <!-- end .newsEventBlocks -->
+        </div>
+        </div>
+    </div>
+            <script src="/assets/cra/js/custom.js"></script>
+            <script src="/assets/cra/js/jquery.twbsPagination.js"></script>
+
+
+            <script type="text/javascript">
+                $('#show-more-content').hide();
+                $('#show-more').click(function () {
+                    $('#show-more-content').show(300);
+                    $('#show-less').show();
+                    $('#show-more').hide();
+                });
+                $('#show-less').click(function () {
+                    $('#show-more-content').hide(150);
+                    $('#show-more').show();
+                    $(this).hide();
+                });
+            </script>
+            <script type="text/javascript">
+                $('#show-more-area').hide();
+                $('#show-btn').click(function () {
+                    $('#show-more-area').show(300);
+                    $('#less-btn').show();
+                    $('#show-btn').hide();
+                });
+                $('#less-btn').click(function () {
+                    $('#show-more-area').hide(150);
+                    $('#show-btn').show();
+                    $(this).hide();
+                });
+            </script>
+            <script type="text/javascript">
+                $('#show-more-area1').hide();
+                $('#show-btn1').click(function () {
+                    $('#show-more-area1').show(300);
+                    $('#less-btn1').show();
+                    $('#show-btn1').hide();
+                });
+                $('#less-btn1').click(function () {
+                    $('#show-more-area1').hide(150);
+                    $('#show-btn1').show();
+                    $(this).hide();
+                });
+            </script>
+            <script type="text/javascript">
+                var divs = ["Menu1", "Menu2", "Menu3", "Menu4"];
+                var visibleDivId = null;
+
+                function toggleVisibility(divId) {
+                    if (visibleDivId === divId) {
+                        //visibleDivId = null;
+                    } else {
+                        visibleDivId = divId;
+                    }
+                    hideNonVisibleDivs();
+                }
+
+                function hideNonVisibleDivs() {
+                    var i, divId, div;
+                    for (i = 0; i < divs.length; i++) {
+                        divId = divs[i];
+                        div = document.getElementById(divId);
+                        if (visibleDivId === divId) {
+                            div.style.display = "block";
+                        } else {
+                            div.style.display = "none";
+                        }
+                    }
+                }
+            </script>
+

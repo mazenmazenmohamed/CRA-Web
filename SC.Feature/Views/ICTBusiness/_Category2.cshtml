@@ -1,0 +1,656 @@
+﻿<div class="col-lg-9">
+    <p class="float-right"><span class="pageoftotal">Page 4 of 6</span></p>
+    <h2 class="headline my-3">Select Category 2</h2>
+    <div id="cat2ErrorPlaceholder"></div>
+    <div id="category2">
+        @*<div style="display:none" id="dvServices">
+            <div class="px-3 pt-3 pb-0 mt-4 brandBgLight">
+                <div class="row">
+                    <div class="col-lg">
+                        <p class="font-weight-bold">In this section, further information about your ICT business size, type of activities and geographical scope will be captured</p>
+                    </div>
+                    <div class="col-lg">
+                        <div class="text-right" dir="rtl">
+                            <p class="font-weight-bold">
+                                في هذا القسم، نرجو الحصول على المزيد من المعلومات عن حجم مؤسستكم التي تُعنى بتكنولوجيا المعلومات والاتصالات، نوع الأنشطة والنطاق الجغرافي.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field-header-top">
+                <div class="row">
+                    <div class="col">
+                        <h3 class="sub-title m-0">Services</h3>
+                    </div>
+                    <div class="col">
+                        <h3 class="sub-title m-0 text-right" dir="rtl">
+                            الخدمات
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="form-group">
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkTraditionaIT">
+                                            <span>Traditional IT Managed services</span>
+                                            <small class="d-block">Long-term, contractual arrangement in which a service provider takes ownership of managing all or part of a client's information systems infrastructure and operations based on a service-level agreement</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkTraditionaIT", @value = "Traditional IT Managed services" })
+                                </div>
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkTraditionaIT">
+                                            <span>خدمات تكنولوجيا المعلومات التقليدية المدارة</span>
+                                            <small class="d-block">
+                                                ترتيب تعاقدي طويل المدى يتولى بموجبه مقدم الخدمة المسؤولية عن إدارة جميع مكونات البنية التحتية والعمليات التشغيلية لأنظمة معلومات العميل أو جزئ منها، وفقاً لاتفاقية مستوى الخدمة.
+                                            </small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkTraditionalIT">
+                                            <span>Traditional IT Project oriented</span>
+                                            <small class="d-block">Project-based IT services to 1) develop customized code sets to meet a client's business needs, 2) improve organizational IT performance, 3) deliver technical solution that addresses an organization's specific technical or business needs</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkTraditionalIT", @value = "Traditional IT Project oriented" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkTraditionalIT">
+                                            <span>خدمات تكنولوجيا المعلومات التقليدية الموجهة للمشاريع</span>
+                                            <small class="d-block">
+                                                خدمات تكنولوجيا المعلومات القائمة على المشاريع والتي يهدف إلى :1) تطوير مجموعات النصوص البرمجية المصممة لتلبية الأحتيجات الخاصة بأعمال العميل، و2) تحسين الأداء المؤسسي لقطاع تكنولوجيا المعلومات، و3) تقديم حلول تقنية لتلبية الاحتياجات التقنية الخاصة أو المتعلقة بأعمال الشركة
+                                            </small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkTraditionalITServicesIT">
+                                            <span>Traditional IT Support services</span>
+                                            <small class="d-block">IT support that helps to install and deploy hardware and software as well as IT education/training</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkTraditionalITServicesIT", @value = "Traditional IT Support services" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkTraditionalITServicesIT">
+                                            <span>خدمات دعم تكنولوجيا المعلومات التقليدية</span>
+                                            <small class="d-block">
+                                                توفير الدعم التقني اللازم لتركيب الأجهزة والبرمجيات ونشرها، وتقديم الخدمات التعليمية/التدريبية في مجال تكنولوجيا المعلومات
+                                            </small>
+
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkOtherTraditionalIT">
+                                            <span>Other traditional IT services</span>
+                                            <small class="d-block">Other traditional IT services</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkOtherTraditionalIT", @value = "Other traditional IT services" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkOtherTraditionalIT">
+                                            <span>خدمات تكنولوجيا المعلومات التقليدية الأخرى</span>
+                                            <small class="d-block">
+                                                خدمات تكنولوجيا المعلومات التقليدية الأخرى
+                                                الخدمات المتعلقة بالتكنولوجيا الناشئة
+                                            </small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkEmergingTechnology">
+                                            <span>Emerging Technology (ET) specific services</span>
+                                            <small class="d-block">Services related to the seven Emerging Technology (ET) areas identified for IT sector; Emerging Technologies are innovative technologies that have been recently developed, are under development or will be developed within the next few years, and that are creating, or are expected to create, significant social or economic effects</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkEmergingTechnology", @value = "Emerging Technology (ET) specific services" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkEmergingTechnology">
+                                            <span>الخدمات الخاصة بالتقنيات الناشئة</span>
+                                            <small class="d-block">
+                                                يقصد ب "التقنيات الناشئة" التقنيات المبتكرة التي تم تطويرها حديثاً أو ما زالت قيد التطوير أو سيتم تطويرها خلال السنوات القليلة القادمة، والتي تسهم حالياً أو يتوقع أن تسهم مستقبلاً في إحداث تأثيرات كبيرة على المستويين الاجتماعي والاقتصادي
+                                            </small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="display:none" id="dvSoftware">
+            <div class="px-3 pt-3 pb-0 mt-4 brandBgLight">
+                <div class="row">
+                    <div class="col-lg">
+                        <p class="font-weight-bold">In this section, further information about your ICT business size, type of activities and geographical scope will be captured</p>
+                    </div>
+                    <div class="col-lg">
+                        <div class="text-right" dir="rtl">
+                            <p class="font-weight-bold">
+                                في هذا القسم، نرجو الحصول على المزيد من المعلومات عن حجم مؤسستكم التي تُعنى بتكنولوجيا المعلومات والاتصالات، نوع الأنشطة والنطاق الجغرافي.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field-header-top">
+                <div class="row">
+                    <div class="col">
+                        <h3 class="sub-title m-0">Software (including platforms)</h3>
+                    </div>
+                    <div class="col">
+                        <h3 class="sub-title m-0 text-right" dir="rtl">
+                            البرمجيات بما فيها المنصات الرقمية
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="form-group">
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkSoftwareTraditionalIT">
+                                            <span>Traditional IT application development and deployment</span>
+                                            <small class="d-block">Tools and platforms used primarily by developers to build, test, and deploy software as well as process, govern, and analyze data</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkSoftwareTraditionalIT", @value = "Traditional IT application development and deployment" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkSoftwareTraditionalIT">
+                                            <span>تطوير ونشر تطبيقات تكنولوجيا المعلومات التقليدية </span>
+                                            <small class="d-block">
+                                                ترتيب تعاقدي طويل المدى يتولى بموجبه مقدم الخدمة المسؤولية عن إدارة جميع مكونات البنية التحتية والعمليات التشغيلية لأنظمة معلومات العميل أو جزئ منها، وفقاً لاتفاقية مستوى الخدمة.
+                                            </small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkSoftwareTraditionalITApplications">
+                                            <span>Traditional IT applications</span>
+                                            <small class="d-block">Commercial, industrial, and technical programs and code sets designed to automate specific sets of business processes in an industry or business function and make groups or individuals in the organization more productive or support education or data processing in personal activitie</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkSoftwareTraditionalITApplications", @value = "Traditional IT applications" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkSoftwareTraditionalITApplications">
+                                            <span>تطبيقات تكنولوجيا المعلومات التقليدية</span>
+                                            <small class="d-block">
+                                                خدمات تكنولوجيا المعلومات القائمة على المشاريع والتي يهدف إلى :1) تطوير مجموعات النصوص البرمجية المصممة لتلبية الأحتيجات الخاصة بأعمال العميل، و2) تحسين الأداء المؤسسي لقطاع تكنولوجيا المعلومات، و3) تقديم حلول تقنية لتلبية الاحتياجات التقنية الخاصة أو المتعلقة بأعمال الشركة
+                                            </small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+                                        <label class="form-check-label" for="chkSoftwareTraditionalITSoftware">
+                                            <span>Traditional IT infrastructure software</span>
+                                            <small class="d-block">Software solutions that provide the basic foundational layers of software that enable bare metal infrastructure hardware resources to host higher-level application development / deployment software / application software and provide virtualization / management software and share the use of those resources</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkSoftwareTraditionalITSoftware", @value = "Traditional IT infrastructure software" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkSoftwareTraditionalITSoftware">
+                                            <span>برمجيات البنية التحتية لتكنولوجيا المعلومات التقليدية </span>
+                                            <small class="d-block">
+                                                توفير الدعم التقني اللازم لتركيب الأجهزة والبرمجيات ونشرها، وتقديم الخدمات التعليمية/التدريبية في مجال تكنولوجيا المعلومات
+                                            </small>
+
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkSoftwareEmergingTechnology">
+                                            <span>Emerging technology (ET) specific platforms and software</span>
+                                            <small class="d-block">
+                                                Platforms and software related to the seven Emerging Technology (ET) areas identified for IT sector;
+                                                Emerging Technologies are innovative technologies that have been recently developed, are under development or will be developed within the next few years, and that are creating, or are expected to create, significant social or economic effects
+                                            </small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkSoftwareEmergingTechnology", @value = "Emerging technology (ET) specific platforms and software" })
+                                </div>
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkSoftwareEmergingTechnology">
+                                            <span>المنصات والبرمجيات الخاصة بالتقنيات الناشئة</span>
+                                            <small class="d-block">
+                                                توفير الدعم التقني اللازم لتركيب الأجهزة والبرمجيات ونشرها، وتقديم الخدمات التعليمية/التدريبية في مجال تكنولوجيا المعلومات
+                                            </small>
+
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="display:none" id="dvHardware">
+            <div class="px-3 pt-3 pb-0 mt-4 brandBgLight">
+                <div class="row">
+                    <div class="col-lg">
+                        <p class="font-weight-bold">In this section, further information about your ICT business size, type of activities and geographical scope will be captured</p>
+                    </div>
+                    <div class="col-lg">
+                        <div class="text-right" dir="rtl">
+                            <p class="font-weight-bold">
+                                في هذا القسم، نرجو الحصول على المزيد من المعلومات عن حجم مؤسستكم التي تُعنى بتكنولوجيا المعلومات والاتصالات، نوع الأنشطة والنطاق الجغرافي.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field-header-top">
+                <div class="row">
+                    <div class="col">
+                        <h3 class="sub-title m-0">Hardware (including infrastr.)</h3>
+                    </div>
+                    <div class="col">
+                        <h3 class="sub-title m-0 text-right" dir="rtl">
+                            المعدات بما فيها البنية التحتية
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="form-group">
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkHardwareTraditionalITDevices">
+                                            <span>Traditional IT devices</span>
+                                            <small class="d-block">Instruments that use electric current to encode, analyze, or transmit information</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkHardwareTraditionalITDevices", @value = "Traditional IT devices" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkHardwareTraditionalITDevices">
+                                            <span>أجهزة تكنولوجيا المعلومات التقليدية</span>
+                                            <small class="d-block">خدمة الاتصالات السلكية</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkHardwareTraditionalITInfrastructure">
+                                            <span>Traditional IT infrastructure</span>
+                                            <small class="d-block">Hardware needed for network or server/storage</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkHardwareTraditionalITInfrastructure", @value = "Traditional IT infrastructure" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkHardwareTraditionalITInfrastructure">
+                                            <span>البنية التحتية لتكنولوجيا المعلومات التقليدية</span>
+                                            <small class="d-block">خدمة الاتصالات السلكية</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkHardwareOtherTraditionalITHardware">
+                                            <span>Other traditional IT hardware and infrastructure</span>
+                                            <small class="d-block">Other hardware which does not fit to traditional IT Devices or Infrastructure</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkHardwareOtherTraditionalITHardware", @value = "Other traditional IT hardware and infrastructure" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkHardwareOtherTraditionalITHardware">
+                                            <span>المعدات الأخرى والبنية التحتية لتكنولوجيا المعلومات التقليدية</span>
+                                            <small class="d-block">خدمة الاتصالات السلكية</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+                                        <label class="form-check-label" for="chkHardwareEmergingTechnology">
+                                            <span>Emerging technology (ET) specific platforms and software</span>
+                                            <small class="d-block">
+                                                Platforms and software related to the seven Emerging Technology (ET) areas identified for IT sector;
+                                                Emerging Technologies are innovative technologies that have been recently developed, are under development or will be developed within the next few years, and that are creating, or are expected to create, significant social or economic effects
+                                            </small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkHardwareEmergingTechnology", @value = "Emerging technology (ET) specific platforms and software" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkHardwareEmergingTechnology">
+                                            <span>المعدات والبنية الخاصة بالتقنيات الناشئة </span>
+                                            <small class="d-block">خدمة الاتصالات السلكية</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="display:none" id="dvTelecom">
+            <div class="px-3 pt-3 pb-0 mt-4 brandBgLight">
+                <div class="row">
+                    <div class="col-lg">
+                        <p class="font-weight-bold">In this section, further information about your ICT business size, type of activities and geographical scope will be captured</p>
+                    </div>
+                    <div class="col-lg">
+                        <div class="text-right" dir="rtl">
+                            <p class="font-weight-bold">
+                                في هذا القسم، نرجو الحصول على المزيد من المعلومات عن حجم مؤسستكم التي تُعنى بتكنولوجيا المعلومات والاتصالات، نوع الأنشطة والنطاق الجغرافي.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field-header-top">
+                <div class="row">
+                    <div class="col">
+                        <h3 class="sub-title m-0">Telecommunication Services</h3>
+                    </div>
+                    <div class="col">
+                        <h3 class="sub-title m-0 text-right" dir="rtl">
+                            خدمات الاتصالات
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="form-group">
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkFixedWired">
+                                            <span>Fixed</span>
+                                            <small class="d-block">Wired telecommunication s service</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkFixedWired", @value = "Fixed" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkFixedWired">
+                                            <span>خدمات الاتصالات الثابتة</span>
+                                            <small class="d-block">خدمة الاتصالات السلكية</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkMobileWireless">
+                                            <span>Mobile</span>
+                                            <small class="d-block">Wireless telecommunications service</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkMobileWireless", @value = "Mobile" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkMobileWireless">
+                                            <span>خدمات الاتصالات المتنقلة</span>
+                                            <small class="d-block">خدمة الاتصالات اللاسلكية</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check px-0">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="text-left" dir="ltr">
+
+                                        <label class="form-check-label" for="chkOtherMainly">
+                                            <span>Other</span>
+                                            <small class="d-block">Mainly Non-Terrestrial Network (NTN), incl. HAPS, LEO, satellites etc.</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-auto text-center">
+                                    @Html.CheckBox("Category2", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "chkOtherMainly", @value = "Other" })
+                                </div>
+
+                                <div class="col">
+                                    <div class="text-right" dir="rtl">
+                                        <label class="form-check-label" for="chkOtherMainly">
+                                            <span>خدمات أخرى</span>
+                                            <small class="d-block">شبكة غير أرضية بشكل أساسي (NTN) ، بما في ذلك. HAPS ، LEO ، الأقمار الصناعية ، إلخ.</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>*@
+    </div>
+    <div class="from-action justify-content-center justify-content-lg-start">
+        <button class="prev-btn btn-brand" type="button">Previous</button>
+        <button class="next-btn btn-brand" type="button">Next</button>
+    </div>
+</div>
+<script type="text/javascript">
+    function DisplayHideCategory2(segments) {
+        let container = $("#category2");
+        //container.empty(); // Always clear previous blocks
+
+        segments.forEach(item => {
+            const cleanId = item.segmentNameEn.replace(/\s+/g, '').replace(/[^a-zA-Z0-9]/g, '');
+            const blockId = `dv${cleanId}`;
+
+            const blockHtml = `
+        <div id="${blockId}" class="mt-4">
+            <div class="px-3 pt-3 pb-0 brandBgLight">
+                <div class="row">
+                    <div class="col-lg">
+                        <p class="font-weight-bold">In this section, further information about your ICT business size, type of activities and geographical scope will be captured.</p>
+                    </div>
+                    <div class="col-lg text-right" dir="rtl">
+                        <p class="font-weight-bold">في هذا القسم، نرجو الحصول على المزيد من المعلومات عن حجم مؤسستكم التي تُعنى بتكنولوجيا المعلومات والاتصالات، نوع الأنشطة والنطاق الجغرافي.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field-header-top">
+                <div class="row">
+                    <div class="col">
+                        <h3 class="sub-title m-0">${item.segmentNameEn}</h3>
+                    </div>
+                    <div class="col text-right" dir="rtl">
+                        <h3 class="sub-title m-0">${item.segmentNameAr}</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="form-group" id="servicesList_${blockId}"></div>
+                </div>
+            </div>
+        </div>
+        `;
+
+            container.append(blockHtml);
+
+            // Then populate services under this block
+            const targetList = $(`#servicesList_${blockId}`);
+            item.services.forEach(service => {
+                const checkboxId = `chk_${cleanId}_${service.serviceId}`;
+                const checkboxHtml = `
+                <div class="form-check px-0">
+                    <div class="row mb-3">
+                        <div class="col text-left" dir="ltr">
+                            <label class="form-check-label" for="${checkboxId}">
+                                <span>${service.serviceNameEn}</span>
+                                <small class="d-block">${service.serviceDescriptionEn}</small>
+                            </label>
+                        </div>
+                        <div class="col-auto text-center">
+                            <input type="checkbox" class="form-check-input mx-0 mt-2"
+                                   name="Category2" id="${checkboxId}" 
+                                   value="${service.serviceId}" required>
+                        </div>
+                        <div class="col text-right" dir="rtl">
+                            <label class="form-check-label" for="${checkboxId}">
+                                <span>${service.serviceNameAr}</span>
+                                <small class="d-block">${service.serviceDescriptionAr}</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `;
+                targetList.append(checkboxHtml);
+            });
+        });
+    }
+
+</script>

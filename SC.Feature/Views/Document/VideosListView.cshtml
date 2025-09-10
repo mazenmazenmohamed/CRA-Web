@@ -1,0 +1,212 @@
+﻿@model SC.Feature.Models.VideosViewModel
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@{
+    /**/
+
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+
+}
+
+@{
+
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var VideoList = Renderingitem.GetMultiListValueItems(Templates.Videos.Fields.Video);
+
+
+}
+<style>
+    .modal-dialog {
+        max-width: 800px;
+        margin: 30px auto;
+    }
+
+
+
+    .modal-body {
+        position: relative;
+        padding: 0px;
+    }
+
+    .close {
+        position: absolute;
+        right: -30px;
+        top: 0;
+        z-index: 999;
+        font-size: 2rem;
+        font-weight: normal;
+        color: #fff;
+        opacity: 1;
+    }
+</style>
+<script>
+    $(document).ready(function () {
+
+        // Gets the video src from the data-src on each button
+
+        var $videoSrc;
+        $('.video-btn').click(function () {
+            $videoSrc = $(this).data("src");
+        });
+        console.log($videoSrc);
+
+
+
+        // when the modal is opened autoplay it
+        $('#myModal').on('shown.bs.modal', function (e) {
+
+            // set the video src to autoplay and not to show related video. Youtube related video is like a box of chocolates... you never know what you're gonna get
+            $("#video").attr('src', $videoSrc + "");
+        })
+
+
+        // stop playing the youtube video when I close the modal
+        $('#myModal').on('hide.bs.modal', function (e) {
+            // a poor man's stop video
+            $("#video").attr('src', $videoSrc);
+            location.reload();
+        })
+
+
+
+
+
+
+        // document ready
+    });
+</script>
+<style>
+    .img-fluid1 {
+        width: 303px;
+        height: 177px;
+    }
+</style>
+<style>
+    .newsList .d-flex .col {
+        flex: 1;
+    }
+</style>
+<div class="carousel-sub" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+
+<div class="container-fluid pt-5 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+
+            @foreach (var item in Model.VideosList)
+            {
+                <div class="col-sm-6 col-md-4 col-xl-3 d-flex">
+                    <div class="col newsEventBlocks newsSec">
+                        <div class="newsImg position-relative mb-2" style="min-height: 177px;">
+                            <div class="newsDate"> <span>@Html.T(item.Fields[Templates.Videos.Fields.PublishedDate].DateofDate())</span><span>@Html.T(item.Fields[Templates.PhotoGallery.Fields.PublishedDate].MonthofDate())</span> </div>
+                            <div class="bottom_curve"></div>
+                            @if (item.FieldHasValue(Templates.Videos.Fields.Video))
+                            {
+                                var MediaFile = item.MediaUrl(Templates.Videos.Fields.Video);
+                                if (MediaFile != "")
+                                {
+                                    <a class="video-btn" data-toggle="modal" style="cursor:pointer" data-src="@MediaFile" data-target="#myModal">
+                                        @Html.Sitecore().ImageField(Templates.Videos.Fields.VideoImage, item, cssClass: "img-fluid")
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a class="video-btn" data-toggle="modal" style="cursor:pointer" data-src="@item.LinkFieldUrl(Templates.Videos.Fields.Video)" data-target="#myModal">
+                                        @Html.Sitecore().ImageField(Templates.Videos.Fields.VideoImage, item, cssClass: "img-fluid")
+                                    </a>
+                                }
+                            }
+                        </div>
+                        @if (item.FieldHasValue(Templates.Videos.Fields.Video))
+                        {
+                            var MediaFile = item.MediaUrl(Templates.Videos.Fields.Video);
+                            if (MediaFile != "")
+                            {
+                                <div class="newsTxt">
+                                    <h2 class="h5 newsTitle">
+                                        <a class="video-btn" data-toggle="modal" style="cursor:pointer" data-src="@MediaFile" data-target="#myModal">
+                                            @Html.Raw(Html.TruncateAtWord(item.Fields[Templates.Videos.Fields.VideoTitle].Value, 53))
+                                        </a>
+
+
+                                    </h2>
+                                    <p>
+                                        @Html.Raw(Html.TruncateAtWord(item.Fields[Templates.Videos.Fields.VideoShortDescription].Value, 100))
+                                    </p>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="newsTxt">
+                                    <h2 class="h5 newsTitle">
+                                        <a class="video-btn" data-toggle="modal" style="cursor:pointer" data-src="@item.LinkFieldUrl(Templates.Videos.Fields.Video)" data-target="#myModal">
+                                            @Html.Raw(Html.TruncateAtWord(item.Fields[Templates.Videos.Fields.VideoTitle].Value, 53))
+                                        </a>
+
+
+                                    </h2>
+                                    <p>
+                                        @Html.Raw(Html.TruncateAtWord(item.Fields[Templates.Videos.Fields.VideoShortDescription].Value, 100))
+                                    </p>
+                                </div>
+                            }
+                        }
+
+                    </div>
+                </div>
+
+
+                <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+
+
+                            <div class="modal-body">
+
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                                <!-- 16:9 aspect ratio -->
+                                <div class="embed-responsive embed-responsive-16by9">
+                                    <iframe class="embed-responsive-item" src="" id="video" allowscriptaccess="always"></iframe>
+                                </div>
+
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    @if (Model.TotlaPage > 1)
+    {<div class="news-paging">
+            <nav aria-label="Page navigation example">
+
+                @{Html.RenderPartial("_Paging", Model);}
+
+            </nav>
+        </div>
+    }
+</div>

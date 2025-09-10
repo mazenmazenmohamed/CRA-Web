@@ -1,0 +1,51 @@
+﻿@model  IList<Sitecore.Data.Items.Item>
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@if (Model == null && Model.Count <= 0)
+{
+    return;
+}
+<table class="" style="width:100%">
+    <thead>
+        <tr>
+            <th class="views-field views-field-php" scope="col" style="text-align:inherit">
+                Workshop Session
+            </th>
+            <th class="views-field views-field-php-1" scope="col" style="text-align:inherit">
+                Registration Deadline
+            </th>
+            <th scope="col" style="text-align:inherit">
+                Workshop Fees
+            </th>
+            <th class="views-field views-field-php-2" scope="col" style="text-align:inherit">
+                Registration
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr class="odd views-row-first views-row-last">
+                <td class="views-field views-field-php field-type-datetime" style="text-align:inherit">
+                    <a href="@item.EDIUrl()">@item.Fields[Templates.WorkshopsSession.Fields.WorkshopFromDate].DateInDDMMMM() - @item.Fields[Templates.WorkshopsSession.Fields.WorkshopToDate].DateInDDMMMMYYY() </a>
+                </td>
+                <td class="views-field views-field-php-1 field-type-datetime" style="text-align:inherit">
+                    @item.Fields[Templates.WorkshopsSession.Fields.RegistrationDeadline].DateInDDMMMMYYY()
+                </td>
+                <td>
+
+                    <div class="field field-name-field-workshop-fees- field-type-text field-label-hidden" style="text-align:inherit">
+                        @item.Fields[Templates.WorkshopsSession.Fields.WorkshopFees]
+                    </div>
+                </td>
+                <td class="views-field views-field-php-2" style="text-align:inherit">
+                    <a href="@item.EDIUrl()">Open</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+

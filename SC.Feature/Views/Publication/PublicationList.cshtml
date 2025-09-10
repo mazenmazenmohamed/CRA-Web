@@ -1,0 +1,107 @@
+﻿@model SC.Feature.Models.PublicationViewModel
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@if (Model == null)
+{
+    return;
+}
+
+@{
+    var Renderingitems = Html.Sitecore().CurrentRendering.Item;
+ var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+@{
+
+
+    var Renderingitem = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (Renderingitem == null)
+    { return; }
+    else
+    {
+        if (Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+
+}
+
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+
+<div class="container-fluid pt-5 px-lg-5 animatedParent animateOnce">
+        <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+            <div class="row d-md-flex">
+                <div class="col-xl-9 pr-lg-5">
+                    <hr>
+                    <div class="gen-content news-desc">
+                        <p> </p><p>@Html.Sitecore().Field("Page Content", Renderingitem)</p>
+                    </div>
+                </div>
+            </div>
+    </div>
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+            @if (Model.GetPublicationList != null)
+            {
+            foreach (var item in Model.GetPublicationList)
+            {
+                <div class="col-sm-6 col-md-4 col-xl-3">
+                    <div class="col newsEventBlocks newsSec" style="min-height: 358px;">
+                        <div class="newsImg position-relative mb-2">
+                            @Html.Sitecore().ImageField(Templates.PublicationsPage.Fields.PublicationImage, item, cssClass: "img-fluid")
+                        </div>
+                        @if (item.GetFile(Templates.PublicationsPage.Fields.UploadDocument) == null)
+                        {
+                            <div class="newsTxt">
+                                <h2 class="h5 newsTitle">
+                                    <a href="#" class="black">@Html.Raw(Html.TruncateAtWord(item.Fields[Templates.PublicationsPage.Fields.PublicationTitle].Value, 53))</a>
+                                </h2>
+                                <p>
+                                    @Html.Raw(Html.TruncateAtWord(item.Fields[Templates.PublicationsPage.Fields.ShortDescription].Value, 100))
+                                </p>
+                            </div>
+                        }
+                        else
+                        {
+                            var documentList = item.GetFile(Templates.PublicationsPage.Fields.UploadDocument);
+                            <div class="newsTxt">
+                                <h2 class="h5 newsTitle">
+                                    <a target="_blank" href="@Sitecore.StringUtil.EnsurePrefix('/', Sitecore.Resources.Media.MediaManager.GetMediaUrl(documentList))" class="black">@Html.Raw(Html.TruncateAtWord(item.Fields[Templates.PublicationsPage.Fields.PublicationTitle].Value, 53))</a>
+                                </h2>
+                                <p>
+                                    @Html.Raw(Html.TruncateAtWord(item.Fields[Templates.PublicationsPage.Fields.ShortDescription].Value, 100))
+                                </p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+            }
+        </div>
+        @if (Model.TotlaPage > 1)
+        {<div class="news-paging">
+                <nav aria-label="Page navigation example">
+
+                    @{Html.RenderPartial("_Paging", Model);}
+
+                </nav>
+            </div>
+        }
+    </div>
+</div>

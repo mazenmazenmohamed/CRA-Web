@@ -1,0 +1,344 @@
+﻿@using Sitecore.Mvc.Analytics.Extensions
+@using Sitecore.Mvc
+@using Sitecore.ExperienceForms.Mvc.Html
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+@{
+    var currentlaguage = "en-US";
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        currentlaguage = "ar";
+        isarlanguare = true;
+
+
+    }
+
+}
+<html lang="@currentlaguage" @(isarlanguare ? "dir=rtl" : "")>
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+	<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://platform.twitter.com https://cdn.syndication.twimg.com https://www.google.com https://www.gstatic.com " />
+    <meta name="keywords" content="@((Html.Sitecore().Field("Meta Keywords")!=null && Html.Sitecore().Field("Meta Keywords").ToString()=="$name")? Html.Sitecore().Field("Page Title", new { DisableWebEdit = true }): Html.Sitecore().Field("Meta Keywords", new { DisableWebEdit = true }))">
+    <meta name="description" content="@((Html.Sitecore().Field("Meta Description")!=null && Html.Sitecore().Field("Meta Description").ToString()=="$name")? Html.Sitecore().Field("Page Title", new { DisableWebEdit = true }): Html.Sitecore().Field("Meta Description", new { DisableWebEdit = true }))">
+    <title>@Html.Sitecore().Field("Page Title", new { DisableWebEdit = true })</title>
+    @Html.Sitecore().VisitorIdentification()
+
+    <link href="~/assets/cra/css/bootstrap.min.css" type="text/css" rel="stylesheet" media="screen" />
+    <link href="~/assets/cra/css/style.css" type="text/css" rel="stylesheet" media="screen" />
+    <link href="~/assets/cra/css/bootstrap-datepicker.standalone.min.css" rel="stylesheet" />
+    <link href="~/assets/cra/css/animations.css" type="text/css" rel="stylesheet" media="screen" />
+    <link href="~/assets/cra/css/lightslider.min.css" type="text/css" rel="stylesheet" media="screen" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="~/assets/cra/js/jquery-2.1.3.min.js"></script>
+    <script type="text/javascript" src="~/assets/cra/js/jquery.cookie.min.js"></script>
+    <script src="~/assets/cra/js/bootstrap.min.js"></script>
+    <script src="~/assets/cra/js/popper.min.js"></script>
+    <script src="~/assets/cra/js/lightslider.min.js"></script>
+    <script src="~/assets/cra/js/bootstrap-datepicker.min.js"></script>
+    <script src="~/assets/cra/js/css3-animate-it.js"></script>
+    <script src="~/assets/cra/js/bootstrap-combobox.js"></script>
+    <link id="blind" disabled="disabled" rel="stylesheet" type="text/css" href="~/assets/cra/css/blind.css" />
+</head>
+<body>
+
+    @Html.Sitecore().Placeholder("Header")
+
+    @Html.Sitecore().Placeholder("Main")
+ 
+
+    @Html.Sitecore().Placeholder("Footer")
+    <script src="~/assets/cra/js/css3-animate-it.js"></script>
+
+
+    @*<script type="text/javascript">
+            (function ($) {
+                $.fn.toggleDisabled = function () {
+                    return this.each(function () {
+                        this.disabled = !this.disabled;
+                    });
+                };
+            })(jQuery);
+
+
+            $("#tPlus").click(function () {
+                /* the overall body tag for relative units */
+                $("*").css("font-size", "+=1%");
+                /* targetting inlined font-size in pixels */
+                $('*').each(function (index, value) {
+                    if (/font-size:[^;]+px/.test($(this).attr('style'))) {
+                        $(this).css("font-size", "+=1");
+                    }
+                });
+            });
+            $("#tMinus").click(function () {
+                /* the overall body tag for relative units */
+                $("*").css("font-size", "-=1%");
+                /* targetting inlined font-size in pixels */
+                $('*').each(function (index, value) {
+                    if (/font-size:[^;]+px/.test($(this).attr('style'))) {
+                        $(this).css("font-size", "-=1");
+                    }
+                });
+            });
+
+
+        </script>*@
+    <script type="text/javascript">
+
+        $("#tPlus").click(function () {
+         var currentfontsize = $("*").css("font-size");
+            var cssfontsize = currentfontsize.replace("px", "");
+            var csssizeinint = parseInt(cssfontsize);
+            var resize = csssizeinint + 1;
+            $("*").css("font-size", resize + "px");
+            /* targetting inlined font-size in pixels */
+            $('*').each(function (index, value) {
+                if (/font-size:[^;]+px/.test($(this).attr('style'))) {
+                    $(this).css("font-size", "+=1");
+                }
+            });
+            SetPlusFontSize();
+        });
+        $("#tMinus").click(function () {
+            var currentfontsize = $("*").css("font-size");
+            var cssfontsize = currentfontsize.replace("px", "");
+            var csssizeinint = parseInt(cssfontsize);
+            var resize = csssizeinint - 1;
+            $("*").css("font-size", resize + "px");
+            /* targetting inlined font-size in pixels */
+            $('*').each(function (index, value) {
+                if (/font-size:[^;]+px/.test($(this).attr('style'))) {
+                    $(this).css("font-size", "-=1");
+                }
+            });
+            SetMinusFontSize();
+        });
+
+        function getPlusFontSize() {
+            var Setvalue = 0;
+            if ($.cookie("getPluscookie") == null || $.cookie("getPluscookie") == undefined)
+                $.cookie("getPluscookie", 0, { expires: 14, path: '/' });
+            var getcookievalue = $.cookie("getPluscookie");
+
+            return getcookievalue;
+
+
+        }
+        function SetPlusFontSize() {
+            var currentcookie = getPlusFontSize();
+            var votevalue = parseInt(currentcookie);
+            votevalue++;
+            $.removeCookie("getPluscookie");
+            $.cookie("getPluscookie", votevalue, { expires: 14, path: '/' });
+
+        }
+        function SetMinusFontSize() {
+            var currentcookie = getPlusFontSize();
+            var votevalue = parseInt(currentcookie);
+            votevalue--;
+            $.removeCookie("getPluscookie");
+            $.cookie("getPluscookie", votevalue, { expires: 14, path: '/' });
+        }
+        $(document).ready(function () {
+
+            var currentcookie = getPlusFontSize();
+
+            var valueinNumber = parseInt(currentcookie);
+
+            if (valueinNumber > 0) {
+                var currentfontsize = $("*").css("font-size");
+                var cssfontsize = currentfontsize.replace("px", "");
+                var csssizeinint = parseInt(cssfontsize);
+                var resize = csssizeinint + Math.abs(valueinNumber);
+                $("*").css("font-size", resize + "px");
+                /* targetting inlined font-size in pixels */
+                $('*').each(function (index, value) {
+                    if (/font-size:[^;]+px/.test($(this).attr('style'))) {
+                        $(this).css("font-size", "+=" + Math.abs(valueinNumber) + "");
+                    }
+                });
+            }
+            else if (valueinNumber < 0) {
+                var currentfontsize = $("*").css("font-size");
+                var cssfontsize = currentfontsize.replace("px", "");
+                var csssizeinint = parseInt(cssfontsize);
+                var resize = csssizeinint - Math.abs(valueinNumber);
+                $("*").css("font-size", resize + "px");
+                /* targetting inlined font-size in pixels */
+                $('*').each(function (index, value) {
+                    if (/font-size:[^;]+px/.test($(this).attr('style'))) {
+                        $(this).css("font-size", "-=" + Math.abs(valueinNumber) + "");
+                    }
+                });
+            }
+
+        });
+    </script>
+
+    @*<script>
+        $(document).ready(function () {
+            $("#content-slider").lightSlider({
+                loop: true,
+                keyPress: true,
+                rtl: true,
+                item: 4,
+                slideMove: 1,
+                easing: 'cubic-bezier(0.25, 0, 0.25, 1)',
+                speed: 600,
+                addClass: 'test',
+                //prevHtml:'<div>prev</div>',
+                responsive: [
+                    {
+                        breakpoint: 1280,
+                        settings: {
+                            item: 3,
+                            slideMove: 1
+                        }
+                    },
+                    {
+                        breakpoint: 1023,
+                        settings: {
+                            item: 2,
+                            slideMove: 1
+                        }
+                    },
+                    {
+                        breakpoint: 930,
+                        settings: {
+                            item: 1,
+                            slideMove: 1
+                        }
+                    }
+                ]
+            });
+        });
+
+        (function ($) {
+            $('.dropdown-menu a.dropdown-toggle').on('click', function (e) {
+                if (!$(this).next().hasClass('show')) {
+                    $(this).parents('.dropdown-menu').first().find('.show').removeClass("show");
+                }
+                var $subMenu = $(this).next(".dropdown-menu");
+                $subMenu.toggleClass('show');
+
+                $(this).parents('li.nav-item.dropdown.show').on('hidden.bs.dropdown', function (e) {
+                    $('.dropdown-submenu .show').removeClass("show");
+                });
+
+                return false;
+            });
+        })(jQuery)
+
+
+    </script>*@
+    <script type="text/javascript">
+
+        $('a.bright').click(function () {
+
+            SetCookie();
+            var currentcookie = getCookie();
+
+            if (currentcookie == 'false') {
+                $("link#blind").attr('disabled', false);
+            }
+            else {
+                $("link#blind").attr('disabled', true);
+            }
+        });
+
+        function getCookie() {
+            if ($.cookie("getFillcookie") == null || $.cookie("getFillcookie") == undefined)
+                $.cookie("getFillcookie", "true", { expires: 14, path: '/' });
+
+            var getcookievalue = $.cookie("getFillcookie");
+
+            return getcookievalue;
+
+        }
+        function SetCookie() {
+            var currentcookie = getCookie();
+            $.removeCookie("getFillcookie");
+            if (currentcookie === 'false')
+                $.cookie("getFillcookie", "true", { expires: 14, path: '/' });
+            else
+                $.cookie("getFillcookie", "false", { expires: 14, path: '/' });
+        }
+        $(document).ready(function () {
+            var currentcookie = getCookie();
+            if (currentcookie == 'false') {
+                $("link#blind").attr('disabled', false);
+            }
+            else {
+                $("link#blind").attr('disabled', true);
+            }
+        });
+    </script>
+    <script>
+ $(document).ready(function() {
+
+ $('.datepicker').datepicker();
+
+    $("#content-slider").lightSlider({
+        loop:true,
+        keyPress:true,
+        rtl:true,
+        item:4,
+        slideMove:1,
+        easing: 'cubic-bezier(0.25, 0, 0.25, 1)',
+        speed:600,
+        addClass:'test',
+        //prevHtml:'<div>prev</div>',
+        responsive : [
+            {
+                breakpoint:1280,
+                settings: {
+                    item:3,
+                    slideMove:1
+                  }
+            },
+            {
+                breakpoint:1023,
+                settings: {
+                    item:2,
+                    slideMove:1
+                  }
+            },
+            {
+                breakpoint:930,
+                settings: {
+                    item:1,
+                    slideMove:1
+                  }
+            }
+        ]
+    });
+});
+
+(function($){
+	$('.dropdown-menu a.dropdown-toggle').on('click', function(e) {
+	  if (!$(this).next().hasClass('show')) {
+		$(this).parents('.dropdown-menu').first().find('.show').removeClass("show");
+	  }
+	  var $subMenu = $(this).next(".dropdown-menu");
+	  $subMenu.toggleClass('show');
+
+	  $(this).parents('li.nav-item.dropdown.show').on('hidden.bs.dropdown', function(e) {
+		$('.dropdown-submenu .show').removeClass("show");
+	  });
+
+	  return false;
+	});
+})(jQuery)
+
+
+    </script>
+    @Html.RenderFormScripts()
+</body>
+</html>

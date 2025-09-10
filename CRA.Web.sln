@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 15
+VisualStudioVersion = 15.0.27703.2042
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CRA.Web", "CRA.Web\CRA.Web.csproj", "{A95F474A-9EC2-423C-8B6E-1166B16659C6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SC.Common", "SC.Common\SC.Common.csproj", "{0B775237-BC56-46F0-B128-7E4D74F53799}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SC.Feature", "SC.Feature\SC.Feature.csproj", "{FCE9AD09-7121-4B46-89EB-1CE98888682C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A95F474A-9EC2-423C-8B6E-1166B16659C6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A95F474A-9EC2-423C-8B6E-1166B16659C6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A95F474A-9EC2-423C-8B6E-1166B16659C6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A95F474A-9EC2-423C-8B6E-1166B16659C6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0B775237-BC56-46F0-B128-7E4D74F53799}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0B775237-BC56-46F0-B128-7E4D74F53799}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0B775237-BC56-46F0-B128-7E4D74F53799}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0B775237-BC56-46F0-B128-7E4D74F53799}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FCE9AD09-7121-4B46-89EB-1CE98888682C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FCE9AD09-7121-4B46-89EB-1CE98888682C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FCE9AD09-7121-4B46-89EB-1CE98888682C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FCE9AD09-7121-4B46-89EB-1CE98888682C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {D7E22180-5F35-4D7B-A59B-673D39390820}
+	EndGlobalSection
+EndGlobal

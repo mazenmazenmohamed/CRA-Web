@@ -1,0 +1,154 @@
+﻿@model SC.Feature.Models.DomainModel
+
+@using SC.Common.Extensions
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>FindDomain</title>
+    <style type="text/css">
+        .availability-step {
+            display: inline-block;
+            padding: 3px;
+            border-radius: 50%;
+            border: 2px solid #CCC;
+            margin-right: 5px;
+            width: 36px;
+            height: 36px;
+            text-align: center;
+            line-height: 26px;
+            background: #FFF;
+        }
+
+        .news-desc input.form-control {
+            max-width: 80%;
+        }
+
+        .bold {
+            font-weight: 400 !important;
+        }
+
+        .pane-content {
+            padding: 10px 20px;
+            background: rgba(246, 246, 246, 0.25);
+            border: 2px solid #efefef;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .success_head, .fail_head {
+            font-size: 30px;
+        }
+
+        .success_text, .fail_text {
+            font-size: 24px;
+        }
+
+        .success_head, .success_text {
+            color: green;
+        }
+
+        .fail_head, .fail_text {
+            color: red;
+        }
+		html[dir="rtl"] .news-desc .form-item label, html[dir="rtl"] .news-desc .form-item .label {
+            direction:ltr;
+        }
+		.news-desc .form-item label, .news-desc .form-item .label {
+            color: #6c6c6b !important;
+        }
+    </style>
+</head>
+<body>
+  
+    @using (Html.BeginRouteForm(Sitecore.Mvc.Configuration.MvcSettings.SitecoreRouteName, FormMethod.Get))
+    {
+        if (Model != null)
+        {
+            if (Model.IsSuccess == true)
+            {
+                <div class="pane-content" role="alert" aria-labelledby="success_head" aria-describedby="success_text">
+                    <h2 id="success_head" class="success_head">@Html.T("Congratulations")</h2>
+
+                    <h3 id="success_text" class="success_text"><span class="fa fa-check-circle"></span> @Request.QueryString["name"].ToString()@Request.QueryString["domain"].ToString() @Html.T("DomainisAvailable")</h3>
+
+
+                </div>
+            }
+            else if (Request.QueryString["name"] != null)
+            {
+                <div class="pane-content" role="alert" aria-labelledby="fail_head" aria-describedby="fail_text">
+                    <h2 id="fail_head" class="fail_head">@Html.T("Sorry")</h2>
+
+                    <h3 id="fail_text" class="fail_text"><span class="fa fa-times-circle"></span> @Request.QueryString["name"].ToString()@Request.QueryString["domain"].ToString() @Html.T("DomainisNotAvailable")</h3>
+
+
+                </div>
+            }
+        }
+        <div class="card">
+            <div class="card-body">
+                <span class="availability-step">1</span> <label class="bold" for="txtName">@Html.T("EnterDesiredDomainName")</label>
+                <input type="text" name="name" id="txtName" class="form-control ml-5" />
+                <br />
+                <span class="availability-step">2</span>
+				<fieldset style="display: inline-block; vertical-align: top;">
+                <legend class="bold label" id="sltDomTxt" for="edit-domain-name--2">@Html.T("SelectaDomain")</legend>
+				
+                <div id="edit-domain-tld--2" class="form-radios">
+					<div class="form-type-radio form-item-domain-tld form-item radio">
+                        <input required type="radio" id="edit-domain-tld-qa-ar-2" name="domain" value="قطر."  class="form-radio" />  <label for="edit-domain-tld-qa-ar-2">قطر.</label>
+
+                    </div>
+                    <div class="form-type-radio form-item-domain-tld form-item radio">
+                        <input type="radio" id="edit-domain-tld-qa--2" name="domain" value=".qa"  class="form-radio" />  <label for="edit-domain-tld-qa--2">.qa </label>
+
+                    </div>
+                    <div class="form-type-radio form-item-domain-tld form-item radio">
+                        <input type="radio" id="edit-domain-tld-comqa--2" name="domain" value=".com.qa" class="form-radio" />  <label for="edit-domain-tld-comqa--2">.com.qa </label>
+
+                    </div>
+                    <div class="form-type-radio form-item-domain-tld form-item radio">
+                        <input type="radio" id="edit-domain-tld-netqa--2" name="domain" value=".net.qa" class="form-radio" />  <label for="edit-domain-tld-netqa--2">.net.qa </label>
+
+                    </div>
+                    <div class="form-type-radio form-item-domain-tld form-item radio">
+                        <input type="radio" id="edit-domain-tld-nameqa--2" name="domain" value=".name.qa" class="form-radio" />  <label for="edit-domain-tld-nameqa--2">.name.qa </label>
+
+                    </div>
+                    <div class="form-type-radio form-item-domain-tld form-item radio" style="display:none">
+                        <input type="radio" id="edit-domain-tld-orgqa--2" name="domain" value=".org.qa" class="form-radio" />  <label for="edit-domain-tld-orgqa--2">.org.qa </label>
+
+                    </div>
+                    <div class="form-type-radio form-item-domain-tld form-item radio" style="display:none">
+                        <input type="radio" id="edit-domain-tld-schqa--2" name="domain" value=".sch.qa" class="form-radio" />  <label for="edit-domain-tld-schqa--2">.sch.qa </label>
+
+                    </div>
+                    <div class="form-type-radio form-item-domain-tld form-item radio" style="display:none">
+                        <input type="radio" id="edit-domain-tld-eduqa--2" name="domain" value=".edu.qa" class="form-radio" />  <label for="edit-domain-tld-eduqa--2">.edu.qa </label>
+
+                    </div>
+                    <div class="form-type-radio form-item-domain-tld form-item radio" style="display:none">
+                        <input type="radio" id="edit-domain-tld-govqa--2" name="domain" value=".gov.qa" class="form-radio" />  <label for="edit-domain-tld-govqa--2">.gov.qa </label>
+
+                    </div>
+                    <div class="form-type-radio form-item-domain-tld form-item radio" style="display:none">
+                        <input type="radio" id="edit-domain-tld-milqa--2" name="domain" value=".mil.qa" class="form-radio" />  <label for="edit-domain-tld-milqa--2">.mil.qa </label>
+
+                    </div>
+                </div>
+				 </fieldset>
+                <p class="pt-2 mt-2">
+                    @*<input type="submit" id="btnGet" value="Get Domain" onclick="location.href='@Url.Action("AjaxMethod", "Home")?qry=' + document.getElementById('txtName').value + document.getElementById('edit-domain-tld-comqa--2').value " />*@
+                    <span class="availability-step">3</span>
+                    <input type="submit" id="btnGet" value="@Html.T("CheckDomainAvailability")" class="btn btn-primary btn-lg mb-0" />
+                </p>
+            </div>
+        </div>
+    }
+</body>
+</html>

@@ -1,0 +1,23 @@
+﻿@model List<SC.Feature.Models.WebLanguage>
+@using Sitecore.Mvc
+
+@if (Model != null && Model.Count > 0)
+{
+
+    foreach (var language in Model)
+    {
+        if (!language.currentLanguage)
+        {
+            if (language.Url.Contains("ar-QA/Services/ICT-Business/ICT-Business-Registration-Form"))
+            {
+                <a id="langSel" href="@language.Url.Replace("ar-QA","en")" class="nav-link-new mx-2" style="font-size: 22px;">@language.DisplayName</a>
+
+            }
+            else
+            {
+                <a id="langSel" href="@language.Url" class="nav-link-new mx-2" style="font-size: 22px;">@language.DisplayName</a>
+            }
+        }
+    }
+
+}

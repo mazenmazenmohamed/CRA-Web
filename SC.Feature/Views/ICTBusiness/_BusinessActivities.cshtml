@@ -1,0 +1,76 @@
+﻿<div id="divBusinessActivities">
+    @*<div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="rdICTOnly">@Sitecore.Globalization.Translate.Text("ICT-only company")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.RadioButton("rdBusinessActivities", "ICT-only company", true, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "rdICTOnly", @value = "ICT-only company", @checked = "checked" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="rdICTOnly">@Sitecore.Globalization.Translate.Text("شركة تعمل حصراً بتكنولوجيا المعلومات والاتصالات")</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="rdHoldingCompanyWithICT">@Sitecore.Globalization.Translate.Text("Holding company with ICT division or subsidiary")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.RadioButton("rdBusinessActivities", "Holding company with ICT division or subsidiary", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "rdHoldingCompanyWithICT", @value = "Holding company with ICT division or subsidiary" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="rdHoldingCompanyWithICT">@Sitecore.Globalization.Translate.Text("شركة قابضة مع قسم /شركة تابعة لها تعمل في تكنولوجيا المعلومات والاتصالات")</label>
+                </div>
+            </div>
+        </div>
+    </div>*@
+</div>
+
+<script type="text/javascript">
+function DisplayBusinessActivities(data) {
+    let container = $("#divBusinessActivities");
+    container.empty(); // Clear previous content
+
+    data.forEach((item, index) => {
+        let radioId = `rdBusinessActivity${item.cra_value}`;
+        let isChecked = index === 0 ? "checked" : ""; // Set first radio button as checked
+
+        let radioHtml = `
+            <div class="form-check px-0">
+                <div class="row mb-3">
+                    <div class="col">
+                        <div class="text-left" dir="ltr">
+                            <label class="form-check-label" for="${radioId}">
+                                ${item.cra_nameen}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-auto text-center">
+                        <input type="radio" class="form-check-input mx-0 mt-2" 
+                               name="rdBusinessActivities" id="${radioId}" 
+                               value="${item.cra_value}" ${isChecked} required>
+                    </div>
+                    <div class="col">
+                        <div class="text-right" dir="rtl">
+                            <label class="form-check-label" for="${radioId}">
+                                ${item.cra_namear}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        container.append(radioHtml);
+    });
+}
+</script>

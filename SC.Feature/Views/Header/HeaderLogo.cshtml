@@ -1,0 +1,14 @@
+﻿@using Sitecore.Mvc
+@model Sitecore.Mvc.Presentation.RenderingModel
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@using SC.Feature.Repositories
+
+@{
+    var identity = IdentityRepository.Get(Model.Item);
+    if (identity == null)
+    {
+        return;
+    }
+}
+@Html.Sitecore().ImageField(Templates.Identity.Fields.Logo, identity)

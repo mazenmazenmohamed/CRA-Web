@@ -1,0 +1,134 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@{
+
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var listofdocument = Renderingitem.GetMultiListValueItems(Templates.PageDocuments.Fields.SelectDocument);
+
+    var counter = 0;
+
+	int adddays = 0;
+    var ParameterAddDate = RenderingContext.Current.Rendering.Parameters["DateTimeAddDate"];
+    int.TryParse(ParameterAddDate, out adddays);
+}
+@if (listofdocument != null&& listofdocument.Where(x => x.Fields[Templates.DocumentPage.Fields.IsPublish].IsChecked())!=null && listofdocument.Where(x => x.Fields[Templates.DocumentPage.Fields.IsPublish].IsChecked()).ToList().Count > 0)
+{
+
+    <div class="container">
+        <div class=" newsEventBlocks">
+            <div class="newsSec newColListing">
+                <div id="recentItemss" class="carousel slide" data-ride="carousel">
+                    <div class="carousel-inner">
+                        <div class="carousel-item active">
+                            <div class="row col-md-12">
+                                @foreach (var document in listofdocument.Where(x => x.Fields[Templates.DocumentPage.Fields.IsPublish].IsChecked()).OrderByDescending(x => x.Fields[Templates.DocumentPage.Fields.DocumentDate].GetDateTime(adddays)))
+                                {
+                                    var attacedfilesEn = document.GetFileDropAreaFiles(Templates.DocumentPage.Fields.Files, "en");
+                                    var attacedfilesAr = document.GetFileDropAreaFiles(Templates.DocumentPage.Fields.Files, "ar-QA");
+                                    var attachmentCount = attacedfilesEn.Count + attacedfilesAr.Count;
+                                    var docitem = document.GetMultiListValueItems(Templates.DocumentPage.Fields.DocumentType);
+                                    var focusitem = document.GetMultiListValueItems(Templates.DocumentPage.Fields.FocusArea);
+                                    if (counter != 0 && counter % 2 == 0)
+                                    {
+                                        @Html.Raw("</div></div>")
+                                        @Html.Raw("<div class='carousel-item'><div class='row'>")
+                                    }
+
+                                    <div class="col-md-6 d-flex">
+                                        <div class="col newsEventBlocks newsSec" style="flex: 1;">
+                                            <div class="libImg">
+                                                <div class="newsDate"> <span>@Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)document.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).Day.ToString()</span><span>@Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)document.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).ToString("MMMM") @Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)document.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).Year.ToString()</span></div>
+                                            </div>
+                                            <div class="newsTxt">
+                                                <h4 class="newsTitle" style="height: 80px; overflow:hidden; padding: 2px;"><a href="@document.CRAUrl()" class="black">
+                                                                                                                               <span class="sr-only">@Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)document.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).Day.ToString() @Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)document.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).ToString("MMMM")  @Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)document.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).Year.ToString()</span>
+												@Html.Raw(Html.TruncateAtWord(document.Fields[Templates.DocumentPage.Fields.DocumentTitle].Value, 74))</a></h4>
+                                                <hr />
+                                            </div>
+                                            <div class="libSection">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        @{int dCount = 0; }
+                                                        @if (docitem != null && docitem.ToList().Count > 0)
+                                                        {
+                                                            <p>@Html.T("DocumentType")</p>
+                                                            <h5 class="h6">
+                                                                @foreach (var documenttype in docitem)
+                                                                {
+                                                                    if (dCount > 0)
+                                                                    {
+                                                                        @Html.Raw(", &nbsp;")
+                                                                    }
+                                                                    @Html.Sitecore().Field(Templates.Category.Fields.CategoryName, documenttype)
+                                                                    dCount++;
+                                                                }
+                                                            </h5>
+                                                        }
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        @{int FCount = 0; }
+                                                        @if (focusitem != null && focusitem.ToList().Count > 0)
+                                                        {
+                                                            <p>@Html.T("FocusArea")</p>
+                                                            <h6 class="row no-gutters">
+                                                                @foreach (var FocusArea in focusitem)
+                                                                {
+                                                                    if (FCount > 0)
+                                                                    {
+                                                                       @Html.Raw(", &nbsp;")
+                                                                    }
+                                                                    <span class="farea-icon col-1 col-xl-2">
+                                                                        @Html.Sitecore().ImageField(Templates.Category.Fields.Icon, FocusArea, cssClass: "img-fluid")
+                                                                    </span>
+                                                                    <span class="farea-text col">
+                                                                        @Html.Sitecore().Field(Templates.Category.Fields.CategoryName, FocusArea)
+                                                                    </span>
+                                                                    FCount++;
+                                                                }
+                                                            </h6>
+
+                                                        }
+                                                    </div>
+                                                </div>
+                                                <p class="libInfo" style="color:#FFF;">@Html.Raw(Html.TruncateAtWord(document.Fields[Templates.DocumentPage.Fields.DocumentShortDescription].Value, 100))</p>
+                                                <p class="libAttach"><a href="@document.CRAUrl()"><i aria-hidden="true" class="material-icons">attachment</i>@attachmentCount @Html.T("Attachments")</a></p>
+                                            </div>
+                                            <div class="colBottomGrad" style="    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: -15px;
+    margin-right: -15px;
+    position: absolute;
+    width: 100%;
+    bottom: 0;"></div>
+                                        </div>
+
+                                    </div>
+                                    counter = counter + 1;
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    @if (counter > 2)
+                    {
+                        <div class="news-paging col-lg-12">
+                            <nav aria-label="Page navigation example">
+                                <ul class="pagination justify-content-center">
+
+                                    <li class="page-item"><a class="carousel-control-prev page-link" href="#recentItemss" role="button" data-slide="prev">
+									<span class="sr-only">Previous</span>
+									<i aria-hidden="true" class="material-icons">chevron_left</i></a></li>
+
+                                    <li class="page-item"><a class="carousel-control-next page-link" href="#recentItemss" role="button" data-slide="next">
+									<span class="sr-only">Next</span>
+									<i aria-hidden="true" class="material-icons">chevron_right</i></a></li>
+
+                                </ul>
+                            </nav>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

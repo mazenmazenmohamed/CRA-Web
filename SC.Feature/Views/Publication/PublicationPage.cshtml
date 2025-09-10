@@ -1,0 +1,73 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@{
+
+
+    var Renderingitem = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (Renderingitem == null)
+    { return; }
+    else
+    {
+        if (Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+@{
+    var RenderingitemList = Html.Sitecore().CurrentRendering.Item;
+    var CategoryList = RenderingitemList.GetMultiListValueItems(Templates.NewsPage.Fields.CategoryList);
+
+}
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid pt-5 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+            <div class="col-xl-9 pr-lg-5">
+                <div class="news-banner">
+                    @Html.Sitecore().ImageField(Templates.PublicationsPage.Fields.PublicationImage, Renderingitem, cssClass: "img-fluid")
+                    <div class="news-date">
+                        <strong class="h6 d-block">@Html.T(Renderingitem.Fields[Templates.PublicationsPage.Fields.PublicationDate].DateofDate())</strong>@Html.T(Renderingitem.Fields[Templates.PublicationsPage.Fields.PublicationDate].MonthofDate()) @Html.T(Renderingitem.Fields[Templates.PublicationsPage.Fields.PublicationDate].YearofDate())
+                    </div>
+                </div>
+                @*<p class="news-banner-tag">Category: Consultations</p>*@
+
+                <h2 class="h1 news-headline">@Html.Sitecore().Field(Templates.PublicationsPage.Fields.PublicationTitle, Renderingitem)</h2>
+                <h3 class="h4 news-headline"> @Html.Sitecore().Field(Templates.PublicationsPage.Fields.ShortDescription, Renderingitem)</h3>
+                <div class="news-desc">
+                    @Html.Sitecore().Field(Templates.PublicationsPage.Fields.FullDescription, Renderingitem)
+                </div>
+            </div>
+            <div class="col-xl-3">
+                <div class="row">
+                    <div class="col-sm-6 col-xl-12">
+                        @Html.Sitecore().TrueDynamicPlaceholder("PubMediaCenter", true)
+                    </div>
+                    <div class="col-sm-6 col-xl-12">
+                        @Html.Sitecore().TrueDynamicPlaceholder("PubPublications", true)
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+

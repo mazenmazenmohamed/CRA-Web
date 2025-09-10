@@ -1,0 +1,17 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="MasterPage.master.cs" Inherits="Sample35.MasterPage" %>
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <title>.NET SAML SDK Sample</title>
+    <link rel="stylesheet" href="Content/bootstrap.min.css" type="text/css" />
+    <script src="scripts/jquery-1.9.1.min.js"></script>
+    <script src="scripts/bootstrap.min.js"></script>
+    <asp:ContentPlaceHolder ID="head" runat="server"></asp:ContentPlaceHolder>
+</head>
+<body>
+    <div class="container-fluid">
+        <h1>.NET SAML SDK Sample</h1>
+        <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server"></asp:ContentPlaceHolder>
+    </div>
+</body>
+</html>

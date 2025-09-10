@@ -1,0 +1,211 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+<div class="container-fluid px-lg-5">
+    <div class="services-list subcatagory-list">
+        <div class="row">
+            <div class="col-sm-4 col-xl-4 col-container">
+                <div class="card">
+                    <div class="card-body">
+                        <a data-toggle="modal" data-target="#CRnum-Modal" class="">
+                            <div class="subcatagory-icon mx-2">
+                                <img class="m-0 mr-2" src="/assets/cra/images/profile.png" alt="Communications Regulatory Authority">
+                            </div>
+                            <h3 class="newsTitle my-2">
+                                New Registration Request
+                            </h3>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 col-xl-4 col-container">
+                <div class="card">
+                    <div class="card-body">
+                        <a href="#" data-toggle="modal" data-target="#CRnum2-Modal" class="">
+                            <div class="subcatagory-icon mx-2">
+                                <img class="m-0 mr-2" src="/assets/cra/images/edit.png" alt="Communications Regulatory Authority">
+                            </div>
+                            <h3 class="newsTitle my-2">
+                                Update Registration Request
+                            </h3>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 col-xl-4 col-container">
+                <div class="card">
+                    <div class="card-body">
+                        <a data-toggle="modal" data-target="#CRnum3-Modal" class="">
+                            <div class="subcatagory-icon mx-2">
+                                <img class="m-0 mr-2" src="/assets/cra/images/completed-task.png" alt="Communications Regulatory Authority">
+                            </div>
+                            <h3 class="newsTitle my-2">
+                                My Requests
+                            </h3>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 text-right my-4">
+                <a id="btnLogin" href="https://www.stgnas.gov.qa/idp/public/oidc/core/authorize?client_id=CRA-NAS-DEV&response_type=code&redirect_uri=https://cra.advancya.com/Services/ICT-Business/Main-Page&scope=openid+profile&state=df31bef9-b50e-4370-b42e-13db8905d259&ui_locales=en" style="display:block" class="btn-brand">@Html.T("NAS Login") <i class="fa fa-sign-in mx-1" aria-hidden="true"></i></a>
+                <a id="btnLogout" href="#" style="display:none" class="btn-brand">@Html.T("NAS Logout") <i class="fa fa-sign-out mx-1" aria-hidden="true"></i></a>
+            </div>
+        </div>
+    </div>
+    <!-- Modal -->
+    <div class="modal fade" id="CRnum-Modal" tabindex="-1" role="dialog" aria-labelledby="CRnum-ModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="CRnum-ModalLabel"> CR Number of your company</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body field-from">
+                    <div class="form-group my-4">
+                        <label>Please fill the CR number of your company</label>
+                        <input type="text" class="form-control" id="crnum">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="/Services/ICT-Business/ICT-Business-Registration-Form" type="button" class="btn-brand text-center mb-0">Submit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="CRnum2-Modal" tabindex="-1" role="dialog" aria-labelledby="CRnum2-ModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="CRnum2-ModalLabel"> CR Number of your company</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body field-from">
+                    <div class="form-group my-4">
+                        <label>Please fill the CR number of your company</label>
+                        <input type="text" class="form-control" id="crnum2">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="/Services/ICT-Business/ICT-Registrations-List" type="button" class="btn-brand text-center mb-0">Submit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="CRnum3-Modal" tabindex="-1" role="dialog" aria-labelledby="CRnum3-ModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="CRnum3-ModalLabel"> CR Number of your company</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body field-from">
+                    <div class="form-group my-4">
+                        <label>Please fill the CR number of your company</label>
+                        <input type="text" class="form-control" id="crnum3">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="/Services/ICT-Business/ICT-Registrations-List" type="button" class="btn-brand text-center mb-0">Submit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; text-align:center;">
+        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); color:white;">
+            <div class="spinner-border text-light mb-3" role="status">
+                <span class="sr-only">Loading...</span>
+            </div>
+            <div><strong>Please wait...</strong></div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+
+    function showLoading() {
+        $("#loadingOverlay").fadeIn(200);
+    }
+
+    function hideLoading() {
+        $("#loadingOverlay").fadeOut(200);
+    }
+    var isUserLoggedIn = "";
+    $(document).ready(function () {
+        isUserLoggedIn = "@Session["UserLoggedIn"]";
+        if (getQueryStringValue("code") != null) {
+            showLoading();
+            getUserInfo(getQueryStringValue("code"));
+
+        } else {
+            showLoading();
+            showHideLogin();
+            hideLoading();
+        }
+
+        
+    });
+    function getQueryStringValue(key) {
+        const params = new URLSearchParams(window.location.search);
+        return params.get(key);
+    }
+    function getUserInfo(authCode) {
+        @*if (sessionStorage.getItem("UserLoggedIn") != "true") {
+            $.ajax({
+                url: '/api/sitecore/api/GetUserInfo',
+                type: 'POST',
+                data: { code: authCode },
+                success: function (data) {
+                    let parsedData = data;
+
+                    // if response is a string, parse it
+                    if (typeof data === "string") {
+                        try {
+                            parsedData = JSON.parse(data);
+                        } catch (err) {
+                            console.error("Failed to parse response JSON:", err);
+                            return;
+                        }
+                    }
+
+                    // Store values in sessionStorage
+                    $(".container-fluid").show();
+                    isUserLoggedIn = "@Session["UserLoggedIn"]";
+                    sessionStorage.setItem("UserLoggedIn", true);
+                    sessionStorage.setItem("QID", parsedData.UserQID);
+                    sessionStorage.setItem("FirstNameEN", parsedData.UserFirstNameEN);
+                    sessionStorage.setItem("LastNameEN", parsedData.UserLastNameEN);
+                    sessionStorage.setItem("FirstNameAR", parsedData.UserFirstNameAR);
+                    sessionStorage.setItem("LastNameAR", parsedData.UserLastNameAR);
+                    sessionStorage.setItem("Email", parsedData.UserEmail);
+                    showHideLogin();
+                    hideLoading();
+                    //console.log("User Info:", parsedData);
+                },
+                error: function (xhr, status, error) {
+                    console.error('GetUserInfo failed:', xhr.status, xhr.responseText);
+                }
+            });
+        } else {
+            showHideLogin();
+            hideLoading();
+        }*@
+        showLoading();
+        showHideLogin();
+        hideLoading();
+    }
+    function showHideLogin() {
+        if (isUserLoggedIn.toLowerCase() == "true") {
+            $("#btnLogin").hide();
+            $("#btnLogout").show();
+        }
+        else {
+            $("#btnLogin").show();
+            $("#btnLogout").hide();
+        }
+    }
+</script>

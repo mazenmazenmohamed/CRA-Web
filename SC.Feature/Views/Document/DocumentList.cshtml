@@ -1,0 +1,185 @@
+﻿@model SC.Feature.Models.DocumentListViewModel
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@{
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+@{
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+
+    int adddays = 0;
+    var ParameterAddDate = RenderingContext.Current.Rendering.Parameters["DateTimeAddDate"];
+    int.TryParse(ParameterAddDate, out adddays);
+}
+
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, page) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(page.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+
+<div class="container-fluid pt-3 px-lg-5">
+    <p class="smallHeading">@Html.T("FilterBy")</p>
+    <div class="filterBox">
+
+        <form class="row">
+            <div class="col-xl-4 col-md-6">
+
+                <div class="form-group row">
+                    <label for="q" class="col-xl-3 col-form-label text-xl-right">@Html.T("Search")</label>
+                    <div class="col-xl-9">
+                        @Html.TextBoxFor(x => x.q, new { placeholder = Html.T("Typeyoursearchhere"), @class = "form-control" })
+                        @*<input type="text" class="form-control" id="staticEmail" name="q" placeholder="Type your search here">*@
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6">
+                <div class="form-group row">
+                    <label for="fa" class="col-xl-5 col-form-label text-xl-right">@Html.T("DocumentType")</label>
+                    <div class="col-xl-7">
+
+                        @*@Html.DropDownListFor(x => x.fa, Model.FocusArea, new { @onchange = "this.form.submit();", @class = "form-control combobox" })*@
+						@Html.DropDownListFor(x => x.fa, Model.FocusArea, new { @class = "form-control combobox" })
+
+                    </div>
+                </div>
+            </div>
+			<div class="col-xl-1 col-md-6">
+                <label for="sbmtBtn" class="col-12 d-none d-md-block d-xl-none col-form-label"><span class="sr-only">Search</span></label>
+                <button id="sbmtBtn" class="btn btn-light btn-block" type="submit"><span class="fa fa-search"></span>
+				<span class="sr-only">Search</span>
+				</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<div class="container-fluid pt-5 px-lg-5">
+    <div class="no-gutters align-items-stretch newsEventBlocks">
+        @*@Html.Sitecore().TrueDynamicPlaceholder("DocListpage", true)*@
+        <div class="row d-md-flex newsList">
+            @if (Model.DocList != null)
+            {
+                foreach (var item in Model.DocList)
+                {
+                    var attacedfilesEn = item.GetFileDropAreaFiles(Templates.DocumentPage.Fields.Files, "en");
+                    var attacedfilesAr = item.GetFileDropAreaFiles(Templates.DocumentPage.Fields.Files, "ar-QA");
+                    var attachmentCount = attacedfilesEn.Count;
+                    var docitem = item.GetMultiListValueItems(Templates.DocumentPage.Fields.DocumentType);
+                    var focusitem = item.GetMultiListValueItems(Templates.DocumentPage.Fields.FocusArea);
+                    <div class="col-sm-6 col-md-4 d-flex">
+                        <div class="col" style="flex: 1;">
+                            <div class="libImg">
+                                <div class="newsDate"> <span>@Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).Day.ToString())</span><span>@Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).ToString("MMMM")) @Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).Year.ToString())</span></div>
+                            </div>
+                            <div class="newsTxt">
+                                <h2 class="h5 newsTitle"><a href="@item.CRAUrl()" class="black" >
+								<span class="sr-only">@Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).Day.ToString())) @Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).ToString("MMMM")) @Html.T(Sitecore.DateUtil.ToServerTime(((Sitecore.Data.Fields.DateField)item.Fields[Templates.DocumentPage.Fields.DocumentDate]).DateTime).Year.ToString()) </span>
+								@Html.Raw(Html.TruncateAtWord(item.Fields[Templates.DocumentPage.Fields.DocumentTitle].Value, 104))</a></h2>
+                                <hr />
+                            </div>
+                            <div class="libSection">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        @{int dCount = 0; }
+                                        @if (docitem != null && docitem.ToList().Count > 0)
+                                        {
+                                            <p>@Html.T("DocumentType")</p>
+                                            <h3 class="h6">
+                                                @foreach (var documenttype in docitem)
+                                                {
+                                                    if (dCount > 0)
+                                                    {
+                                                        @Html.Raw(", &nbsp;")
+                                                    }
+                                                    @Html.Sitecore().Field(Templates.Category.Fields.CategoryName, documenttype)
+                                                    dCount++;
+                                                }
+                                            </h3>
+                                        }
+                                    </div>
+                                    <div class="col-md-6">
+                                        @{int FCount = 0; }
+                                        @if (focusitem != null && focusitem.ToList().Count > 0)
+                                        {
+                                            <p>@Html.T("FocusArea")</p>
+                                            <h4 class="h6 row no-gutters">
+                                                @foreach (var FocusArea in focusitem)
+                                                {
+                                                    if (FCount > 0)
+                                                    {
+                                                        @Html.Raw(", &nbsp;")
+                                                    }
+                                                    <span class="farea-icon col-1 col-xl-2">
+                                                        @Html.Sitecore().ImageField(Templates.Category.Fields.Icon, FocusArea, cssClass: "img-fluid")
+                                                    </span>
+                                                    <span class="farea-text col">
+                                                        @Html.Sitecore().Field(Templates.Category.Fields.CategoryName, FocusArea)
+
+                                                    </span>
+                                                    FCount++;
+                                                }
+                                            </h4>
+
+                                        }
+                                    </div>
+                                </div>
+                                @if (item.Fields[Templates.DocumentPage.Fields.DocumentShortDescription] != null && !string.IsNullOrEmpty(item.Fields[Templates.DocumentPage.Fields.DocumentShortDescription].Value))
+                                {
+                                    <h4 class="libInfo">@Html.Raw(Html.TruncateAtWord(item.Fields[Templates.DocumentPage.Fields.DocumentShortDescription].Value, 100))</h4>
+                                }
+                                <h4 class="libAttach"><a href="@item.CRAUrl()"><i aria-hidden="true" class="material-icons">attachment</i>@attachmentCount @Html.T("Attachments")</a></h4>
+                            </div>
+
+                            <div class="colBottomGrad" style="    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: -15px;
+    margin-right: -15px;
+    position: absolute;
+    width: 100%;
+    bottom: 0;"></div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+        <!-- end .newsSec -->
+
+        @if (Model.TotlaPage > 1)
+        {<div class="news-paging">
+                <nav aria-label="Page navigation example">
+
+                    @{Html.RenderPartial("_Paging", Model);}
+
+                </nav>
+            </div>
+        }
+
+
+    </div>
+    <!-- end .newsEventBlocks -->
+</div>

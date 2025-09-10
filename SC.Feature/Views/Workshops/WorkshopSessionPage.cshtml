@@ -1,0 +1,56 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@{
+    var Renderingitem = Html.Sitecore().CurrentItem;
+    var programme = Renderingitem.Children.ToList();
+    if (programme == null)
+    {
+        return;
+    }
+}
+
+<table class="" style="width:100%">
+    <thead>
+        <tr>
+            <th style="background-color:rgb(79, 129, 189);" scope="col">Programme</th>
+            <th style="background-color:rgb(79, 129, 189); width:350px;" scope="col">Dates</th>
+            <th style="background-color:rgb(79, 129, 189); width:275px;" scope="col">Workshop Title ENG</th>
+            <th style="background-color:rgb(79, 129, 189); width:89px;" scope="col">Category</th>
+            <th style="background-color:rgb(79, 129, 189); width:82px;" scope="col">Language</th>
+            <th style="background-color:rgb(79, 129, 189); width:134px;" scope="col">Registration Starts</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{ var totalprogramme = 0; }
+        @foreach (var item in programme)
+        {
+            <tr style="border:1px solid">
+                <td style="">&nbsp;@item.Fields[Templates.WorkshopsSessionProgramme.Fields.ProgrammeName]</td>
+                <td style="width:350px;">&nbsp;@item.Fields[Templates.WorkshopsSessionProgramme.Fields.ProgrammeStartDate].DateInDDMMMM() - @item.Fields[Templates.WorkshopsSessionProgramme.Fields.ProgrammeEndDate].DateInDDMMMMYYY() </td>
+                <td style="width:275px;">&nbsp;@item.Fields[Templates.WorkshopsSessionProgramme.Fields.WorkshopTitle]</td>
+                <td style="width:89px;">@item.Fields[Templates.WorkshopsSessionProgramme.Fields.ProgrammeCategory]</td>
+                <td style="width:82px;">
+                    @{var laguagecount = 0;}
+                    @foreach (var laguages in item.GetMultiListValueItems(Templates.WorkshopsSessionProgramme.Fields.ProgrammeLanguage))
+                    {
+                         @(laguagecount > 0 ? "/" : "") @laguages.Fields[Templates.Category.Fields.CategoryName]
+                         laguagecount++;
+                    }
+                </td>
+                @if (totalprogramme == 0)
+                {
+                <td style="width:200px;" rowspan="@programme.Count" colspan="1"><strong>&nbsp;<span style="font-size: 20px;"><button onclick="RegisterNow()" type="button" >Pay Now</button> </span></strong></td>
+                }
+            </tr>
+            totalprogramme++;
+        }
+    </tbody>
+</table>
+<script type="text/javascript">
+    function RegisterNow() {
+        window.location.href = "/RegisterNow?WorkshopId=@Html.Sitecore().CurrentItem.ID";
+    }
+</script>
+
+

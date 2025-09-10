@@ -1,0 +1,139 @@
+﻿@using SC.Common.Extensions;
+@using SC.Common.Infrastructure;
+@using Sitecore.Data;
+@{
+    /**/
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+
+}
+<div class="carousel-sub @(isarlanguare ? "ar_ver" : "")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h2>@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h2>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid px-lg-5">
+    <div class="services-main">
+        <div class="filterBox" style="display:none">
+            <form class="row align-items-end" method="get">
+                <div class="col-xl-4 col-md-6">
+                    <div class="form-group row">
+                        <label for="q" class="col-xl-3 col-form-label text-xl-right">@Html.T("ICT_Search")</label>
+                        <div class="col-xl-9">
+                            <input class="form-control" value="@Request.QueryString["str"]" id="str" name="str" placeholder="@Html.T("ICT_Search_Placeholder")" type="text">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-1 col-6">
+                    <button id="sbmtBtn" class="btn btn-light btn-block" type="submit">
+                        <span class="fa fa-search"></span>
+                        <span class="sr-only">@Html.T("ICT_Search")</span>
+                    </button>
+                </div>
+                <div class="col-xl-1 col-6">
+                    <button id="resetBtn" class="btn btn-light" type="reset" onclick="javascript:window.location.href = window.location.href.split('?')[0]">
+                        <span class="fa fa-refresh"></span>
+                        <span class="sr-only">@Html.T("ICT_Search_Reset")</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="business-dicription">
+            <div class="card">
+                <div class="card-body">
+                    <h4>@Html.T("ICT_BusinessLanding_Description")</h4>
+                    <p>
+                        @Renderingitem.Fields["Description"].Value
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="services-list subcatagory-list">
+            <!-- <h4 class="sub-title text-center">Related to Subcategory</h4> -->
+            <div class="row">
+                @{
+                    var categories = ((Sitecore.Data.Fields.MultilistField)Renderingitem.Fields["Categories"]).GetItems();
+                    for (int i = 0; i < categories.Length; i++)
+                    {
+                        if (!string.IsNullOrEmpty(Request.QueryString["str"]))
+                        {
+                            if (categories[i].Fields["Name"].Value.ToLower().Contains(Request.QueryString["str"].ToString().ToLower()))
+                            {
+                                var link = (Sitecore.Data.Fields.LinkField)categories[i].Fields["Link"];
+                            <div class="col-sm-6 col-xl-6 col-container">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <a href="@link.GetFriendlyUrl()" target="@link.Target" class="d-flex align-items-center justify-content-start">
+                                            <!-- <div class="subcatagory-icon mx-2">
+												<img  class="m-0 mr-2" src="/assets/cra/images/ICT-Business-Registration-Form.png">
+											</div> -->
+                                            <h3 class="newsTitle">
+                                                @categories[i].Fields["Name"].Value
+                                            </h3>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            }
+
+                        }
+                        else
+                        {
+                            var link = (Sitecore.Data.Fields.LinkField)categories[i].Fields["Link"];
+                            <div class="col-sm-6 col-xl-6 col-container">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <a href="@link.GetFriendlyUrl()" target="@link.Target" class="d-flex align-items-center justify-content-start">
+                                            @{
+                                                var icon = ((Sitecore.Data.Fields.ImageField)categories[i].Fields["Icon"]);
+                                                if (icon.Value != "")
+                                                {
+                                                    <div class="subcatagory-icon mx-2">
+                                                        <img class="m-0 mr-2" src="@icon.ImageUrl()">
+                                                    </div>
+                                                }
+												else {
+												<div class="subcatagory-icon mx-2">
+                                                        <img class="m-0 mr-2" src="/assets/cra/images/ICT-Business-Registration-Form.png">
+                                                    </div>
+												}
+                                            }
+                                            <h3 class="newsTitle my-2">
+                                                @categories[i].Fields["Name"].Value
+                                            </h3>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                    }
+
+                }
+
+            </div>
+        </div>
+    </div>
+</div>

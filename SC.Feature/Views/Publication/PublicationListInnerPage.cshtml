@@ -1,0 +1,36 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@{
+    /**/
+
+
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var PublicationList = Renderingitem.GetMultiListValueItems(Templates.DataSourceSelector.Fields.SelectItem);
+}
+@if (Renderingitem == null || PublicationList == null)
+{
+    return;
+}
+
+<h2 class="news-headline">@Html.T("Publications")</h2>
+@foreach (var item in PublicationList)
+{
+    @*<p>
+            <a href="@item.CRAUrl()">  @Html.Sitecore().ImageField(Templates.PublicationsPage.Fields.PublicationImage, item, cssClass: "img-fluid")</a>
+        </p>*@
+    if (item.GetFile(Templates.PublicationsPage.Fields.UploadDocument) == null)
+    {
+        <p>
+            <a href="#">@Html.Sitecore().ImageField(Templates.PublicationsPage.Fields.PublicationImage, item)</a>
+        </p>
+    }
+    else
+    {
+        var documentList = item.GetFile(Templates.PublicationsPage.Fields.UploadDocument);
+        <p>
+            <a href="@Sitecore.StringUtil.EnsurePrefix('/', Sitecore.Resources.Media.MediaManager.GetMediaUrl(documentList))">@Html.Sitecore().ImageField(Templates.PublicationsPage.Fields.PublicationImage, item)</a>
+        </p>
+    }
+
+}

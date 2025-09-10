@@ -1,0 +1,20 @@
+﻿@using Sitecore.Mvc
+@using SC.Common.Extensions
+<footer>
+    <div class="container-fluid px-lg-5">
+        <div class="row align-items-stretch">
+            @Html.Sitecore().TrueDynamicPlaceholder("FooterMenu", true)
+            <div class="col-md-6 col-lg-4 col-xl-2">
+                @Html.Sitecore().TrueDynamicPlaceholder("FooterContactUs", true)
+            </div>
+            <div class="col-md-6 col-lg-4 col-xl-2">
+                @Html.Sitecore().TrueDynamicPlaceholder("FooterUsefulLinks", true)
+            </div>
+            <div class="col-md-6 col-lg-4 col-xl-2">
+                @Html.Sitecore().TrueDynamicPlaceholder("FooterSocialMedia", true)
+            </div>
+           
+        </div>
+        <div class="copyright text-left"> @Html.Sitecore().TrueDynamicPlaceholder("FooterCopyright", true)</div>
+    </div>
+</footer>

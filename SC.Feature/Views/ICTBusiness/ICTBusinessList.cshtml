@@ -1,0 +1,83 @@
+﻿@using SC.Common.Extensions;
+@using SC.Common.Infrastructure;
+@using Sitecore.Data;
+@{
+    /**/
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+
+}
+<div class="carousel-sub @(isarlanguare ? "ar_ver" : "")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h2>@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h2>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid px-lg-5">
+    <div class="services-main">
+        <div class="filterBox" style="display:none">
+            <form class="row align-items-end">
+                <div class="col-xl-4 col-md-6">
+                    <div class="form-group row">
+                        <label for="q" class="col-xl-3 col-form-label text-xl-right">Search</label>
+                        <div class="col-xl-9">
+                            <input class="form-control" id="str" name="str" placeholder="Type your search here" type="text">
+                        </div>
+                    </div>
+                </div>
+				
+                <div class="col-xl-1 col-6">
+                    <button id="sbmtBtn" class="btn btn-light btn-block" type="submit">
+                        <span class="fa fa-search"></span>
+                        <span class="sr-only">Search</span>
+                    </button>
+                </div>
+                <div class="col-xl-1 col-6">
+                    <button id="resetBtn" class="btn btn-light" type="reset">
+                        <span class="fa fa-refresh"></span>
+                        <span class="sr-only">Reset</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="business-dicription">
+            <div class="card">
+                <div class="card-body">
+                    <h4>@Html.T("ICT_BusinessLanding_BusinessList_Description")</h4>
+                    <p>
+                        @Html.Sitecore().Field("Details", Renderingitem)
+                    </p>
+                </div>
+            </div>
+            <div class="text-center">
+                @{ 
+                    var btn = ((Sitecore.Data.Fields.LinkField)Renderingitem.Fields["ListOfCompanies"]);
+                }
+                <a href="@btn.GetFriendlyUrl()" class="btn-brand">
+                        @btn.Text
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

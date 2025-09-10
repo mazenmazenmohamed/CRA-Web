@@ -1,0 +1,28 @@
+﻿@using Sitecore.Mvc
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@model  IList<Sitecore.Data.Items.Item>
+
+@if (Model == null || Model.Count <= 0)
+{
+    return;
+}
+@{
+    var addBanner = Model.FirstOrDefault();
+}
+<div class="text-center animatedParent animateOnce">
+    @{
+        bool havlink = addBanner.FieldHasValue(Templates.Advertisement.Fields.Link);
+
+    }
+
+    @if (havlink)
+    {
+        @Html.Raw("<a href='" + addBanner.LinkFieldUrl(Templates.Advertisement.Fields.Link) + "'>")
+    }
+    <h1 class="animated fadeIn">@Html.Sitecore().ImageField(Templates.Advertisement.Fields.Image, addBanner,cssClass: "img-fluid")</h1>
+    @if (havlink)
+    {
+        @Html.Raw("</a>")
+    }
+    </div>

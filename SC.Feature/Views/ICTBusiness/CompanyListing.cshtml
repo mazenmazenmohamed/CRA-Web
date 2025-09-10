@@ -1,0 +1,613 @@
+﻿@using SC.Common.Extensions;
+@using SC.Common.Infrastructure;
+@using Sitecore.Data;
+@model SC.Feature.Models.CompanyListing
+@{
+
+    /**/
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+
+    var mainCategories = Sitecore.Context.Database.Items.GetItem("{425B57F5-0709-4F1A-9B7C-32CEEEC6E74A}");
+    List<Sitecore.Data.Items.Item> subCategories = Sitecore.Context.Database.Items.GetItem("{CEA767ED-AC70-428F-9144-5B25AA23ECDA}").Children.ToList();
+    List<Sitecore.Data.Items.Item> Categories2 = Sitecore.Context.Database.Items.GetItem("{11875EC9-7FEC-4161-A158-897ADB081DBE}").Children.ToList();
+    List<Sitecore.Data.Items.Item> Categories3 = Sitecore.Context.Database.Items.GetItem("{42EB3101-1648-4294-8F80-F2220ECB48DA}").Children.ToList();
+
+
+    if (Request.QueryString["mainCategory"] != null)
+    {
+        List<Sitecore.Data.Items.Item> osubCategories = new List<Sitecore.Data.Items.Item>();
+        List<Sitecore.Data.Items.Item> subCategoriesTmp = new List<Sitecore.Data.Items.Item>();
+
+        for (int i = 0; i < Request.QueryString["mainCategory"].Split(',').Length; i++)
+        {
+            osubCategories = subCategories.Where(x => x.Fields["Parent Category"].Value.ToString().Contains(Request.QueryString["mainCategory"].Split(',')[i])).ToList();
+
+            subCategoriesTmp.AddRange(osubCategories);
+        }
+        if (subCategoriesTmp.Count != 0)
+        {
+            subCategories = subCategoriesTmp;
+        }
+        string subCategoriesVal = "";
+        foreach (var item in subCategories)
+        {
+            subCategoriesVal += item.ID.ToString();
+        }
+        Categories2 = Categories2.Where(x => subCategoriesVal.Contains(x.Fields["Parent Category"].Value.ToString())).ToList();
+        string categories2Val = "";
+        foreach (var item in Categories2)
+        {
+            categories2Val += item.ID.ToString();
+
+        }
+        Categories3 = Categories3.Where(x => categories2Val.Contains(x.Fields["Parent Category"].Value.ToString())).ToList();
+    }
+    if (Request.QueryString["subCategory1"] != null)
+    {
+
+        List<Sitecore.Data.Items.Item> oSubCategory1 = new List<Sitecore.Data.Items.Item>();
+        List<Sitecore.Data.Items.Item> oSubCategory1Tmp = new List<Sitecore.Data.Items.Item>();
+
+        for (int i = 0; i < Request.QueryString["subCategory1"].Split(',').Length; i++)
+        {
+            oSubCategory1 = Categories2.Where(x => x.Fields["Parent Category"].Value.ToString().Contains(Request.QueryString["subCategory1"].Split(',')[i])).ToList();
+            oSubCategory1Tmp.AddRange(oSubCategory1);
+        }
+        if (oSubCategory1Tmp.Count != 0)
+        {
+            Categories2 = oSubCategory1Tmp;
+        }
+        string categories2Val = "";
+        foreach (var item in Categories2)
+        {
+            categories2Val += item.ID.ToString();
+
+        }
+        Categories3 = Categories3.Where(x => categories2Val.Contains(x.Fields["Parent Category"].Value.ToString())).ToList();
+    }
+    if (Request.QueryString["subCategory2"] != null)
+    {
+
+        List<Sitecore.Data.Items.Item> osubCategory2 = new List<Sitecore.Data.Items.Item>();
+        List<Sitecore.Data.Items.Item> subCategory2Tmp = new List<Sitecore.Data.Items.Item>();
+
+        for (int i = 0; i < Request.QueryString["subCategory2"].Split(',').Length; i++)
+        {
+            osubCategory2 = Categories3.Where(x => x.Fields["Parent Category"].Value.ToString().Contains(Request.QueryString["subCategory2"].Split(',')[i])).ToList();
+
+            subCategory2Tmp.AddRange(osubCategory2);
+        }
+        if (subCategory2Tmp.Count != 0)
+        {
+            Categories3 = subCategory2Tmp;
+        }
+        Categories3 = Categories3.Where(x => x.Fields["Parent Category"].Value.ToString().Contains(Request.QueryString["subCategory2"])).ToList();
+    }
+
+}
+<!-- mulity seelct drop css cdn-->
+@if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+            {
+    <link rel="stylesheet" type="text/css" href="/assets/cra/css/multi-select-rtl.css">
+}
+else
+{
+    <link rel="stylesheet" type="text/css" href="/assets/cra/css/multi-select-.css">
+}
+<div class="carousel-sub @(isarlanguare ? "ar_ver" : "")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h2>@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h2>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid px-lg-5">
+    <div class="services-main">
+        <div class="services-list">
+
+            <div class="services-details">
+                <div class="row ">
+                    <div class="col-md-3" style="display:none">
+                        <div class="eventTitle mb-4">@Html.T("ICT_Business_Companies_ICT_Classification")</div>
+                    </div>
+                    <div class="col-md-3" style="display:none">
+                        <div class="eventTitle mb-4">@Html.T("ICT_Business_Companies_General")</div>
+                    </div>
+                </div>
+                <div class="filterBox mb-4">
+                    <form class="row align-items-end" method="get" id="filterCompanies">
+                        <div class="col-xl-2 ">
+                            <div class="multiple-drop">
+                                <label for="mainCategory" class="main-label">@Html.T("ICT_Business_Companies_Sub_Category_1")</label>
+                                <select id="mainCategory" name="mainCategory" multiple onchange="document.getElementById('filterCompanies').submit();;ConstructURL(this)">
+                                    @{
+                                        for (int i = 0; i < mainCategories.Children.Count; i++)
+                                        {
+                                            if (Request.QueryString["mainCategory"] != null)
+                                            {
+                                                <option @(Request.QueryString["mainCategory"].ToString().Contains(mainCategories.Children[i].ID.ToString()) ? "selected" : "") value="@mainCategories.Children[i].ID">@Html.Sitecore().Field("Name", mainCategories.Children[i])</option>
+                                            }
+                                            else
+    {
+                                                <option value="@mainCategories.Children[i].ID">@Html.Sitecore().Field("Name", mainCategories.Children[i])</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-xl-2 ">
+                            <div class="multiple-drop">
+                                <label for="subCategory1" class="main-label">@Html.T("ICT_Business_Companies_Sub_Category_2")</label>
+                                <select id="subCategory1" name="subCategory1" multiple onchange="document.getElementById('filterCompanies').submit();">
+                                    @{
+        // var mainCategoryServices = Sitecore.Context.Database.Items.GetItem("{1EAAE953-C597-4E4D-A729-343BC2640C91}");
+        //var subCategories1Services = ((Sitecore.Data.Fields.MultilistField)mainCategoryServices.Fields["Category 1"]).GetItems();
+        for (int i = 0; i < subCategories.Count; i++)
+        {
+            if (Request.QueryString["subCategory1"] != null)
+            {
+                                                <option @(Request.QueryString["subCategory1"].ToString().Contains(subCategories[i].ID.ToString()) ? "selected" : "") value="@subCategories[i].ID">@Html.Sitecore().Field("Name", subCategories[i])</option>
+                                            }
+            else
+            {
+                                                <option value="@subCategories[i].ID">@Html.Sitecore().Field("Name", subCategories[i])</option>
+                                            }
+        }
+    }
+
+                                </select>
+                            </div>
+
+                        </div>
+                        <div class="col-xl-2 ">
+                            <div class="multiple-drop">
+                                <label for="subCategory2" class="main-label">@Html.T("ICT_Business_Companies_Sub_Category_3")</label>
+                                <select id="subCategory2" name="subCategory2" multiple onchange="document.getElementById('filterCompanies').submit();">
+                                    @{
+        // var mainCategoryServices = Sitecore.Context.Database.Items.GetItem("{1EAAE953-C597-4E4D-A729-343BC2640C91}");
+        //var subCategories1Services = ((Sitecore.Data.Fields.MultilistField)mainCategoryServices.Fields["Category 1"]).GetItems();
+        for (int i = 0; i < Categories2.Count; i++)
+        {
+            if (Request.QueryString["subCategory2"] != null)
+            {
+                                                <option @(Request.QueryString["subCategory2"].ToString().Contains(Categories2[i].ID.ToString()) ? "selected" : "") value="@Categories2[i].ID">@Html.Sitecore().Field("Name", Categories2[i])</option>
+                                            }
+            else
+            {
+                                                <option value="@Categories2[i].ID">@Html.Sitecore().Field("Name", Categories2[i])</option>
+                                            }
+        }
+    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-xl-2 ">
+                            <div class="multiple-drop">
+                                <label for="subCategory3" class="main-label">@Html.T("ICT_Business_Companies_Sub_Category_4")</label>
+                                <select id="subCategory3" name="subCategory3" multiple onchange="document.getElementById('filterCompanies').submit();">
+                                    @{
+        // var mainCategoryServices = Sitecore.Context.Database.Items.GetItem("{1EAAE953-C597-4E4D-A729-343BC2640C91}");
+        //var subCategories1Services = ((Sitecore.Data.Fields.MultilistField)mainCategoryServices.Fields["Category 1"]).GetItems();
+        for (int i = 0; i < Categories3.Count; i++)
+        {
+            if (Request.QueryString["subCategory3"] != null)
+            {
+                                                <option @(Request.QueryString["subCategory3"].ToString().Contains(Categories3[i].ID.ToString()) ? "selected" : "") value="@Categories3[i].ID">@Html.Sitecore().Field("Name", Categories3[i])</option>
+                                            }
+            else
+            {
+                                                <option value="@Categories3[i].ID">@Html.Sitecore().Field("Name", Categories3[i])</option>
+                                            }
+        }
+    }
+                                </select>
+                            </div>
+                        </div>
+						<div class="col-xl-2 ">
+					<div class="multiple-drop">
+                        <label class="main-label">@Html.T("ICT_Business_Companies_Search_By_Company")</label>
+						<div class="multi-select-container">
+							<input type="text" id="company" name="company" value="@(Request.QueryString["company"])" class="form-control" placeholder="@Html.T("ICT_Business_Companies_Search_By_Company")">
+						</div>
+					</div>
+				</div>
+                        <div class="col-xl-auto col-6">
+                            <button id="resetBtn" class="btn btn-light" type="submit">
+                                @Html.T("ICT_Business_Companies_Submit")
+                            </button>
+
+                        </div>
+                        <div class="col-xl-auto col-6">
+                            <button id="resetBtn" class="btn btn-light" type="reset" onclick="window.location.href='/Services/ICT-Business/ICT-Business-List/ICT-Business-Directory'">
+                                <!--<span class="fa fa-refresh"></span>-->
+                                @Html.T("ICT_Business_Companies_Reset")
+                                <span class="sr-only"> @Html.T("ICT_Business_Companies_Reset")</span>
+                            </button>
+
+                        </div>
+
+
+                    </form>
+                </div>
+                <div class="row align-items-center justify-content-between mb-3">
+                    <div class="col-lg-auto">
+                        @*<h4 class="my-2">Displaying  @((Convert.ToInt32(Model.CompaniesListing.Count) + Convert.ToInt32(10*(Model.CurrentPage-1)))) out of @Model.Count Companies</h4>*@
+                        <h4 class="my-2">@Html.T("ICT_Business_Companies_Displaying") @Model.Count @Html.T("ICT_Business_Companies_Companies")</h4>
+                    </div>
+                    <div class="col-lg-auto">
+                        <button onclick="window.location.href='/api/sitecore/ICTBusiness/ExportToExcel'" id="sbmtBtn" class="btn-brand py-2 m-0" type="submit">
+                            <span class="fa fa-file-excel-o"></span> @Html.T("ICT_Business_Companies_Export to Excel")
+                        </button>
+                    </div>
+                </div>
+                <div class="company-list">
+                    @{
+                        //var listCompanies = Html.Sitecore().CurrentRendering.Item;
+                        //var listCompanies = Sitecore.Context.Database.Items.GetItem("/sitecore/content/CRA/Home/ICT Business/Company Listing");
+                        if (Model.CompaniesListing != null)
+                        {
+                            foreach (Sitecore.Data.Items.Item item in Model.CompaniesListing)
+                            {
+                                var mainCategory = ((Sitecore.Data.Fields.MultilistField)item.Fields["Main Category"]).GetItems();
+                                var category1 = ((Sitecore.Data.Fields.MultilistField)item.Fields["Category 1"]).GetItems();
+                                var category2 = ((Sitecore.Data.Fields.MultilistField)item.Fields["Category 2"]).GetItems();
+                                var category3 = ((Sitecore.Data.Fields.MultilistField)item.Fields["Category 3"]).GetItems();
+
+
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="row">
+                                                                <div class="col-xl-6 col-container">
+                                                                    <div class="row">
+                                                                        @{
+                                                                            if (!string.IsNullOrEmpty(item.Fields["Logo"].Value))
+                                                                            {
+                                                                                var logo = (Sitecore.Data.Fields.ImageField)item.Fields["Logo"];
+                                                                                <div class="col-md-3">
+                                                                                    @if (logo != null)
+                                                                                    {
+                                                                                        if (logo.MediaItem != null)
+                                                                                        {
+                                                                                            <img class="img-fluid" src="@logo.ImageUrl()">
+                                                                                        }
+                                                                                    }
+                                                                                </div>
+                                                                            }
+                                                                        }
+
+                                                                        <div class="col-md-9">
+                                                                            <h5 class="sub-title"><a href="@Sitecore.Links.LinkManager.GetItemUrl(item)">@item.Fields["Name"].Value</a></h5>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row mt-3">
+                                                                        @{
+                                                                            if (Html.Sitecore().Field("Company Commercial Permit", item).ToString() != "")
+                                                                            {
+                                                                                <div class="col-lg-auto">
+                                                                                    <p class="m-0"><strong class="py-1">@Html.T("ICT_Business_Commercial_Registration")&nbsp;@Html.Sitecore().Field("Registration Number", item)</strong></p>
+                                                                                </div>
+                                                                                <div class="col-lg-auto">
+                                                                                    <p><strong class="py-1">@Html.T("ICT_Business_Commercial_Permit")&nbsp;@Html.Sitecore().Field("Company Commercial Permit", item)</strong></p>
+                                                                                </div>
+
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <div class="col-lg-auto">
+                                                                                    <p><strong class="py-1">@Html.T("ICT_Business_Registration")&nbsp;@Html.Sitecore().Field("Registration Number", item)</strong></p>
+                                                                                </div>
+                                                                            }
+                                                                        }
+
+                                                                    </div>
+                                                                    <div class="row company-contact text-center border-top pt-2 justify-content-around">
+                                                                        <div class="col-lg-auto">
+                                                                            @{
+                                                                                var website = (Sitecore.Data.Fields.LinkField)item.Fields["Website"];
+                                                                                if (!string.IsNullOrEmpty(website.Text))
+                                                                                {
+                                                                                    <a href="@website.GetFriendlyUrl()" target="_blank">
+                                                                                        <h6 class="h1"><i class="fa fa-globe" aria-hidden="true"></i></h6>
+                                                                                        <span>@website.Text</span>
+                                                                                    </a>
+                                                                                }
+                                                                            }
+
+                                                                        </div>
+                                                                        <div class="col-lg-auto">
+                                                                            @{
+                                                                                var tel = item.Fields["Phone"].Value;
+                                                                                if (tel != "")
+                                                                                {
+                                                                                    <a href="tel:@tel">
+                                                                                        <h6 class="h1"><i class="fa fa-phone" aria-hidden="true"></i></h6>
+                                                                                        <span>@tel</span>
+                                                                                    </a>
+                                                                                }
+                                                                            }
+
+                                                                        </div>
+
+                                                                        <div class="col-lg-auto">
+                                                                            @{
+                                                                                var email = (Sitecore.Data.Fields.LinkField)item.Fields["Email"];
+                                                                                if (!string.IsNullOrEmpty(email.Text))
+                                                                                {
+                                                                                    <a href="@email.GetFriendlyUrl()">
+                                                                                        <h6 class="h1"><i class="fa fa-envelope" aria-hidden="true"></i></h6>
+                                                                                        <span>@email.Text</span>
+                                                                                    </a>
+                                                                                }
+                                                                            }
+
+                                                                        </div>
+                                                                        <div class="col-lg-auto">
+                                                                            @{
+                                                                                var map = (Sitecore.Data.Fields.LinkField)item.Fields["Location"];
+                                                                                if (!string.IsNullOrEmpty(map.Value))
+                                                                                {
+                                                                                    <a href="@map.GetFriendlyUrl()" target="_blank">
+                                                                                        <h6 class="h1"><i class="fa fa-map-marker" aria-hidden="true"></i></h6>
+                                                                                        <span>@Html.T("ICT_Business_Companies_Map")</span>
+                                                                                    </a>
+                                                                                }
+                                                                            }
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                            <div class="col-xl-6 catagiory-slected">
+
+                                                @{
+                                                    var mainCategoryVal = "";
+                                                    if (mainCategory.Length != 0)
+                                                    {
+                                                                                                <div class="eventTitle mb-2">
+                                                                                                    @{ 
+                                                                                                        for (int i = 0; i < mainCategory.Length; i++)
+                                                                                                        {
+                                                                                                            mainCategoryVal += mainCategory[i].Fields["Name"].Value + ", ";
+                                                                                                        }
+                                                                                                        mainCategoryVal = mainCategoryVal.TrimEnd(' ');
+                                                                                                    @mainCategoryVal.TrimEnd(',')
+                                                                                                        }
+                                                                                                </div>
+                                                            }
+
+                                                            }
+
+                                                        
+
+                                                        @{
+                                                            var subCategory1Val = "";
+
+                                                            if (category1.Length != 0)
+                                                            {
+                                                                <div class="eventTitle mb-2">
+                                                                    @{
+                                                                        for (int j = 0; j < category1.Length; j++)
+                                                                        {
+                                                                            subCategory1Val += category1[j].Fields["Name"] + ", ";
+                                                                        }
+
+                                                                        subCategory1Val = subCategory1Val.TrimEnd(' ');
+                                                                        @subCategory1Val.TrimEnd(',')
+
+                                                                    }
+                                                                </div>
+                                                            }
+                                                            @*var subCategory1Val = "";
+                    for (int i = 0; i < mainCategory.Length; i++)
+                    {
+                        var subCategory1 = ((Sitecore.Data.Fields.MultilistField)mainCategory[i].Fields["Category 1"]).GetItems();
+
+                        for (int j = 0; j < subCategory1.Length; j++)
+                        {
+                            subCategory1Val += subCategory1[j].Fields["Name"] + ", ";
+                        }
+                    }
+                    subCategory1Val = subCategory1Val.TrimEnd(' ');
+                    @subCategory1Val.TrimEnd(',')*@
+                                                        }
+
+
+
+                                                        @{
+                                                            var subCategory2Val = "";
+                                                            if (category2.Length != 0)
+                                                            {
+                                                                <div class="eventTitle mb-2">
+                                                                    @{
+                                                                        for (int j = 0; j < category2.Length; j++)
+                                                                        {
+                                                                            subCategory2Val += category2[j].Fields["Name"] + ", ";
+                                                                        }
+                                                                        subCategory2Val = subCategory2Val.TrimEnd(' ');
+                                                                        @subCategory2Val.TrimEnd(',')
+                                                                    }
+                                                                </div>
+                                                            }
+
+
+                                                        }
+
+
+                                                        @{
+                                                            var subCategor3Val = "";
+                                                            if (category3.Length != 0)
+                                                            {
+                                                                <div class="eventTitle mb-2" data-toggle="tooltip" data-placement="top">
+                                                                    @{
+
+                                                                        for (int j = 0; j < category3.Length; j++)
+                                                                        {
+                                                                            subCategor3Val += category3[j].Fields["Name"] + ", ";
+                                                                        }
+
+                                                                        subCategor3Val = subCategor3Val.TrimEnd(' ');
+                                                                        @subCategor3Val.TrimEnd(',')
+                                                                    }
+
+                                                                </div>
+                                                            }
+                                                        }
+
+
+                                                    </div>
+                                        </div>
+
+                                    </div>
+
+
+                                </div>
+                            }
+                        }
+                    }
+
+                    @if (Model.TotlaPage > 1)
+                    {
+                        <div class="news-paging">
+                            <nav aria-label="Page navigation example">
+
+                                @{Html.RenderPartial("_Paging", Model);}
+
+                            </nav>
+                        </div>
+                    }
+
+                </div>
+				
+				
+				
+				<div class="card">
+                            <div class="card-body">
+                                <div class="eventTitle">@Html.T("ICT_Classification_Related_Page")</div>
+                                <div class="row">
+                                    @{
+                                        var relatedPage = ((Sitecore.Data.Fields.MultilistField)Renderingitem.Fields["Related Page"]).GetItems();
+
+                                        for (int i = 0; i < relatedPage.Length; i++)
+                                        {
+
+                                            var document = Sitecore.Context.Database.GetItem(new Sitecore.Data.ID(relatedPage[i].ID.Guid));
+
+                                            <div class="col-lg-4">
+                                                <div class="card card-body my-3">
+                                                                                        <a href="@document.Url()">@relatedPage[i].Fields["NavigationTitle"].Value</a>
+                                                </div>
+                                            </div>
+
+                                        }
+                                    }
+
+                                </div>
+
+                            </div>
+                        </div>
+						
+						
+						
+						
+						
+						
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- mulity seelct drop js cdn-->
+<script type="text/javascript" src="/assets/cra/js/jquery-3.6.1.min.js"></script>
+<script type="text/javascript" src="/assets/cra/js/jquery-multi-select.js"></script>
+
+<script type="text/javascript">
+    $(function () {
+
+        $('#mainCategory').multiSelect({
+            noneText: 'All categories'
+        });
+        $('#subCategory1').multiSelect({
+        });
+        $('#subCategory2').multiSelect({
+        });
+        $('#subCategory3').multiSelect({
+        });
+
+    });
+        function ConstructURL(obj) {
+        if (obj.name == "mainCategory") {
+            GetSubCategory1(obj.value);
+        }
+        url = "Inside-the-Island/Dining-and-Cafe?cat=" + $("#diningCategory").val() + "&subcat=" + $("#diningSubCategory").val() + "&loc=" + $("#diningLocation").val() + "&subloc=" + $("#diningSubLocation").val();
+    }
+    function GetSubCategory1(mainCategory) {
+        var procemessage = "<option value='all'> Please wait...</option>";
+
+            //$("#subCategory1").html(procemessage).show();
+        var url = "/api/sitecore/ICTBusiness/GetSubCategory1";
+        $.ajax({
+            url: url,
+            data: { MainCategory: mainCategory },
+            cache: false,
+            type: "POST",
+            success: function (data) {
+                var markup = "<option value='all'>@Html.T("ICT_Business_Companies_All")</option>";
+                for (var x = 0; x < data.length; x++) {
+                    markup += "<option value=\"" + data[x].toString().toLowerCase() + "\">" + data[x] + "</option>";
+                }
+                $("#subCategory1").html(markup).show();
+            },
+            error: function (reponse) {
+                console.log(reponse);
+            }
+        });
+    }
+    function GetSubLocation(Location, isDining) {
+            var procemessage = "<option value='all'> Please wait...</option>";
+            if (isDining)
+                $("#diningSubLocation").html(procemessage).show();
+            else
+                $("#shoppingSubLocation").html(procemessage).show();
+
+        var url = "/api/sitecore/TPQDining/GetDiningShoppingSubLocation";
+        $.ajax({
+            url: url,
+            data: { Location: Location },
+            cache: false,
+            type: "POST",
+            success: function (data) {
+                console.log(data);
+                var markup = "<option value='all'>@Sitecore.Globalization.Translate.Text("Dining.All")</option>";
+                for (var x = 0; x < data.length; x++) {
+                    markup += "<option value=\"" + data[x].toString().toLowerCase() + "\">" + data[x] + "</option>";
+                }
+                if (isDining)
+                    $("#diningSubLocation").html(markup).show();
+                else
+                    $("#shoppingSubLocation").html(markup).show();
+            },
+            error: function (reponse) {
+            }
+        });
+    }
+</script>

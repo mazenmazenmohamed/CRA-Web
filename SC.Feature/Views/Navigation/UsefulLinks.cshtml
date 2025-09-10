@@ -1,0 +1,29 @@
+﻿@model Sitecore.Mvc.Presentation.RenderingModel
+@using Sitecore.Mvc
+@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@{
+    var RenderingService = Html.Sitecore().CurrentRendering.Item;
+}
+@if (RenderingService == null)
+{
+    return;
+}
+@{
+
+    var alllink = RenderingService.Children;
+}
+@Html.T("UsefulLinks") <br />
+<div class="fooContact">
+    <ul>
+        @foreach (var item in alllink.ToList())
+        {
+            <li>
+                <a href="@item.LinkFieldUrl(Templates.UsefulLinks.Fields.Link)" target="@item.LinkFieldTarget(Templates.UsefulLinks.Fields.Link)">
+                    @item.LinkFieldOptions(Templates.UsefulLinks.Fields.Link, LinkFieldOption.Text)
+                </a>
+            </li>
+            
+        }
+    </ul>
+</div>

@@ -1,0 +1,107 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@model  SC.Feature.Models.NavigationItems
+@{
+    var RenderConsumer = Html.Sitecore().CurrentRendering.Item;
+    var ConsumerChild = RenderConsumer.Children.ToList();
+}
+@if (RenderConsumer == null)
+{
+    return;
+}
+@{
+
+
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var PageList = page.GetMultiListValueItems(Templates.RightSideComponents.Fields.RightSidePageList);
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+
+@{
+    string[] itemsColor = { "bluebg", "navyBluebg", "greenBluebg", "skyBluebg", "orangebg", "darkOrangebg", "pinkbg", "darkPinkbg", "parrotGreenbg", "greenbg", "bluebg", "navyBluebg", "greenBluebg" };
+}
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, page) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(page.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+
+<div class="container-fluid pt-4 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+
+
+            @if (Model.Items != null)
+            {
+ 
+
+                <div class="@((PageList != null && PageList.ToList().Count > 0)?"col-xl-9":"col-xl-12") pr-lg-5">
+                    <hr>
+                    <div class="gen-content news-desc">
+                        @*<h2 class="headline">@Html.Sitecore().Field(Templates.PageContent.Fields.HeaderTitle, page)</h2>*@
+                        @Html.Sitecore().TrueDynamicPlaceholder("ContentPageBeforeContent", true)
+                        <p> @Html.Sitecore().Field(Templates.PageContent.Fields.PageContent, page)</p>
+                        @Html.Sitecore().TrueDynamicPlaceholder("ContentPageAfterContentcra", true)
+                        @if (page.Fields[Templates.PageContent.Fields.PageIFrameURL].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.PageIFrameURL].Value))
+                        {
+                            <iframe title="@Html.Sitecore().Field(Templates.PageContent.Fields.HeaderTitle, page)" scrolling="no" src="@page.Fields[Templates.PageContent.Fields.PageIFrameURL].Value" style="opacity: 1;" width="100%" height="500px" frameborder="0"></iframe>
+                        }
+                        <div class="news-desc animatedParent animateOnce">
+
+                            <div class="row">
+                                @{ int i = 0;}
+                                @foreach (var item in Model.Items)
+                                {
+
+
+                                    if (i == 10 || i == 20 || i == 30 || i == 40 || i == 50 || i == 60)
+                                    {
+                                        i = 0;
+                                    }
+                                    <div class="col-md-6">
+                                        <div class="color-card @itemsColor[i]">
+                                            <h3 class="h4">@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, item.Item)</h3>
+                                            <h4 class="h6" style="text-align:center">@Html.Raw(Html.TruncateAtWord(item.Item.Fields["Page Short Description"].Value, 100))</h4>
+                                            <div class="text-right animated fadeInLeft"><a aria-label="@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, item.Item)" href="@item.Url"><img alt="@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, item.Item)" aria-hidden="true" src="/assets/cra/images/menu_block_arrow.png" border="0" class="img-fluid" /></a></div>
+                                        </div>
+                                    </div>
+                                    i++;
+
+
+
+
+
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    @Html.Sitecore().Placeholder("PageDocument")
+                </div>
+
+            }
+            @Html.Sitecore().TrueDynamicPlaceholder("ContentPageLeftOtherService", true)
+        </div>
+    </div>
+</div>
+

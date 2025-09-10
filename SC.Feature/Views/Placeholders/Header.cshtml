@@ -1,0 +1,99 @@
+﻿@using Sitecore.Mvc
+@using SC.Common.Extensions
+@{
+    var currentlaguage = "en-US";
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        currentlaguage = "ar";
+        isarlanguare = true;
+
+
+    }
+
+}
+<header>
+    <div class="container-fluid px-lg-5 topNav">
+        <div class="navbar navbar-expand-lg navbar-light p-0">
+            <a class="navbar-brand" href="/">
+                @Html.Sitecore().TrueDynamicPlaceholder("HeaderLog", true)
+            </a>
+            <ul class="navbar-nav @(isarlanguare?"mr-auto":"ml-auto")  mt-2 mt-lg-0 headerIcons">
+                <!-- App Icons Start -->
+                <li class="nav-item border-right">
+                    <a class="d-inline-block fs-22 mx-2" href="https://apps.apple.com/us/app/arsel/id835136665" style=""><span class="fa fa-apple"></span> <span class="sr-only">Download Ios App</span></a>
+                    <a class="d-inline-block fs-22 mx-2" href="https://play.google.com/store/apps/details?id=com.ids.ict&amp;hl=en"><span class="fa fa-android" style=""></span> <span class="sr-only">Download Android App</span></a>
+                </li>
+                <!-- End -->
+                <li class="nav-item border-right">
+                    @Html.Sitecore().TrueDynamicPlaceholder("HeaderLanguage", true)
+                </li>
+                <li class="nav-item border-right px-1 txtSizeBtns">
+                    <!-- <a class="nav-link-new" href="#">
+            <span class="sr-only">Text Size Bigger</span>
+            <img src="/assets/cra/images/big_A.png" id="tPlus" alt="Text Size Bigger" aria-hidden="true" />
+        </a><a class="nav-link-new" href="#">
+            <span class="sr-only">Text Size Smaller</span>
+            <img src="/assets/cra/images/small_A.png" id="tMinus" alt="Text Size Smaller" aria-hidden="true" />
+        </a> -->
+
+                    <a class="nav-link-new" href="#" style="font-size: 1.2rem;" id="txtPlus">
+                        <span class="sr-only">Text Size Bigger</span>
+                        A+
+                    </a>
+                    <a class="nav-link-new" href="#" style="font-size: 1rem;" id="txtReset">
+                        <span class="sr-only">Text Size Normal</span>
+                        A
+                    </a>
+                    <a class="nav-link-new" href="#" style="font-size: 0.8rem;" id="txtMinus">
+                        <span class="sr-only">Text Size Smaller</span>
+                        A-
+                    </a>
+
+                </li>
+                @*<li class="nav-item mr-3 ml-2">
+            <a class="nav-link contact" href="/ContactUs">@Html.T("ContactUs")</a>
+        </li>*@
+            </ul>
+            @Html.Sitecore().TrueDynamicPlaceholder("HeaderSearch", true)
+
+        </div>
+        @*<div class="menu-wrraper" style="height: auto; margin-top: 0px;">
+                <nav role="navigation" class="container">
+                    <div class="header-tools">
+                        <a class="visible-phone search-bt" href="#" title="search" tabindex="-1"></a>
+                        <div class="header-tools-1 clearfix">
+                            <div class="nav-lang-switcher">
+                                @Html.Sitecore().TrueDynamicPlaceholder("HeaderLanguage", true)
+                            </div>
+                            <div class="secondary-menu">
+                                <ul class="links">
+                                    <li class="menu-1281 first last"><a href="/ContactUs" title="">@Html.T("ContactUs")</a></li>
+                                </ul>
+                            </div>
+                            <div class="secondary-menu" style="border-left:none;">
+                                <ul class="links">
+                                    <li class="menu-1281 first last"><a href="/Sitemap">@Html.T("Sitemap")</a></li>
+                                </ul>
+                                <div class="ts_clear"></div>
+                            </div>
+                            <div class="ts_clear"></div>
+                        </div>
+                        <div class="header-tools-2 clearfix">
+                            <div class="nav-search">
+                                @Html.Sitecore().TrueDynamicPlaceholder("HeaderSearch", true)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="region region-navigation">
+                        <section id="block-tb-megamenu-main-menu" class="block block-tb-megamenu clearfix">
+                            @Html.Sitecore().TrueDynamicPlaceholder("HeaderMenu", true)
+
+                        </section>
+                    </div>
+                </nav>
+            </div>*@
+    </div>
+</header>
+
+@Html.Sitecore().TrueDynamicPlaceholder("HeaderMenu", true)

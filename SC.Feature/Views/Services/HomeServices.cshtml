@@ -1,0 +1,52 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@{ var Renderingitem = Html.Sitecore().CurrentRendering.Item; }
+@if (Renderingitem == null)
+{
+    return;
+}
+
+@{
+
+    var listitem = Renderingitem.GetMultiListValueItems(Templates.DataSourceSelector.Fields.SelectItem);
+}
+
+@if (listitem != null)
+{
+    <div class="ourServicesSec">
+        <div class="ourServicesBG">
+		<div class="container px-lg-5">
+            <h2 class="fWeightNor fs-36 pt-3">@Html.T("OurServices")</h2>
+            <p class="fSize24 mb-4 mb-lg-0">@Html.T("HomeOurServicesTitle")</p>
+		</div>
+            <div class="container ">
+                <div class="row ourServices justify-content-center ">
+                   
+                        @foreach (var item in listitem)
+                        {
+                            <div class="col-md-2 align-self-center">
+                                <a href="@item.CRAUrl()" class="servicesLink" aria-label="@Html.Sitecore().Field(Templates.PageContent.Fields.HeaderTitle, item)">
+                                    @Html.Sitecore().Field("Icon", item)
+                                    <br />
+                                    <span aria-hidden="true">@Html.Sitecore().Field(Templates.PageContent.Fields.HeaderTitle, item)</span>
+                                </a>
+                            </div>
+                        }
+                   
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@*<section id="block-menu-block-3" class="block block-menu-block consumer-resources-menu clearfix">
+        <h2 class="block-title">@Html.T("Services")</h2>
+
+        <div class="menu-block-wrapper menu-block-3 menu-name-menu-consumer-resources parent-mlid-0 menu-level-1">
+            <ul class="menu">
+                @foreach (var item in listitem)
+                {
+                    <li class="leaf menu-mlid-1229"><a href="@item.CRAUrl()" title="">@item.Fields[Templates.PageData.Fields.PageTitle]</a></li>
+                }
+            </ul>
+        </div>
+    </section>*@

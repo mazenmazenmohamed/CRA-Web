@@ -1,0 +1,128 @@
+﻿<div class="col-lg-9">
+    <p class="float-right"><span class="pageoftotal">Page 5 of 6</span></p>
+    <h2 class="headline my-3">Select Category 3</h2>
+    <div id="cat3ErrorPlaceholder"></div>
+    <div class="px-3 pt-3 pb-0 mt-4 brandBgLight">
+        <div class="row">
+            <div class="col-lg">
+                <p class="font-weight-bold">
+                    Among the categories chosen previously, please specify further your business activities in Qatar <br />
+                    [Select all that apply]
+                </p>
+            </div>
+            <div class="col-lg">
+                <div class="text-right" dir="rtl">
+                    <p class="font-weight-bold">
+                        من بين الفئات التي اخترتها في السؤال السابق، يرجى تفصيل أنشطة أعمال تكنولوجيا المعلومات الخاصة بكم في قطر<br />
+                        [اختر كل ما ينطبق]
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="category3">
+    </div>
+    <div class="from-action justify-content-center justify-content-lg-start">
+        <button class="prev-btn btn-brand" type="button">Previous</button>
+        <button class="btn-brand" type="button" onclick="onNextFromStep6()">Next</button>
+    </div>
+</div>
+<script type="text/javascript">
+
+    function DisplayHideCategory3(oActivities) {
+        let container = $("#category3");
+        //container.empty(); // Clear previous content
+
+        // Ensure dvServicesTraditionalITManagedservices container is always present
+        let activitiesContainer = `
+        <div id="dvServicesTraditionalITManagedservices">
+
+            
+    <div class="card" >
+        <div class="card-body">
+            <div class="form-group" >
+<div id="activitiesList">
+</div>
+</div>
+</div>
+</div>
+</div>
+        
+    `;
+
+        container.append(activitiesContainer); // Append services section
+        let activitiesList = $("#activitiesList");
+        var serviceCategoryId = "";
+        var displayMainContainer = false;
+        // Loop through provided activities and generate checkboxes dynamically
+        oActivities.forEach(item => {
+            if (serviceCategoryId != "" && serviceCategoryId == item.serviceCategoryId) {
+                displayMainContainer = false;
+            }
+            else {
+                displayMainContainer = true;
+            }
+            let checkboxId = `chk${item.activityId}`;
+
+            let activityHtml = `
+${displayMainContainer ? `
+<div id='mainContainerCategory3-${item.serviceCategoryId}'>
+    <div class="field-header-top">
+        <div class="row">
+            <div class="col">
+                <h3 class="sub-title m-0">${item.segmentNameEn} + ${item.serviceCategoryEn}</h3>
+            </div>
+            <div class="col">
+                <h3 class="sub-title m-0 text-right" dir="rtl">
+                    ${item.segmentNameAr} + ${item.serviceCategoryAr}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+
+</div>` : ''}
+
+
+<div class="form-check px-0">
+    <div class="row mb-3">
+        <div class="col">
+            <div class="text-left" dir="ltr">
+                <label class="form-check-label" for="${checkboxId}">
+                    <span>${item.activityNameEn}</span>
+                    <small class="d-block">${item.activityDescriptionEn}</small>
+                </label>
+            </div>
+        </div>
+        <div class="col-auto text-center">
+            <input type="checkbox" class="form-check-input mx-0 mt-2" 
+                   name="Category3" id="${checkboxId}" 
+                   value="${item.activityId}" required>
+        </div>
+        <div class="col">
+            <div class="text-right" dir="rtl">
+                <label class="form-check-label" for="${checkboxId}">
+                    <span>${item.activityNameAr}</span>
+                    <small class="d-block">${item.activityDescriptionAr}</small>
+                </label>
+            </div>
+        </div>
+
+        </div>
+    </div>
+
+
+
+`;
+
+
+            activitiesList.append(activityHtml); // Append dynamically created checkboxes
+            if (displayMainContainer == false) {
+                //$("#mainContainerCategory3-" + item.serviceCategoryId).hide();
+            }
+            serviceCategoryId = item.serviceCategoryId;
+        });
+    }
+
+
+</script>

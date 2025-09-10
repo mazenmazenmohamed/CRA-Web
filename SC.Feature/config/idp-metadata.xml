@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" entityID="https://www.stgnas.gov.qa/idp">
+
+    <IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol" WantAuthnRequestsSigned="true">
+
+        <KeyDescriptor use="signing">
+            <ds:KeyInfo>
+                <ds:X509Data>
+                    <ds:X509Certificate>MIIDZzCCAk+gAwIBAgIBATANBgkqhkiG9w0BAQsFADBVMRMwEQYKCZImiZPyLGQBGQwDY29tMRAw
+DgYDVQQKDAdHZW1hbHRvMRAwDgYDVQQLDAdJQ1MgUm5EMRowGAYDVQQDDBFJZGVudGl0eSBQcm92
+aWRlcjAeFw0xNzEyMTAxMzUyMjVaFw0yNzEyMDgxNDUyMjVaMFUxEzARBgoJkiaJk/IsZAEZDANj
+b20xEDAOBgNVBAoMB0dlbWFsdG8xEDAOBgNVBAsMB0lDUyBSbkQxGjAYBgNVBAMMEUlkZW50aXR5
+IFByb3ZpZGVyMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuqnFAj6NITL46QK8KcPi
+0Ei/535ayHpwcllwiW1Mpai+roICt3I7MP8lcugKb8SMWFHtWUh/ed7/9Ty3iNctKWu6/kOpihYa
+KyYrsaWRzYC3WtLLuOFp6Wb9K2Cyhw5VSdNJwRDMC2hDf1M0ziyrTlSQCkgE6FO0avMenqAOXRVq
+jEN3OaTvGn+121AsGCVPlQUeysEUuP+39yGgJJZ9HE/UT4CGnjovTJ/64FSBPBII1685o/KKAetZ
+sg/gIMHN8THGfkEi0Vj9mCPt8wRy+Az3ELFnv4Mu4eeKT0cnsMZdOCVVxUARqY4VSM++ykxfh54j
+z3sjkvYoT7m/U9G3IwIDAQABo0IwQDAfBgNVHSMEGDAWgBQvxhoCYFlTfx2R4ZwsqkEdMIG6fjAd
+BgNVHQ4EFgQUL8YaAmBZU38dkeGcLKpBHTCBun4wDQYJKoZIhvcNAQELBQADggEBAJNLG5rRV2yz
+rnmEzeBULW8pOGBaEoYHxWxP/KqLimnHe8IvWy1aIxpPhoSO9F7zVbdOd9maQCer+uppQnpvq21G
+5sLoriWTsWF0V6SYEKtQ3yT9gPvsV6TfSSf6jO7cSuhhAVVIPFphCJjRAam41biK/ZD9vyPrr2QJ
+Sp2JIf6rWrFHv2cQ65ebjtjyL2J0KmhA1N9FNaWuiYO1cjfU3GZmxnLli8g7cgBNvXxQcuDALsd6
+qrC08TS4NQnsdBe+BEoXIvlpckc6f7YwKYSUT4iDl7uaVyOLWSKQ2yK8nj8Wckf+4yKge/Zhk1Cj
+XgHuykdnv6LI4M8ZzjumztsX98U=
+</ds:X509Certificate>
+                </ds:X509Data>
+            </ds:KeyInfo>
+        </KeyDescriptor>
+
+        <ArtifactResolutionService Binding="urn:oasis:names:tc:SAML:2.0:bindings:SOAP" Location="https://www.stgnas.gov.qa/idp/public/saml/ars" index="0" />
+
+        <SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://www.stgnas.gov.qa/idp/public/saml/slo" />
+
+        <NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:persistent</NameIDFormat>
+        <NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:transient</NameIDFormat>
+        <NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified</NameIDFormat>
+
+        <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://www.stgnas.gov.qa/idp/public/saml/sso" />
+        <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://www.stgnas.gov.qa/idp/public/saml/sso" />
+        <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Artifact" Location="https://www.stgnas.gov.qa/idp/public/saml/sso" />
+
+    </IDPSSODescriptor>
+
+    <AttributeAuthorityDescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+
+        <AttributeService Binding="urn:oasis:names:tc:SAML:2.0:bindings:SOAP" Location="https://www.stgnas.gov.qa/idp/public/saml/as" />
+
+    </AttributeAuthorityDescriptor>
+
+</EntityDescriptor>

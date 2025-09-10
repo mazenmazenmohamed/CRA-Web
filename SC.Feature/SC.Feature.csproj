@@ -1,0 +1,534 @@
+﻿<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.8\build\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.8\build\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
+  <Import Project="..\packages\Microsoft.Net.Compilers.2.6.1\build\Microsoft.Net.Compilers.props" Condition="Exists('..\packages\Microsoft.Net.Compilers.2.6.1\build\Microsoft.Net.Compilers.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{FCE9AD09-7121-4B46-89EB-1CE98888682C}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>SC.Feature</RootNamespace>
+    <AssemblyName>SC.Feature</AssemblyName>
+    <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
+    <UseIISExpress>true</UseIISExpress>
+    <Use64BitIISExpress />
+    <IISExpressSSLPort />
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BouncyCastle.Crypto, Version=1.8.5.0, Culture=neutral, PublicKeyToken=0e99375e54769942">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Lib\BouncyCastle.Crypto.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus, Version=6.1.3.0, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.6.1.3\lib\net462\EPPlus.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus.Interfaces, Version=6.1.1.0, Culture=neutral, PublicKeyToken=a694d7f3b0907a61, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.Interfaces.6.1.1\lib\net462\EPPlus.Interfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus.System.Drawing, Version=6.1.1.0, Culture=neutral, PublicKeyToken=2308d35469c9bac0, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.System.Drawing.6.1.1\lib\net462\EPPlus.System.Drawing.dll</HintPath>
+    </Reference>
+    <Reference Include="Gemalto.PnS.DotNet.Saml, Version=1.0.6.0, Culture=neutral, PublicKeyToken=7babb5b915a7cf3f, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Lib\Gemalto.PnS.DotNet.Saml.dll</HintPath>
+    </Reference>
+    <Reference Include="ICSharpCode.SharpZipLib">
+      <HintPath>..\..\libs\ICSharpCode.SharpZipLib.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.Extensions.DependencyInjection, Version=1.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Lib\Microsoft.Extensions.DependencyInjection.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=1.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Lib\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IO.RecyclableMemoryStream, Version=1.4.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IO.RecyclableMemoryStream.1.4.1\lib\net46\Microsoft.IO.RecyclableMemoryStream.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=6.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\Users\Advbghalayini\Desktop\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="Sitecore.ContentSearch">
+      <HintPath>..\Lib\Sitecore.ContentSearch.dll</HintPath>
+    </Reference>
+    <Reference Include="Sitecore.ContentSearch.Linq">
+      <HintPath>..\Lib\Sitecore.ContentSearch.Linq.dll</HintPath>
+    </Reference>
+    <Reference Include="Sitecore.ExperienceForms">
+      <HintPath>..\Lib\Sitecore.ExperienceForms.dll</HintPath>
+    </Reference>
+    <Reference Include="Sitecore.ExperienceForms.Mvc">
+      <HintPath>..\Lib\Sitecore.ExperienceForms.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="Sitecore.Kernel, Version=11.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Lib\Sitecore.Kernel.dll</HintPath>
+    </Reference>
+    <Reference Include="Sitecore.Mvc, Version=2.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Lib\Sitecore.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Data.Linq" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Threading.Tasks" />
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Mvc, Version=5.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.2.3\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.EnterpriseServices" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Web.Razor">
+      <HintPath>..\packages\Microsoft.AspNet.Razor.3.2.4\lib\net45\System.Web.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Webpages">
+      <HintPath>..\packages\Microsoft.AspNet.Webpages.3.2.4\lib\net45\System.Web.Webpages.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Webpages.Deployment">
+      <HintPath>..\packages\Microsoft.AspNet.Webpages.3.2.4\lib\net45\System.Web.Webpages.Deployment.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Webpages.Razor">
+      <HintPath>..\packages\Microsoft.AspNet.Webpages.3.2.4\lib\net45\System.Web.Webpages.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Helpers">
+      <HintPath>..\packages\Microsoft.AspNet.Webpages.3.2.4\lib\net45\System.Web.Helpers.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.Infrastructure">
+      <HintPath>..\packages\Microsoft.Web.Infrastructure.1.0.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
+      <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.8\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App_Start\RegisterWebApiRoutes.cs" />
+    <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="AssertionConsumerService.aspx.cs">
+      <DependentUpon>AssertionConsumerService.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AssertionConsumerService.aspx.designer.cs">
+      <DependentUpon>AssertionConsumerService.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Controllers\AnnouncementAndNewsController.cs" />
+    <Compile Include="Controllers\ApiController.cs" />
+    <Compile Include="Controllers\DocumentController.cs" />
+    <Compile Include="Controllers\DomainController.cs" />
+    <Compile Include="Controllers\EventController.cs" />
+    <Compile Include="Controllers\ICTAPIController.cs" />
+    <Compile Include="Controllers\ICTBusinessController.cs" />
+    <Compile Include="Controllers\ICTWebinarsVideosController.cs" />
+    <Compile Include="Controllers\LodgeComplaintController.cs" />
+    <Compile Include="Controllers\NavigationController.cs" />
+    <Compile Include="Controllers\NewsController.cs" />
+    <Compile Include="Controllers\CareerController.cs" />
+    <Compile Include="Controllers\PhotoGalleryController.cs" />
+    <Compile Include="Controllers\PressReleasesController.cs" />
+    <Compile Include="Controllers\PublicationController.cs" />
+    <Compile Include="Controllers\SiteLanguageController.cs" />
+    <Compile Include="Controllers\AdvertisementController.cs" />
+    <Compile Include="Controllers\SurveyChartController.cs" />
+    <Compile Include="Controllers\TrainingCoursesController.cs" />
+    <Compile Include="Controllers\VideosController.cs" />
+    <Compile Include="Controllers\WorkshopsController.cs" />
+    <Compile Include="Index.aspx.cs">
+      <DependentUpon>Index.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Index.aspx.designer.cs">
+      <DependentUpon>Index.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="MasterPage.Master.cs">
+      <DependentUpon>MasterPage.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MasterPage.Master.designer.cs">
+      <DependentUpon>MasterPage.Master</DependentUpon>
+    </Compile>
+    <Compile Include="MasterPageSingleSignOn.Master.cs">
+      <DependentUpon>MasterPageSingleSignOn.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MasterPageSingleSignOn.Master.designer.cs">
+      <DependentUpon>MasterPageSingleSignOn.Master</DependentUpon>
+    </Compile>
+    <Compile Include="Models\AnnouncementAndNewsListViewModel.cs" />
+    <Compile Include="Models\CareerFormViewModel.cs" />
+    <Compile Include="Models\Complaint.cs">
+      <DependentUpon>ComplaintModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ComplaintModel.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>ComplaintModel.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ComplaintModel.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>ComplaintModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ComplaintModel.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>ComplaintModel.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="Models\DomainModel.cs" />
+    <Compile Include="Models\EventViewModel.cs" />
+    <Compile Include="Models\ICTBusiness.cs" />
+    <Compile Include="Models\ICTWebinarsVideosModel.cs" />
+    <Compile Include="Models\NavigationItem.cs" />
+    <Compile Include="Models\NavigationItems.cs" />
+    <Compile Include="Models\NewsViewModel.cs" />
+    <Compile Include="Models\PagedList.cs" />
+    <Compile Include="Models\DocumentListViewModel.cs" />
+    <Compile Include="Models\PhotoGalleryViewModel.cs" />
+    <Compile Include="Models\PressReleasesListViewModel.cs" />
+    <Compile Include="Models\PublicationViewModel.cs" />
+    <Compile Include="Models\SearchResult.cs" />
+    <Compile Include="Models\VideosViewModel.cs" />
+    <Compile Include="Models\WebLanguage.cs" />
+    <Compile Include="Models\WorkshopsRegisterViewModel.cs" />
+    <Compile Include="Processing\ContactUsEmail.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Repositories\AdvertisementRepository.cs" />
+    <Compile Include="Repositories\AnnouncementAndNewsRepositiory.cs" />
+    <Compile Include="Repositories\DocumentRepository.cs" />
+    <Compile Include="Repositories\EventRepository.cs" />
+    <Compile Include="Repositories\ICTWebinarsVideosRepository.cs" />
+    <Compile Include="Repositories\IdentityRepository.cs" />
+    <Compile Include="Repositories\interfaces\IAnnouncementAndNewsRepositiory.cs" />
+    <Compile Include="Repositories\interfaces\IDocumentRepository.cs" />
+    <Compile Include="Repositories\interfaces\IAdvertisementRepository.cs" />
+    <Compile Include="Repositories\interfaces\IEventRepository.cs" />
+    <Compile Include="Repositories\interfaces\IictWebinarsVideosRepository.cs" />
+    <Compile Include="Repositories\interfaces\ILanguageRepository.cs" />
+    <Compile Include="Repositories\interfaces\INavigationRepository.cs" />
+    <Compile Include="Repositories\interfaces\INewsRepository.cs" />
+    <Compile Include="Repositories\interfaces\IPhotoGalleryRepository.cs" />
+    <Compile Include="Repositories\interfaces\IPressReleasesRepository.cs" />
+    <Compile Include="Repositories\interfaces\IPublicationRepository.cs" />
+    <Compile Include="Repositories\interfaces\IVideosRepository.cs" />
+    <Compile Include="Repositories\interfaces\IWorkshopsRepository.cs" />
+    <Compile Include="Repositories\LanguageRepository.cs" />
+    <Compile Include="Repositories\NavigationRepository.cs" />
+    <Compile Include="Repositories\NewsRepository.cs" />
+    <Compile Include="Repositories\PhotoGalleryRepository.cs" />
+    <Compile Include="Repositories\PressReleasesRepository.cs" />
+    <Compile Include="Repositories\PublicationRepository.cs" />
+    <Compile Include="Repositories\VideosRepository.cs" />
+    <Compile Include="Repositories\WorkshopsRepository.cs" />
+    <Compile Include="SingleLogoutService.aspx.cs">
+      <DependentUpon>SingleLogoutService.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="SingleLogoutService.aspx.designer.cs">
+      <DependentUpon>SingleLogoutService.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="SingleSignOn.aspx.cs">
+      <DependentUpon>SingleSignOn.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="SingleSignOn.aspx.designer.cs">
+      <DependentUpon>SingleSignOn.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="WebConstants.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="AssertionConsumerService.aspx" />
+    <Content Include="config\idp-metadata.xml" />
+    <Content Include="config\sp-metadata.xml" />
+    <Content Include="Content\bootstrap.css" />
+    <Content Include="Content\bootstrap.min.css" />
+    <Content Include="Content\Site.css" />
+    <Content Include="fonts\glyphicons-halflings-regular.svg" />
+    <Content Include="Global.asax" />
+    <Content Include="Index.aspx" />
+    <Content Include="Models\ComplaintModel.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>ComplaintModel.edmx</DependentUpon>
+      <LastGenOutput>ComplaintModel.Context.cs</LastGenOutput>
+    </Content>
+    <Content Include="Models\ComplaintModel.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>ComplaintModel.edmx</DependentUpon>
+      <LastGenOutput>ComplaintModel.cs</LastGenOutput>
+    </Content>
+    <Content Include="Scripts\bootstrap.js" />
+    <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="App_Config\Include\SC.Feature.config" />
+    <Content Include="fonts\glyphicons-halflings-regular.woff" />
+    <Content Include="fonts\glyphicons-halflings-regular.ttf" />
+    <Content Include="fonts\glyphicons-halflings-regular.eot" />
+    <EntityDeploy Include="Models\ComplaintModel.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>ComplaintModel.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <Content Include="Models\ComplaintModel.edmx.diagram">
+      <DependentUpon>ComplaintModel.edmx</DependentUpon>
+    </Content>
+    <Content Include="MasterPage.Master" />
+    <Content Include="MasterPageSingleSignOn.Master" />
+    <Content Include="config\saml-signature.p12" />
+    <Content Include="config\saml2.ini" />
+    <None Include="Scripts\jquery-1.10.2.intellisense.js" />
+    <Content Include="Scripts\jquery-1.10.2.js" />
+    <Content Include="Scripts\jquery-1.10.2.min.js" />
+    <None Include="Scripts\jquery-1.8.0.intellisense.js" />
+    <Content Include="Scripts\jquery-1.8.0.js" />
+    <Content Include="Scripts\jquery-1.8.0.min.js" />
+    <Content Include="Scripts\jquery.unobtrusive-ajax.js" />
+    <Content Include="Scripts\jquery.unobtrusive-ajax.min.js" />
+    <None Include="Scripts\jquery.validate-vsdoc.js" />
+    <Content Include="Scripts\jquery.validate.js" />
+    <Content Include="Scripts\jquery.validate.min.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+    <Content Include="Scripts\modernizr-2.6.2.js" />
+    <Content Include="SingleLogoutService.aspx" />
+    <Content Include="SingleSignOn.aspx" />
+    <Content Include="Views\web.config" />
+    <None Include="packages.config" />
+    <Content Include="Web.config">
+      <SubType>Designer</SubType>
+    </Content>
+    <Content Include="Views\Navigation\HeaderNavigation.cshtml" />
+    <Content Include="Views\Header\HeaderLogo.cshtml" />
+    <Content Include="Scripts\jquery-1.10.2.min.map" />
+    <Content Include="Views\SiteLanguage\AllLaguages.cshtml" />
+    <Content Include="Views\ImageSlider\FlexSlider.cshtml" />
+    <Content Include="Views\News\TopNews.cshtml" />
+    <Content Include="Views\Workshops\TopWorkshopSession.cshtml" />
+    <Content Include="Views\Navigation\FooterNavigation.cshtml" />
+    <Content Include="Views\copyright\copyright.cshtml" />
+    <Content Include="Views\Navigation\Breadcrumb.cshtml" />
+    <Content Include="Views\Navigation\InnerPageMenu.cshtml" />
+    <Content Include="Views\News\InnerPageNews.cshtml" />
+    <Content Include="Views\Workshops\InnerPageWorkshopSession.cshtml" />
+    <Content Include="Views\Workshops\ActiveWorkshopSessionlist.cshtml" />
+    <Content Include="Views\News\TopNewsSlider.cshtml" />
+    <Content Include="Views\Workshops\TopWorkshopSessionSlider.cshtml" />
+    <Content Include="Views\Career\CareerForm.cshtml" />
+    <Content Include="Views\Workshops\WorkshopSessionPage.cshtml" />
+    <Content Include="Views\Workshops\RegisterNow.cshtml" />
+    <Content Include="Views\Google\GoogleMap.cshtml" />
+    <Content Include="Views\_ViewStart.cshtml" />
+    <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Navigation\SitemapLinks.cshtml" />
+    <Content Include="Views\Header\SearchBox.cshtml" />
+    <Content Include="Views\Navigation\SearchResult.cshtml" />
+    <Content Include="Views\Navigation\SocialMediaLinks.cshtml" />
+    <Content Include="Views\copyright\FooteContactUsContent.cshtml" />
+    <Content Include="Views\Document\DocumentPage.cshtml" />
+    <Content Include="Views\Document\ContentPageDocument.cshtml" />
+    <Content Include="Views\News\NewsPage.cshtml" />
+    <Content Include="Views\Advertisement\HomeAdvertisments.cshtml" />
+    <Content Include="Views\Event\HomeEventList.cshtml" />
+    <Content Include="Views\Publication\HomePublication.cshtml" />
+    <Content Include="Views\Publication\PublicationPage.cshtml" />
+    <Content Include="Views\Publication\PublicationList.cshtml" />
+    <Content Include="Views\Navigation\UsefulLinks.cshtml" />
+    <Content Include="Views\Services\HomeServices.cshtml" />
+    <Content Include="Views\News\NewsListWithFilter.cshtml" />
+    <Content Include="Views\Shared\_Paging.cshtml" />
+    <Content Include="Views\News\NewsList.cshtml" />
+    <Content Include="Views\Publication\PublicationListInnerPage.cshtml" />
+    <Content Include="Views\Navigation\InnerPageMediaCenterLink.cshtml" />
+    <Content Include="Views\Event\EventList.cshtml" />
+    <Content Include="Views\Event\EventPage.cshtml" />
+    <Content Include="Views\Document\DocumentList.cshtml" />
+    <Content Include="Views\PhotoGallery\PhotoGalleryListView.cshtml" />
+    <Content Include="Views\PhotoGallery\PhotoGalleryDetails.cshtml" />
+    <Content Include="Views\ContactUS\ContactUs.cshtml" />
+    <Content Include="Views\PressReleases\PressReleasesListView.cshtml" />
+    <Content Include="Views\PressReleases\PressReleasesPage.cshtml" />
+    <Content Include="Views\Videos\VideosListView.cshtml" />
+    <Content Include="Views\Navigation\OtherServices.cshtml" />
+    <Content Include="Views\copyright\FooterDownloadApp.cshtml" />
+    <Content Include="Views\Navigation\OtherServicesLeftContent.cshtml" />
+    <Content Include="Views\Consumer\ConsumerViewPage.cshtml" />
+    <Content Include="Views\Navigation\MenuLandingPage.cshtml" />
+    <Content Include="Views\SurveyChart\ServeyCharts.cshtml" />
+    <Content Include="Views\Navigation\RightSideComponents.cshtml" />
+    <Content Include="Views\Domain\FindDomain.cshtml" />
+    <Content Include="Views\LodgeComplaint\LodgeComplaint.cshtml" />
+    <Content Include="Views\TrainingCourses\TrainingCoursesList.cshtml" />
+    <Content Include="Views\LodgeComplaint\MyTickets.cshtml" />
+    <Content Include="Views\LodgeComplaint\DomainRegistry.cshtml" />
+    <Content Include="Views\LodgeComplaint\SpectrumLicensing.cshtml" />
+    <Content Include="Views\ICTBusiness\ICTBusinessLandingPage.cshtml" />
+    <Content Include="Views\ICTBusiness\ICTClassification.cshtml" />
+    <Content Include="Views\ICTBusiness\ICTBusinessList.cshtml" />
+    <Content Include="Views\ICTBusiness\CompanyListing.cshtml" />
+    <Content Include="Views\LodgeComplaint\MainPage.cshtml" />
+    <Content Include="Views\ICTBusiness\ICTRegistrationForm.cshtml" />
+    <Content Include="Views\ICTBusiness\CompanyDetails.cshtml" />
+    <Content Include="Views\ICTBusiness\ICTCRegistrationFormLanding.cshtml" />
+    <Content Include="Views\ICTBusiness\FAQ.cshtml" />
+    <Content Include="Views\AnnouncementAndNews\AnnouncementAndNewsPage.cshtml" />
+    <Content Include="Views\AnnouncementAndNews\AnnouncementListView.cshtml" />
+    <Content Include="Views\Services\TrustServices\ApprovedConformityAssessmentBodies.cshtml" />
+    <Content Include="Views\Services\TrustServices\FAQ.cshtml" />
+    <Content Include="Views\Services\TrustServices\LicensedQualifiedTrustServiceCountryList.cshtml" />
+    <Content Include="Views\Services\TrustServices\LicensedQualifiedTrustServiceProvider.cshtml" />
+    <Content Include="Views\Services\TrustServices\LicensedTrustServiceProvider.cshtml" />
+    <Content Include="Views\Services\TrustServices\QualifiedSignatureCreationDesign.cshtml" />
+    <Content Include="Views\LodgeComplaint\PostalServices.cshtml" />
+    <Content Include="Views\ContentPage\BoxContentPage.cshtml" />
+    <Content Include="Views\ContentPage\ChildrenPageList.cshtml" />
+    <Content Include="Views\ContentPage\EventListPage.cshtml" />
+    <Content Include="Views\ContentPage\InnerContentPage.cshtml" />
+    <Content Include="Views\ContentPage\NewsListPage.cshtml" />
+    <Content Include="Views\ContentPage\ServicesInnerContentPage.cshtml" />
+    <Content Include="Views\FormBuilder\Field.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\Button.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\Checkbox.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\CheckboxList.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\Date.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\DropdownList.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\Email.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\ListBox.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\MultipleLineText.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\Number.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\Page.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\Password.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\PasswordConfirmation.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\RadioButtonList.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\Section.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\SingleLineText.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\Telephone.cshtml" />
+    <Content Include="Views\FormBuilder\FieldTemplates\Text.cshtml" />
+    <Content Include="Views\FormBuilder\Form.cshtml" />
+    <Content Include="Views\FormBuilder\web.config" />
+    <Content Include="Views\ICTWebinarsVideos\ICTVideosList.cshtml" />
+    <Content Include="Views\Placeholders\Footer.cshtml" />
+    <Content Include="Views\Placeholders\Header.cshtml" />
+    <Content Include="Views\Placeholders\HomePage.cshtml" />
+    <Content Include="Views\ICTBusiness\_BusinessActivities.cshtml" />
+    <Content Include="Views\ICTBusiness\_BusinessRoles.cshtml" />
+    <Content Include="Views\ICTBusiness\_CompanyTypes.cshtml" />
+    <Content Include="Views\ICTBusiness\_NumberEmployees.cshtml" />
+    <Content Include="Views\ICTBusiness\_CompanyTechnologies.cshtml" />
+    <Content Include="Views\ICTBusiness\_Segments.cshtml" />
+    <Content Include="Views\ICTBusiness\_Category2.cshtml" />
+    <Content Include="Views\ICTBusiness\_Category3.cshtml" />
+    <Content Include="Views\ICTBusiness\ICTRegistrationsList.cshtml" />
+    <Content Include="Views\ICTBusiness\MainPage.cshtml" />
+    <Content Include="Views\ICTBusiness\ICTRegistrationForm.cshtml - Shortcut.lnk" />
+    <Content Include="Views\ICTBusiness\_Category2.cshtml - Shortcut.lnk" />
+    <Content Include="Views\LodgeComplaint\PortalServices.cshtml" />
+    <None Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+    <None Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="App_Data\" />
+    <Folder Include="Views\Api\" />
+    <Folder Include="Views\ICTAPI\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SC.Common\SC.Common.csproj">
+      <Project>{0b775237-bc56-46f0-b128-7e4d74f53799}</Project>
+      <Name>SC.Common</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>50798</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>http://localhost:50798/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.Net.Compilers.2.6.1\build\Microsoft.Net.Compilers.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Net.Compilers.2.6.1\build\Microsoft.Net.Compilers.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.8\build\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.8\build\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
+  </Target>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

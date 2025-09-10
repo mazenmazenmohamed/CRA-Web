@@ -1,0 +1,99 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@{
+    /**/
+
+
+
+    var Renderingitem = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (Renderingitem == null)
+    { return; }
+    else
+    {
+        if (Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = Renderingitem.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+@{
+    var RenderingitemList = Html.Sitecore().CurrentRendering.Item;
+    var EventType = RenderingitemList.GetMultiListValueItems(Templates.EventPage.Fields.EventFocusArea);
+	
+	int adddays = 0;
+    var ParameterAddDate = RenderingContext.Current.Rendering.Parameters["DateTimeAddDate"];
+    int.TryParse(ParameterAddDate, out adddays);
+
+}
+<style>
+    .img-fluid {
+        width: 100%;
+    }
+</style>
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<div class="container-fluid pt-5 px-lg-5 animatedParent animateOnce">
+    <div class="no-gutters align-items-stretch newsEventBlocks animatedParent animateOnce">
+        <div class="row d-md-flex newsList">
+            <div class="col-xl-9 pr-lg-5">
+                <div class="news-banner brandBg" style="min-height: 120px">
+                    @Html.Sitecore().ImageField(Templates.EventPage.Fields.EventImage, Renderingitem, cssClass: "img-fluid")
+                    <div class="news-date">
+                        <strong class="h6 d-block">@Html.T(Sitecore.DateUtil.IsoDateToDateTime(((Sitecore.Data.Fields.DateField)Renderingitem.Fields[Templates.EventPage.Fields.StartDate]).Value).Day.ToString())</strong>@Html.T(Sitecore.DateUtil.IsoDateToDateTime(((Sitecore.Data.Fields.DateField)Renderingitem.Fields[Templates.EventPage.Fields.StartDate]).Value).ToString("MMMM")) @Html.T(Sitecore.DateUtil.IsoDateToDateTime(((Sitecore.Data.Fields.DateField)Renderingitem.Fields[Templates.EventPage.Fields.StartDate]).Value).Year.ToString())
+                    </div>
+                </div>
+                <script type="text/javascript" src="//s7.addthis.com/js/300/addthis_widget.js#pubid=ra-5c5039068af4fb49"></script>
+                <div class="addthis_inline_share_toolbox" style="float:right !important;margin-top: 17px;"></div>
+                <p class="news-banner-tag">
+                    @{int ECount = 0; }
+                    @if (EventType != null && EventType.ToList().Count > 0)
+                    {
+                        <b>
+                            @Html.T("FocusArea")
+                        </b>
+                        foreach (var Event in EventType)
+                        {
+                            if (ECount > 0)
+                            {
+                                @Html.Raw(", &nbsp;")
+                            }
+                            @Html.Sitecore().Field(Templates.Category.Fields.CategoryName, Event);
+                            ECount++;
+                        }
+                    }
+                </p>
+
+                <h2 class="h1 news-headline m-0 p-0">@Html.Sitecore().Field(Templates.EventPage.Fields.EventTitle, Renderingitem)</h2>
+                <h3 class="h4 news-headline">@Html.Sitecore().Field(Templates.EventPage.Fields.EventShortDescription, Renderingitem)</h3>
+                <div class="news-desc">
+                    @Html.Sitecore().Field(Templates.EventPage.Fields.EventFullDescription, Renderingitem)
+                </div>
+             
+                @Html.Sitecore().Placeholder("PageDocument")
+            </div>
+
+            @Html.Sitecore().TrueDynamicPlaceholder("EventMediaCenter", true)
+
+            @*@Html.Sitecore().TrueDynamicPlaceholder("EventPublications", true)*@
+
+        </div>
+    </div>
+</div>
+

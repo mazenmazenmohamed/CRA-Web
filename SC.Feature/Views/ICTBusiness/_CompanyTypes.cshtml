@@ -1,0 +1,112 @@
+﻿<div class="radiogroup" id="radiogroup-2">
+    @*<div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="rdLocalCompany">@Sitecore.Globalization.Translate.Text("Local company (headquarters in Qatar, serving Qatar’s market only)")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.RadioButton("rdCompanyTypeBasedOnActivities", "Local company", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "rdLocalCompany", @value = "Local company" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="rdLocalCompany">@Sitecore.Globalization.Translate.Text("شركة محلّية (المقرّ الرئيسي في قطر، وتخدم السوق القطريّة حصراً)")</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="rdLocalCompanyInt">@Sitecore.Globalization.Translate.Text("Local company with international presence (headquarters in Qatar, serving international markets)")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.RadioButton("rdCompanyTypeBasedOnActivities", "Local company with international presence", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "rdLocalCompanyInt", @value = "Local company with international presence", @checked = "" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="rdLocalCompanyInt">@Sitecore.Globalization.Translate.Text(" شركة محلّية ولها تواجُد دولي (يقع مقرّها الرئيسي في قطر، وتخدم الأسواق العالميّة)")</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="rdRegionalCompany">@Sitecore.Globalization.Translate.Text("Regional company (headquarters in the GCC, operating in Qatar)")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.RadioButton("rdCompanyTypeBasedOnActivities", "Regional company", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "rdRegionalCompany", @value = "Regional company" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="rdRegionalCompany">@Sitecore.Globalization.Translate.Text("شركة إقليمية (يقع مقرّها الرئيسي في إحدى دول مجلس التعاون الخليجي، وتعمل في قطر)")</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-check px-0">
+        <div class="row mb-3">
+            <div class="col">
+                <div class="text-left" dir="ltr">
+                    <label class="form-check-label" for="rdMultinationalCompany">@Sitecore.Globalization.Translate.Text("Multinational company (headquarters outside GCC region, operating in Qatar)")</label>
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                @Html.RadioButton("rdCompanyTypeBasedOnActivities", "Multinational company", false, new { required = "required", @class = "form-check-input mx-0 mt-2", @id = "rdMultinationalCompany", @value = "Multinational company" })
+            </div>
+            <div class="col">
+                <div class="text-right" dir="rtl">
+                    <label class="form-check-label" for="rdMultinationalCompany">@Sitecore.Globalization.Translate.Text("شركة متعددة الجنسيات (يقع مقرّها الرئيسي خارج منطقة دول مجلس التعاون الخليجي، وتعمل في قطر)")</label>
+                </div>
+            </div>
+        </div>
+    </div>*@
+</div>
+<script type="text/javascript">
+    function DisplayCompanyTypes(data) {
+        let container = $("#radiogroup-2");
+        container.empty(); // Clear previous content
+
+        data.forEach((item, index) => {
+            let radioId = `rdCompanyType${item.cra_value}`;
+            let isChecked = index === 0 ? "checked" : ""; // Set first radio button as checked
+
+            let radioHtml = `
+            <div class="form-check px-0">
+                <div class="row mb-3">
+                    <div class="col">
+                        <div class="text-left" dir="ltr">
+                            <label class="form-check-label" for="${radioId}">
+                                ${item.cra_nameen}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-auto text-center">
+                        <input type="radio" class="form-check-input mx-0 mt-2" 
+                               name="rdCompanyTypeBasedOnActivities" id="${radioId}" 
+                               value="${item.cra_value}" ${isChecked} required>
+                    </div>
+                    <div class="col">
+                        <div class="text-right" dir="rtl">
+                            <label class="form-check-label" for="${radioId}">
+                                ${item.cra_namear}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+            container.append(radioHtml);
+        });
+    }
+
+</script>

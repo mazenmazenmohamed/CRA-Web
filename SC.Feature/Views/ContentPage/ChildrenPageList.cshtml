@@ -1,0 +1,57 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+
+@{
+
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var chiledlist = Renderingitem.Children;
+}
+<section class="col-sm-12 ">
+    <a id="main-content"></a>
+    <div class="region region-content">
+        <section id="block-system-main" class="block block-system clearfix">
+            <div typeof="sioc:Item foaf:Document" class="ds-1col node node-document view-mode-full clearfix">
+                <div class="header-content col-md-12">
+                    <div class="field field-name-title field-type-ds field-label-hidden">
+                        <div class="field-items">
+                            <div class="field-item even" property="dc:title">
+                                <h2>@Html.Sitecore().Field(Templates.PageData.Fields.PageSubTitle, Renderingitem)</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @if (chiledlist != null && chiledlist.ToList().Count > 0)
+                {
+                    int counter = 0;
+                    <div class="panel-panel panel-region-middle col-sm-12 clearfix">
+                        <div class="inside">
+                            @foreach (var item in chiledlist.ToList())
+                            {
+                                
+                                <div class="panel-pane pane-fieldable-panels-pane pane-fpid-7 pane-bundle-homepage-content-block @(counter%2==0?"bg-color-white":"bg-color-maroon")  clearfix homepage-pane without-image">
+                                    <div class="pane-content">
+                                        <div class="fieldable-panels-pane">
+                                            <h3 class="pane-title"><a href="@item.CRAUrl()">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, item)</a></h3>
+                                            <div class="field field-name-field-description field-type-text-with-summary field-label-hidden">
+                                                <div class="field-items">
+                                                    <div class="field-item even">@Html.Sitecore().Field(Templates.PageData.Fields.PageSubTitle, item)</div>
+                                                </div>
+                                            </div>
+                                            <div class="field field-name-field-link field-type-link-field field-label-hidden">
+                                                <div class="field-items">
+                                                    <div class="field-item even"><a href="@item.CRAUrl()" rel="nofollow" class="btn">@Html.T("ReadMore")</a></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="panel-separator"></div>
+                                counter = counter + 1;
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</section>

@@ -1,0 +1,2628 @@
+﻿@model SC.Feature.Models.ICTRegistrationform
+<!-- Added Rakesh Start -->
+@using SC.Common.Extensions;
+@using SC.Common.Infrastructure;
+@using Sitecore.Data;
+@{
+    if (Session["UserLoggedIn"] == null)
+    {
+        Response.Redirect("~/Services/ICT-Business/Main-Page");
+    }
+    /**/
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+    var item = Sitecore.Context.Item;
+
+}
+<script>
+    function getUserInfo(authCode) {
+        $.ajax({
+            url: '/api/sitecore/api/GetUserInfo',
+            type: 'POST',
+            data: { code: authCode },
+            success: function (data) {
+                let parsedData = data;
+
+                // if response is a string, parse it
+                if (typeof data === "string") {
+                    try {
+                        parsedData = JSON.parse(data);
+                    } catch (err) {
+                        console.error("Failed to parse response JSON:", err);
+                        return;
+                    }
+                }
+
+                // Store values in sessionStorage
+                $(".container-fluid").show();
+                sessionStorage.setItem("UserLoggedIn", true);
+                sessionStorage.setItem("QID", parsedData.UserQID);
+                sessionStorage.setItem("FirstNameEN", parsedData.UserFirstNameEN);
+                sessionStorage.setItem("LastNameEN", parsedData.UserLastNameEN);
+                sessionStorage.setItem("FirstNameAR", parsedData.UserFirstNameAR);
+                sessionStorage.setItem("LastNameAR", parsedData.UserLastNameAR);
+                sessionStorage.setItem("Email", parsedData.UserEmail);
+
+                console.log("QID:", sessionStorage.getItem("QID"));
+                //console.log("User Info:", parsedData);
+            },
+            error: function (xhr, status, error) {
+                console.error('GetUserInfo failed:', xhr.status, xhr.responseText);
+            }
+        });
+    }
+    function getSegmentsByCategory(companyType) {
+        // Retrieve JSON data from sessionStorage
+        let rawData = sessionStorage.getItem('oCategoriesMasterData');
+        if (!rawData) {
+            console.error('No data found in sessionStorage');
+            return [];
+        }
+
+        try {
+            let data = JSON.parse(rawData); // Parse JSON
+
+            // Debug: Check the structure of data
+            //console.log("Parsed Data:", data);
+
+            // Ensure data is an array
+            if (!Array.isArray(data)) {
+                console.error('Invalid JSON format: Expected an array, got:', typeof data);
+                return [];
+            }
+
+            // Map company type values to their corresponding IDs
+            const companyTypeMap = {
+                "769940002": "769940002",
+                "769940001": "769940001",
+                "769940000": "769940000"
+            };
+
+            let companyTypeValue = companyTypeMap[companyType];
+            if (!companyTypeValue) {
+                console.error("Company Type not found in mapping");
+                return [];
+            }
+            // Filter based on the correct technology category inside "cra_ICTSegmentId"
+            let filteredSegments = data
+                .filter(entry =>
+                    entry.cra_ICTSegmentId &&
+                    entry.cra_ICTSegmentId.cra_technologycategory.toString().includes(companyTypeValue)
+                )
+                .reduce((acc, entry) => {
+                    //console.log("Processing entry:", entry);  // Debugging
+
+                    let segment = entry.cra_ICTSegmentId || {}; // Ensure "cra_ICTSegmentId" exists
+
+                    let segmentNameEn = segment.cra_segmentnameen || 'Unknown';
+                    let segmentNameAr = segment.cra_segmentnamear || 'Unknown';
+                    let descriptionEn = segment.cra_segmentdescriptionen || 'Unknown';
+                    let descriptionAr = segment.cra_segmentdescriptionar || 'Unknown';
+                    let techCategory = segment.cra_technologycategory || 'Unknown';
+                    let segmentId = segment.cra_ictsegmentid;
+                    //console.log("Segment Details:", { segmentNameEn, segmentNameAr, descriptionEn, descriptionAr, techCategory });  // Debugging
+
+                    // Avoid duplicates
+                    if (!acc.some(item => item.ictSegmentEn === segmentNameEn)) {
+                        acc.push({
+                            ictSegmentEn: segmentNameEn,
+                            ictSegmentAr: segmentNameAr,
+                            descriptionEn: descriptionEn,
+                            descriptionAr: descriptionAr,
+                            segmentValue: techCategory,
+                            segmentId: segmentId
+                        });
+                    }
+
+                    return acc;
+                }, []);
+
+            console.log("Filtered Segments:", filteredSegments);
+            return filteredSegments;
+        } catch (error) {
+            console.error('Error parsing JSON:', error);
+            return [];
+        }
+    }
+    function getGeneralMasterData() {
+        $.ajax({
+            url: "/api/sitecore/ictapi/GetGeneralMasterData",
+            type: "GET",
+            dataType: "json",
+            success: function (response) {
+                if (response && response.value) {
+                    // Filter results based on cra_valuecategory
+                    sessionStorage.setItem("oMasterData", JSON.stringify(response.value));
+                    var selectedCategory = "cra_fteinqatar"; // Get category from input field
+                    oNumberOfEmployees = getFilteredData(selectedCategory);
+                    selectedCategory = "cra_companytype"; // Get category from input field
+                    oNumberCompanyType = getFilteredData(selectedCategory);
+                    selectedCategory = "cra_scopeofbusinessactivities"; // Get category from input field
+                    oBusinessActivities = getFilteredData(selectedCategory);
+                    selectedCategory = "cra_ictbusinessrole"; // Get category from input field
+                    oBusinessRole = getFilteredData(selectedCategory);
+                    selectedCategory = "cra_technologycategory"; // Get category from input field
+                    oTechnologyCategory = getFilteredData(selectedCategory);
+                    selectedCategory = "cra_valuechain"; // Get category from input field
+                    oValueChain = getFilteredData(selectedCategory);
+                } else {
+                    console.error("Invalid response format");
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("Error:", status, error);
+            }
+        });
+    }
+    function getFilteredData(category) {
+            var storedData = sessionStorage.getItem("oMasterData");
+
+            try {
+                var jsonData = JSON.parse(storedData);
+
+                // Filter the data
+                var filteredResults = $.grep(jsonData, function (item) {
+                    return item.cra_valuecategory === category;
+                });
+
+
+                return filteredResults;
+            } catch (e) {
+                console.error("Error parsing JSON from sessionStorage:", e);
+                return [];
+            }
+
+    }
+    function getCategory3(businessServiceCategoryId) {
+        // Retrieve JSON data from sessionStorage
+        let rawData = sessionStorage.getItem('oCategoriesMasterData');
+        if (!rawData) {
+            console.error('No data found in sessionStorage');
+            return [];
+        }
+
+        try {
+            let data = JSON.parse(rawData); // Parse JSON
+
+            // Debug: Check the structure of data
+            console.log("Parsed Data:", data);
+
+            // Ensure data is an array
+            if (!Array.isArray(data)) {
+                console.error('Invalid JSON format: Expected an array, got:', typeof data);
+                return [];
+            }
+
+            // Step 1: Filter entries that match the given Business Service Category ID
+            let filteredActivities = data.filter(entry =>
+                entry.cra_ICTBusinessServiceCategoryId &&
+                entry.cra_ICTBusinessServiceCategoryId.cra_ictbusinessservicecategoryid === businessServiceCategoryId &&
+                entry.cra_ictbusinessactivityid
+            );
+
+            // Step 2: Extract unique Activities
+            let uniqueActivities = filteredActivities.reduce((acc, entry) => {
+                let activityId = entry.cra_ictbusinessactivityid || 'Unknown';
+                let activityNameEn = entry.cra_activitynameen || 'Unknown';
+                let activityNameAr = entry.cra_activitynamear || 'Unknown';
+                let activityDescEn = entry.cra_activitydescriptionen || 'Unknown';
+                let activityDescAr = entry.cra_activitydescriptionar || 'Unknown';
+                let segmentNameEn = entry.cra_ICTSegmentId.cra_segmentnameen || 'Unknown';
+                let segmentNameAr = entry.cra_ICTSegmentId.cra_segmentnamear || 'Unknown';
+                let serviceCategoryEn = entry.cra_ICTBusinessServiceCategoryId.cra_servicenameen || 'Unknown';
+                let serviceCategoryAr = entry.cra_ICTBusinessServiceCategoryId.cra_servicenamear || 'Unknown';
+                let serviceCategoryId = entry.cra_ICTBusinessServiceCategoryId.cra_ictbusinessservicecategoryid || 'Unknown';
+                // Avoid duplicates
+                if (!acc.some(item => item.activityId === activityId)) {
+                    acc.push({
+                        activityNameEn: activityNameEn,
+                        activityNameAr: activityNameAr,
+                        activityDescriptionEn: activityDescEn,
+                        activityDescriptionAr: activityDescAr,
+                        activityId: activityId,
+                        segmentNameEn: segmentNameEn,
+                        segmentNameAr: segmentNameAr,
+                        serviceCategoryEn: serviceCategoryEn,
+                        serviceCategoryAr: serviceCategoryAr,
+                        serviceCategoryId: serviceCategoryId
+                    });
+                }
+
+                return acc;
+            }, []);
+
+            console.log("Available Activities:", uniqueActivities);
+            return uniqueActivities;
+        } catch (error) {
+            console.error('Error parsing JSON:', error);
+            return [];
+        }
+    }
+
+    function getCategory2(segmentId) {
+        let rawData = sessionStorage.getItem('oCategoriesMasterData');
+        if (!rawData) {
+            console.error('No data found in sessionStorage');
+            return [];
+        }
+
+        try {
+            let data = JSON.parse(rawData);
+            if (!Array.isArray(data)) {
+                console.error('Invalid JSON format: Expected an array.');
+                return [];
+            }
+
+            // Filter by segment
+            let filtered = data.filter(entry =>
+                entry.cra_ICTSegmentId &&
+                entry.cra_ICTSegmentId.cra_ictsegmentid === segmentId &&
+                entry.cra_ICTBusinessServiceCategoryId
+            );
+
+            if (filtered.length === 0) return [];
+
+            // Get segment name once (assumes all entries are from same segment)
+            const segmentNameEn = filtered[0].cra_ICTSegmentId.cra_segmentnameen || "Segment";
+            const segmentNameAr = filtered[0].cra_ICTSegmentId.cra_segmentnamear || "القسم";
+
+            // Unique services
+            const services = [];
+
+            filtered.forEach(entry => {
+                const svc = entry.cra_ICTBusinessServiceCategoryId || {};
+                const id = svc.cra_ictbusinessservicecategoryid;
+
+                if (!services.some(s => s.serviceId === id)) {
+                    services.push({
+                        serviceId: id,
+                        serviceNameEn: svc.cra_servicenameen || 'Unknown',
+                        serviceNameAr: svc.cra_servicenamear || 'Unknown',
+                        serviceDescriptionEn: svc.cra_servicedescriptionen || '',
+                        serviceDescriptionAr: svc.cra_servicedescriptionar || ''
+                    });
+                }
+            });
+
+            return [{
+                segmentNameEn,
+                segmentNameAr,
+                services
+            }];
+
+        } catch (error) {
+            console.error('Error parsing category2 data:', error);
+            return [];
+        }
+    }
+
+    function renderValueChainBlocks(activityIds) {
+    const masterData = JSON.parse(sessionStorage.getItem("oValueChainsMasterData"));
+    if (!masterData) {
+        console.error("Master data not loaded.");
+        return;
+    }
+
+        activityIds.forEach(activityId => {
+        const item = masterData.find(x => x._cra_ictbusinessactivityid_value === activityId);
+        if (!item) return;
+
+        const segment = item["_cra_ictsegmentid_value@OData.Community.Display.V1.FormattedValue"] || "";
+        const category = item["_cra_ictbusinessservicecategoryid_value@OData.Community.Display.V1.FormattedValue"] || "";
+        const activity = item["_cra_ictbusinessactivityid_value@OData.Community.Display.V1.FormattedValue"] || "";
+        const valueChainStr = item["cra_valuechain@OData.Community.Display.V1.FormattedValue"] || "";
+
+        if (!valueChainStr) return;
+        const valueChains = valueChainStr.split(";").map(v => v.trim()).filter(v => v);
+        const containerId = `dv${segment.replace(/\s+/g, '')}${category.replace(/\s+/g, '')}${activity.replace(/\s+/g, '')}`.replace(/[^\w]/g, '');
+            console.log(containerId);
+
+        let html = `
+        <div id="${containerId}" style="display:none">
+            <div class="field-header-top">
+                <div class="row">
+                    <div class="col">
+                        <h3 class="sub-title m-0">${segment} + ${category} + ${activity}</h3>
+                    </div>
+                    <div class="col">
+                        <h3 class="sub-title m-0 text-right" dir="rtl">${segment} + ${category} + ${activity}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="mb-2">@Sitecore.Globalization.Translate.Text("Value Chain")</h5>
+                    <div class="row">
+        `;
+            console.log(html);
+        valueChains.forEach(chain => {
+            const idSuffix = chain.replace(/\s+/g, '').replace(/[^\w]/g, '');
+            const checkboxId = `${containerId}${idSuffix}`;
+
+            html += `
+            <div class="col-md-6">
+                <div class="form-check px-0">
+                    <div class="row mb-2">
+                        <div class="col">
+                            <div class="text-left" dir="ltr">
+                                <label class="form-check-label" for="chk${checkboxId}">${chain}</label>
+                            </div>
+                        </div>
+                        <div class="col-auto text-center">
+                            <input class="form-check-input mx-0 mt-2" id="chk${checkboxId}" name="ValueChain" type="checkbox" value="${segment} + ${category} + ${activity} + Value chain:${chain}" />
+                        </div>
+                        <div class="col">
+                            <div class="text-right" dir="rtl">
+                                <label class="form-check-label" for="chk${checkboxId}">${chain}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        });
+
+        html += `
+                    </div>
+                </div>
+            </div>
+        </div>`;
+        // Append to container
+        $("#divValueChains").append(html);
+        $(`#${containerId}`).show(); // Show the block if needed
+    });
+}
+
+    function getValueChainMasterData() {
+        $.ajax({
+            url: "/api/sitecore/ictapi/GetValueChainMasterData",
+            type: "GET",
+            dataType: "json",
+            success: function (response) {
+                if (response && response.value) {
+                    sessionStorage.setItem("oValueChainsMasterData", JSON.stringify(response.value));
+                } else {
+                    console.error("Invalid response format");
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("Error:", status, error);
+            }
+        });
+    }
+    function getCategoriesMasterData() {
+        $.ajax({
+            url: "/api/sitecore/ictapi/GetCategoryMasterData",
+            type: "GET",
+            dataType: "json",
+            success: function (response) {
+                if (response && response.value) {
+                    // Filter results based on cra_valuecategory
+                    sessionStorage.setItem("oCategoriesMasterData", JSON.stringify(response.value));
+                    //getSegmentsByCategory("Communications Technology");
+                    //getSegmentsByCategory("Emerging Technology");
+                    //getSegmentsByCategory("Information Technology");
+                    //getICTBusinessServiceCategories("0f63ea28-54d7-ef11-a730-7c1e5235ce5e");
+                    //getCategory2("3cea9d3b-54d7-ef11-a730-7c1e5235ce5e");
+                    //getCategory3("e9e9eb5c-5ad7-ef11-a730-7c1e5235ce5e");
+                } else {
+                    console.error("Invalid response format");
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("Error:", status, error);
+            }
+        });
+    }
+    function collectStepInputs(stepSelector) {
+        let stepData = {};
+
+        // Loop over all inputs/selects/textareas inside the given step
+        $(stepSelector).find('input, select, textarea').each(function () {
+            let input = $(this);
+            let name = input.attr('name');
+            let id = input.attr('id');
+            let type = input.attr('type');
+
+            if (!name) {
+                return; // Skip inputs without a name
+            }
+
+            if (type === 'checkbox') {
+                if (!stepData[name]) {
+                    stepData[name] = [];
+                }
+                if (input.is(':checked')) {
+                    stepData[name].push(input.val());
+                }
+            } else if (type === 'radio') {
+                if (input.is(':checked')) {
+                    stepData[name] = input.val();
+                }
+            } else {
+                stepData[name] = input.val();
+                //alert(input.val());
+            }
+        });
+
+        return stepData;
+    }
+
+    function onNextFromStep6() {
+        showLoading();
+        // Collect form data
+        var allFormData = {};
+        // Step 1 → Basic Info
+
+        // Step 2 → Segments
+        Object.assign(allFormData, collectStepInputs("#step-2"));
+
+        // Step 3 → Category 2
+        Object.assign(allFormData, collectStepInputs("#step-3"));
+
+        // Step 4 → Category 3
+        Object.assign(allFormData, collectStepInputs("#step-4"));
+
+        // Step 5 → Business Activities
+        Object.assign(allFormData, collectStepInputs("#step-5"));
+
+        // Step 6 → Company Profile
+        Object.assign(allFormData, collectStepInputs("#step-6"));
+
+        console.log("Collected form data:", allFormData);
+        //alert(allFormData.companyname1);
+        // Prepare request payload - MAP the correct names to backend model
+        const requestPayload = {
+            companyName: allFormData.companyname1,
+            companyNameAr: allFormData.companyname2,
+            crNumber: allFormData.companyregistration,
+            commercialPermitNumber: allFormData.companypermit,
+            email: allFormData.companyemail,
+            mobile: allFormData.companyphone,
+            website: allFormData.companywebsite,
+            address: allFormData.physicaladdress,
+            buildingName: allFormData.buildingName,
+            buildingNumber: allFormData.buildingNumber,
+            streetName: allFormData.streetname,
+            streetNumber: allFormData.streetnumber,
+            zoneNumber: allFormData.zonenumber,
+
+            fn: allFormData.fn,
+            mn: allFormData.mn,
+            ln: allFormData.ln,
+            //qid: allFormData.qid,
+            //qid: sessionStorage.getItem("QID"),
+            //qid: "12345678",
+            qid: "@Session["QID"]",
+            designation: allFormData.positionOrg,
+            respondentMobile: allFormData.phoneNumMo,
+            respondentOfficePhone: allFormData.phoneNumOff,
+            respondentInternationalPhone: allFormData.phoneNumint,
+            respondentEmail: allFormData.busEmAd,
+
+            businessRoles: allFormData.chkRole || [],
+            otherBusinessRole: allFormData.anotherRoleInput,
+
+            scopeOfBusinessActivity: allFormData.rdBusinessActivities,
+            companyTypeId: allFormData.rdCompanyTypeBasedOnActivities,
+            numberOfEmployees: allFormData.rdFulltimeEmployees,
+
+            companyTechnologyIds: allFormData.rdTypeOfCompany || [],
+            segmentIds: allFormData.MainCat || [],
+            category2Ids: allFormData.Category2 || [],
+            businessActivityIds: allFormData.Category3 || []
+        };
+
+        console.log("Submitting Registration Request:", requestPayload);
+        const params = new URLSearchParams(window.location.search);
+        const registrationId = params.get("registrationId");
+        // Call backend API
+        $.ajax({
+            url: `/api/sitecore/ICTAPI/SubmitCompanyRegistration?registrationId=${registrationId}`,
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(requestPayload),
+            success: function (registrationResponseRaw) {
+                hideLoading();
+                let registrationResponse = typeof registrationResponseRaw === "string"
+                    ? JSON.parse(registrationResponseRaw)
+                    : registrationResponseRaw;
+
+                const registrationId = registrationResponse.cra_companyregistrationid;
+                sessionStorage.setItem("companyRegistrationId", registrationId);
+                const segments = tryParseArray(registrationResponse.cra_ictsegment);
+                const serviceCategories = tryParseArray(registrationResponse.cra_ictbusinessservicecategory);
+                const activities = tryParseArray(registrationResponse.cra_ictbusinessactivity);
+
+                if (!registrationId || segments.length === 0 || serviceCategories.length === 0 || activities.length === 0) {
+                    showErrorMessage("Registration succeeded but failed to extract required data for value chain.");
+                    return;
+                }
+
+                let valueChainRequests = [];
+
+                segments.forEach(segment => {
+                    serviceCategories.forEach(serviceCategory => {
+                        activities.forEach(activity => {
+                            if (segment.id && serviceCategory.id && activity.id) {
+                                valueChainRequests.push({
+                                    "cra_CompanyRegistrationId@odata.bind": `/cra_companyregistrations(${registrationId})`,
+                                    "cra_ICTSegmentId@odata.bind": `/cra_ictsegments(${segment.id})`,
+                                    "cra_ICTBusinessServiceCategoryId@odata.bind": `/cra_ictbusinessservicecategories(${serviceCategory.id})`,
+                                    "cra_ICTBusinessActivityId@odata.bind": `/cra_ictbusinessactivities(${activity.id})`,
+                                    "cra_valuechain": "769940000,769940001,769940002,769940003"
+                                });
+                            }
+                        });
+                    });
+                });
+                console.log(valueChainRequests);
+                $.ajax({
+                    url: '/api/sitecore/ICTAPI/CreateValueChain',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(valueChainRequests),
+                    success: function (createValueChainResponseRaw) {
+                        let createValueChainResponse = typeof createValueChainResponseRaw === "string"
+                            ? JSON.parse(createValueChainResponseRaw)
+                            : createValueChainResponseRaw;
+
+                        if (Array.isArray(createValueChainResponse)) {
+                            createValueChainResponse.forEach(vc => renderValueChainBlock(vc));
+                        } else {
+                            renderValueChainBlock(createValueChainResponse);
+                        }
+
+                        $(".step").hide();
+                        $("#step-7").show();
+                        $('html, body').animate({
+                            scrollTop: $('#step-7').offset().top
+                        }, 1000);
+                    },
+                    error: function (xhr) {
+                        try {
+                            const response = JSON.parse(xhr.responseText);
+                            showErrorMessage(response.message || "Failed to create value chains.");
+                        } catch {
+                            showErrorMessage("Failed to create value chains.");
+                        }
+                    }
+                });
+            },
+            error: function (xhr, status, error) {
+                hideLoading();
+                console.error('Error creating registration:', xhr.responseText);
+                alert(xhr.responseText);
+            }
+        });
+    }
+    function tryParseArray(input) {
+        if (!input) return [];
+        if (typeof input === "string") {
+            try {
+                return JSON.parse(input);
+            } catch {
+                return [];
+            }
+        }
+        if (Array.isArray(input)) return input;
+        return [];
+    }
+    function renderValueChainBlock(response) {
+        const segment = response["_cra_ictsegmentid_value@OData.Community.Display.V1.FormattedValue"];
+        const category = response["_cra_ictbusinessservicecategoryid_value@OData.Community.Display.V1.FormattedValue"];
+        const activity = response["_cra_ictbusinessactivityid_value@OData.Community.Display.V1.FormattedValue"];
+        const valueChainId = response["cra_companyregistrationvaluechainid"];
+
+        if (!segment || !category || !activity || !valueChainId) {
+            console.warn("Missing segment/category/activity or value chain ID from response.");
+            return;
+        }
+
+        //const divId = valueChainId.replace(/[^a-zA-Z0-9]/g, ''); // clean for HTML ID use
+        const divId = valueChainId; // clean for HTML ID use
+
+        // Avoid duplicates
+        if ($("#" + divId).length > 0) return;
+
+        const html = `
+        <div id="${divId}" class="card mt-3">
+            <div class="card-header font-weight-bold">
+                ${segment} + ${category} + ${activity}
+            </div>
+<div class="card-body">
+                    <h5 class="mb-2">@Sitecore.Globalization.Translate.Text("Value Chain")</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-check px-0">
+                                <div class="row mb-2">
+                                    <div class="col">
+                                        <div class="text-left" dir="ltr">
+                                            <label class="form-check-label" for="${divId}RD">@Sitecore.Globalization.Translate.Text("R&D")</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto text-center">
+                                        <input class="form-check-input mx-0 mt-2" id="${divId}RD" name="${divId}" type="checkbox" value="769940000" />
+                                    </div>
+                                    <div class="col">
+                                        <div class="text-right" dir="rtl">
+                                            <label class="form-check-label" for="${divId}RD">@Sitecore.Globalization.Translate.Text("بحث وتطوير")</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check px-0">
+                                <div class="row mb-2">
+                                    <div class="col">
+                                        <div class="text-left" dir="ltr">
+                                            <label class="form-check-label" for="${divId}Sales">@Sitecore.Globalization.Translate.Text("Sales")</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto text-center">
+                                        <input class="form-check-input mx-0 mt-2" id="${divId}Sales" name="${divId}" type="checkbox" value="769940001" />
+                                    </div>
+                                    <div class="col">
+                                        <div class="text-right" dir="rtl">
+                                            <label class="form-check-label" for="${divId}Sales">@Sitecore.Globalization.Translate.Text("مبيعات")</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check px-0">
+                                <div class="row mb-2">
+                                    <div class="col">
+                                        <div class="text-left" dir="ltr">
+                                            <label class="form-check-label" for="${divId}Manufacturing">@Sitecore.Globalization.Translate.Text("Manufacturing/ Development")</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto text-center">
+                                        <input class="form-check-input mx-0 mt-2" id="${divId}Manufacturing" name="${divId}" type="checkbox" value="769940002" />
+                                    </div>
+                                    <div class="col">
+                                        <div class="text-right" dir="rtl">
+                                            <label class="form-check-label" for="${divId}Manufacturing">@Sitecore.Globalization.Translate.Text("التصنيع / التطوير")</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check px-0">
+                                <div class="row mb-2">
+                                    <div class="col">
+                                        <div class="text-left" dir="ltr">
+                                            <label class="form-check-label" for="${divId}AfterSales">@Sitecore.Globalization.Translate.Text("After Sales Support & Services")</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto text-center">
+                                        <input class="form-check-input mx-0 mt-2" id="${divId}AfterSales" name="${divId}" type="checkbox" value="769940003" />
+                                    </div>
+                                    <div class="col">
+                                        <div class="text-right" dir="rtl">
+                                            <label class="form-check-label" for="chkServicesTraditionalITManagedservicesTechnologyoutsourcingAfterSales">@Sitecore.Globalization.Translate.Text("خدمات دعم ما بعد البيع")</label>
+                                        </div>
+                                    </div>
+									</div>
+									</div>
+									</div>
+									</div>
+									</div>
+        </div>
+    `;
+
+        $("#divValueChains").append(html);
+    }
+
+
+    // Function to display results in a table (optional)
+    function displayResults(data) {
+        let table = "<table border='1'><tr><th>cra_value</th><th>cra_namear</th><th>cra_nameen</th></tr>";
+        data.forEach(item => {
+            table += `<tr><td>${item.cra_value}</td><td>${item.cra_namear}</td><td>${item.cra_nameen}</td></tr>`;
+        });
+        table += "</table>";
+        $("#output").html(table);
+    }
+    function getQueryStringValue(key) {
+        const params = new URLSearchParams(window.location.search);
+        return params.get(key);
+    }
+
+</script>
+<script type="text/javascript">
+    var oNumberOfEmployees = [];
+    var oNumberCompanyType = [];
+    var oBusinessActivities = [];
+    var oBusinessRole = [];
+    var oTechnologyCategory = [];
+    $(document).ready(function () {
+        var isUserLoggedIn = "@Session["UserLoggedIn"]";
+        if (isUserLoggedIn.toLowerCase() != "true") {
+            window.location.href = "/Services/ICT-Business/Main-Page";
+        }
+        var oValueChain = [];
+        var oMasterData = getGeneralMasterData();
+        getCategoriesMasterData();
+        getValueChainMasterData();
+        document.getElementById("submitForm").reset();
+        $("#submitForm").trigger('reset');
+        var uploadField = document.getElementById("logo");
+
+        uploadField.onchange = function () {
+            if (this.files[0].size > 1048576) {
+                alert("Max logo size is 1 MB.");
+                this.value = "";
+            };
+        };
+        uploadField.onchange = function (e) {
+            var ext = this.value.match(/\.([^\.]+)$/)[1];
+            switch (ext) {
+                case 'jpg':
+                case 'jpeg':
+                case 'jfif':
+                case 'pjpeg':
+                case 'pjp':
+                case 'png':
+                case 'bmp':
+                    break;
+                default:
+                    alert("Only the following extensions are allowed: .jpg , .jpeg , .jfif , .pjpeg , .pjp, .bmp, .png");
+                    this.value = '';
+            }
+        };
+
+        if (getParameterByName("success") == "true") {
+            $("#refNumber").text(getParameterByName("refnumber"))
+            $('#exampleModal').modal('show');
+        }
+        $('.form-check-input[type="checkbox"]:not([name="ValueChain"])').change(function () {
+            var $card = $(this).closest('.card');
+
+            // Find the h3 element within the card and get its text
+            var h3Value = $card.prevAll('.field-header-top').find('h3.sub-title').eq(0).text().trim();
+            //var h3Value = $(this).closest('.card').prev('h3').text();
+
+            //var h3Value = $(this).closest('.card').prev('.field-header-top h3:first').text();
+            var spanText = $(this).closest('.col-auto').prev('.col').find('span').text();
+            var dvRelated = h3Value + spanText;
+            var dvRelatedWithSpecialCharachters = h3Value + spanText;
+            dvRelated = dvRelated.trim().replace(/[^a-zA-Z0-9]/g, "");
+            dvRelatedWithSpecialCharachters = dvRelatedWithSpecialCharachters.trim().replace(/\s|\+/g, "");
+            if (this.checked) {
+                var chkValue = this.value;
+                $("#dv" + dvRelated).show();
+                $('#dv' + dvRelated + ' input[type="checkbox"]:not([name="ValueChain"]):not([name="Category2"])').each(function () {
+                    var currentValue = $(this).val();
+                    $(this).val(chkValue + "##" + currentValue);
+                });
+                //alert(dvRelatedWithSpecialCharachters);
+                //$("#dv" + dvRelatedWithSpecialCharachters).show();
+                //$('#dv' + dvRelatedWithSpecialCharachters + ' input[type="checkbox"]:not([name="ValueChain"]):not([name="Category2"])').each(function () {
+                //    var currentValue = $(this).val();
+                //    $(this).val(chkValue + "##" + currentValue);
+                //});
+
+
+            }
+            else {
+                $("#dv" + dvRelated).hide();
+                //$("#dv" + dvRelatedWithSpecialCharachters).hide();
+            }
+        })
+        $('#chkNone').change(function () {
+            if (this.checked) {
+                $('.next-btn').attr("disabled", "disabled");
+                $('.next-btn').removeClass("valid");
+
+                $('#noneOfTheAboveModal').modal();
+            }
+            else {
+                $('.next-btn').removeAttr("disabled", "disabled");
+            }
+        })
+
+        $("#noneOfTheAboveModal").on('hide.bs.modal', function () {
+            $('#chkNone').prop('checked', false);
+            $('.next-btn').removeAttr("disabled", "disabled");
+        });
+
+
+
+
+
+        $('#chkServicesTraditional').change(function () {
+            if (this.checked) {
+                var chkValue = this.value;
+                $('#dvServices input[type="checkbox"]:not([name="ValueChain"])').each(function () {
+                    var currentValue = $(this).val();
+                    $(this).val(chkValue + "##" + currentValue);
+                });
+                $("#dvServices").show();
+            }
+            else {
+                $("#dvServices").hide();
+                $("div[id^='dvServices']").hide();
+            }
+        })
+        $('#chkSoftware').change(function () {
+            if (this.checked) {
+                var chkValue = this.value;
+                $('#dvSoftware input[type="checkbox"]:not([name="ValueChain"])').each(function () {
+                    var currentValue = $(this).val();
+                    $(this).val(chkValue + "##" + currentValue);
+                });
+                $("#dvSoftware").show();
+            }
+            else {
+                $("#dvSoftware").hide();
+                $("div[id^='dvSoftware']").hide();
+            }
+        })
+        $('#chkHardware').change(function () {
+            if (this.checked) {
+                var chkValue = this.value;
+                $('#dvHardware input[type="checkbox"]:not([name="ValueChain"])').each(function () {
+                    var currentValue = $(this).val();
+                    $(this).val(chkValue + "##" + currentValue);
+                });
+                $("#dvHardware").show();
+            }
+            else {
+                $("#dvHardware").hide();
+                $("div[id^='dvHardware']").hide();
+            }
+        })
+        $('#chkTelecommunications').change(function () {
+            if (this.checked) {
+                var chkValue = this.value;
+                $('#dvTelecom input[type="checkbox"]:not([name="ValueChain"])').each(function () {
+                    var currentValue = $(this).val();
+                    $(this).val(chkValue + "##" + currentValue);
+                });
+                $("#dvTelecom").show();
+            }
+            else {
+                $("#dvTelecom").hide();
+                $("div[id^='dvTelecommunication']").hide();
+
+            }
+        })
+        // Hide all steps except the first one
+        $(".step:not(:first-child)").hide();
+        $("#btnPreview").click(function () {
+            $(".step").show();
+            $('html, body').animate({
+                scrollTop: $('#step-2').offset().top
+            }, 1000);
+            $(".prev-btn").hide();
+            $("#previewPrev").show();
+            $(".next-btn").hide();
+            $("input:not(.next-submit)").attr("disabled", "disabled");
+            //$("input:not(.next-submit)").attr("readonly", "true");
+            //$("input:not(.next-submit)").css("color ", "#c0c0c0");
+
+        });
+        // When the Next button is clicked
+        /*
+        $(".next-btn").click(function () {
+            // Get the current step
+            var currentStep = $(this).closest(".step");
+            // Get the next step
+            var nextStep = currentStep.next(".step");
+
+            // If there is a next step, show it
+            if (nextStep.length > 0) {
+                console.log(nextStep[0].id);
+                currentStep.hide();
+                nextStep.show();
+            }
+        });
+        */
+
+        // When the Previous button is clicked
+        $(".prev-btn").click(function () {
+            // Get the current step
+            var currentStep = $(this).closest(".step");
+            // Get the previous step
+            var prevStep = currentStep.prev(".step");
+
+            // If there is a previous step, show it
+            if (prevStep.length > 0) {
+                currentStep.hide();
+                prevStep.show();
+            }
+        });
+
+        /* Added by Rakesh */
+        $("#previewPrev").click(function () {
+            $(".step").hide();
+            $("#step-7").show();
+            $(".prev-btn").show();
+            $('#previewPrev').hide();
+            $(this).hide();
+            $(".next-btn").show();
+            $("input").removeAttr("disabled", "disabled");
+
+        });
+
+        /* validations */
+        var form1 = $(".needs-validation");
+        var v = form1.validate({
+            errorElement: "span",
+            errorClass: "help-inline",
+            rules: {
+                companywebsite: {
+                    required: true,
+                    regex: /^[a-zA-Z0-9-\.]+\.[a-zA-Z]{2,100}/
+                },
+                fn: {
+                    required: true,
+                    regex: /^[a-zA-Z ]{1,100}$/
+                },
+                mn: {
+                    required: true,
+                    regex: /^[a-zA-Z ]{1,100}$/
+                },
+                ln: {
+                    required: true,
+                    regex: /^[a-zA-Z ]{1,100}$/
+                },
+                positionOrg: {
+                    required: true,
+                    regex: /^[a-zA-Z ]{1,100}$/
+                },
+                companyregistration: {
+                    required: '#companypermit:blank'
+                },
+                companypermit: {
+                    required: '#companyregistration:blank'
+                },
+                ValueChain: {
+                    required: true
+                }
+            },
+            messages: {
+                fn: {
+                    regex: "Please enter valid First name."
+                },
+                mn: {
+                    regex: "Please enter valid Middle name."
+                },
+                ln: {
+                    regex: "Please enter valid Last name."
+                },
+                positionOrg: {
+                    regex: "Please enter valid text."
+                },
+                Category2: {
+                    required: "Required, Please check atleast one option."
+                },
+                Category3: {
+                    required: "Required, Please check atleast one option."
+                },
+                rdBusinessActivities: {
+                    required: "This field is required, select atleast one."
+                },
+                rdCompanyTypeBasedOnActivities: {
+                    required: "This field is required, select atleast one."
+                },
+                rdFulltimeEmployees: {
+                    required: "This field is required, select atleast one."
+                },
+                rdTypeOfCompany: {
+                    required: "This field is required, select atleast one."
+                },
+                MainCat: {
+                    required: "This field is required, select atleast one."
+                },
+                ValueChain: {
+                    required: "This field is required, select atleast one."
+                },
+                companywebsite: {
+                    regex: "Please enter valid url."
+                }
+            },
+            errorPlacement: function (error, element) {
+                if (element.attr("name") == "rdBusinessActivities") {
+                    error.prependTo($('#radiogroup-1'))
+                }
+                else if (element.attr("name") == "rdCompanyTypeBasedOnActivities") {
+                    error.prependTo($('#radiogroup-2'))
+                }
+                else if (element.attr("name") == "rdFulltimeEmployees") {
+                    error.prependTo($('#radiogroup-3'))
+                }
+                else if (element.attr("name") == "rdTypeOfCompany") {
+                    error.prependTo($('#typeChckGrp-1'))
+                }
+                else if (element.attr("name") == "Category2") {
+                    error.prependTo($('#cat2ErrorPlaceholder'))
+                }
+                else if (element.attr("name") == "Category3") {
+                    error.prependTo($('#cat3ErrorPlaceholder'))
+                }
+                else if (element.attr("name") == "MainCat") {
+                    error.prependTo($('#mainCatErrorPlaceholder'))
+                }
+                else if (element.attr("name") == "ValueChain") {
+                    error.prependTo($('#ValueChainErrorPlaceholder'))
+                }
+                else {
+                    error.insertAfter(element);
+                }
+            }
+        });
+
+        $("#step-1 .next-btn").click(function () {
+            $(".step").hide();
+
+            $("#step-2").show();
+            $('html, body').animate({
+                scrollTop: $('#step-2').offset().top
+            }, 1000);
+        });
+
+        $("#step-2 .next-btn").click(function () {
+            if (v.form()) {
+            $(".step").hide();
+            $("#step-3").show();
+            console.log(oBusinessRole);
+
+            DisplayBusinessRoles(oBusinessRole);
+            applyDelayedFields()
+            $('html, body').animate({
+                scrollTop: $('#step-3').offset().top
+            }, 1000);
+            }
+        });
+        $("#step-3 .next-btn").click(function () {
+
+            let checkboxValid = false;
+            $('#step-3 .form-group.checkbox-group input[type="checkbox"]').each(function () {
+                if ($(this).prop('checked')) {
+                    $('#chckGropIdHidden').val('selected');
+                    checkboxValid = true;
+                    $('#chckGropIdHidden-error').hide();
+                }
+            });
+
+            if (!checkboxValid) {
+                $('#chckGropIdHidden').val('');
+                $('#chckGropIdHidden-error').show();
+            }
+
+            if (v.form()) {
+            $(".step").hide();
+            $("#step-4").show();
+
+            DisplayBusinessActivities(oBusinessActivities);
+            DisplayCompanyTypes(oNumberCompanyType);
+            DisplayNumberEmployees(oNumberOfEmployees);
+            DisplayCompanyTechnologies(oTechnologyCategory);
+            applyDelayedFields();
+            $('#chkTech769940000, #chkTech769940001').change(function () {
+
+                var oSegments = getSegmentsByCategory(this.value);
+                if (this.checked) {
+                    var chkValue = this.value;
+                    $('#divMainCatServices input[type="checkbox"]:not([name="ValueChain"])').each(function () {
+                        var currentValue = $(this).val();
+                        $(this).val(chkValue + "##" + currentValue);
+                    });
+                    $('#divMainCatSoftware input[type="checkbox"]:not([name="ValueChain"])').each(function () {
+                        var currentValue = $(this).val();
+                        $(this).val(chkValue + "##" + currentValue);
+                    });
+                    $('#divMainCatHardware input[type="checkbox"]:not([name="ValueChain"])').each(function () {
+                        var currentValue = $(this).val();
+                        $(this).val(chkValue + "##" + currentValue);
+                    });
+
+                    DisplayHideSegments(oSegments);
+
+                    //$("#divMainCatServices").show();
+                    //$("#divMainCatSoftware").show();
+                    //$("#divMainCatHardware").show();
+                }
+                else {
+                    DisplayHideSegments(oSegments);
+
+                    //$("#divMainCatServices").hide();
+                    //$("#divMainCatSoftware").hide();
+                    //$("#divMainCatHardware").hide();
+                }
+                $("input[name='MainCat']").change(function () {
+                //    if (this.checked) {
+                //        let container = $("#category2");
+                //        container.empty();
+                //        $("input[name='MainCat']:checked").each(function () {
+                //            DisplayHideCategory2(getCategory2(this.value));
+                //            //applyDelayedFields();
+                //        })
+                        
+                //    }
+                })
+            });
+            $('#chkTech769940002').change(function () {
+                var oSegments = getSegmentsByCategory(this.value);
+                if (this.checked) {
+                    var chkValue = this.value;
+                    $('#divMainCatTelecom input[type="checkbox"]:not([name="ValueChain"])').each(function () {
+                        var currentValue = $(this).val();
+                        $(this).val(chkValue + "##" + currentValue);
+                    });
+                    DisplayHideSegments(oSegments);
+
+                    //$("#divMainCatTelecom").show();
+                }
+                else {
+                    DisplayHideSegments(oSegments);
+
+                    //$("#divMainCatTelecom").hide();
+                }
+                $("input[name='MainCat']").change(function () {
+                //    if (this.checked) {
+                //        let container = $("#category2");
+                //        container.empty();
+                //        $("input[name='MainCat']:checked").each(function () {
+                //            DisplayHideCategory2(getCategory2(this.value));
+                //            //applyDelayedFields();
+                //        })
+                //        //DisplayHideCategory2(getCategory2(this.value));
+                //    }
+                })
+            });
+            const params = new URLSearchParams(window.location.search);
+            const registrationId = params.get("registrationId");
+            if (registrationId) {
+                $("input[name='rdTypeOfCompany']:checked").each(function () {
+                        //alert(this.value);
+                    var oSegments = getSegmentsByCategory(this.value);
+                    DisplayHideSegments(oSegments);
+                    //DisplayHideCategory2(getCategory2(this.value));
+                    applyDelayedFields();
+                })
+
+                $("input[name='MainCat']:checked").each(function () {
+                    DisplayHideCategory2(getCategory2(this.value));
+                    applyDelayedFields();
+                })
+            }
+            
+
+            $('html, body').animate({
+                scrollTop: $('#step-4').offset().top
+            }, 1000);
+            }
+        });
+        $("#step-4 .next-btn").click(function () {
+            if (v.form()) {
+            $(".step").hide();
+
+            $("#step-5").show();
+            let container = $("#category2");
+            container.empty();
+            
+            $("input[name='MainCat']:checked").each(function () {
+                DisplayHideCategory2(getCategory2(this.value));
+                //applyDelayedFields();
+            });
+            populateFormFieldsCheclboxes(record);
+            $("input[name='Category2']").change(function () {
+                let container = $("#category3");
+                container.empty(); // Clear previous content
+                $('input[name="Category2"]:checked').each(function () {
+                    DisplayHideCategory3(getCategory3($(this).val()));
+                    //selectedValues.push(getCategory3($(this).val()));
+                });
+
+            })
+            const params = new URLSearchParams(window.location.search);
+            const registrationId = params.get("registrationId");
+            if (registrationId) {
+    
+                $("input[name='Category2']:checked").each(function () {
+                    DisplayHideCategory3(getCategory3($(this).val()));
+
+                });
+            }
+            applyDelayedFields();
+
+
+            $('html, body').animate({
+                scrollTop: $('#step-5').offset().top
+            }, 1000);
+            }
+
+        });
+        $("#step-5 .next-btn").click(function () {
+            if (v.form()) {
+            $(".step").hide();
+            $("#step-6").show();
+            $('html, body').animate({
+                scrollTop: $('#step-6').offset().top
+            }, 1000);
+            }
+        });
+        $("#step-6 .next-btn").click(function () {
+           if (v.form()) {
+            let selectedValues = [];
+            $('#activitiesList input[type="checkbox"]:checked').each(function () {
+                selectedValues.push($(this).val());
+            });
+            //renderValueChainBlocks(selectedValues)
+            $(".step").hide();
+            $("#step-7").show();
+            applyDelayedFields();
+
+            $('html, body').animate({
+                scrollTop: $('#step-7').offset().top
+            }, 1000);
+
+
+            }
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        const registrationId = params.get("registrationId");
+
+        if (registrationId) {
+            initializeEditMode(registrationId);
+        }
+
+
+    });
+    let registration = null;
+    let delayedPopulationMap = {};
+    function populateFormFieldsCheclboxes(data) {
+        registration = data;
+        delayedPopulationMap = {}; // Reset
+
+        const valuesToSet = {
+            //"#companyname1": data.cra_companynameen,
+            //"#companyname2": data.cra_companynamear,
+            //"#companyregistration": data.cra_commercialregistrationnumber,
+            //"#companypermit": data.cra_commercialpermitnumber,
+            //"#companyemail": data.cra_companyemailaddress,
+            //"#companyphone": data.cra_companyphonenumber,
+            //"#companywebsite": data.cra_companywebsite,
+            //"#physicaladdress": data.cra_officeaddress,
+            //"#buildingName": data.cra_buildingname,
+            //"#buildingNumber": data.cra_buildingnumber,
+            //"#streetname": data.cra_streetname,
+            //"#streetnumber": data.cra_streetnumber,
+            //"#zonenumber": data.cra_zonenumber,
+            //"#fn": data.cra_firstname,
+            //"#mn": data.cra_middlename,
+            //"#ln": data.cra_lastname,
+            //"#qid": data.cra_qid,
+            //"#positionOrg": data.cra_designation,
+            //"#phoneNumMo": data.cra_mobilephonenumber,
+            //"#phoneNumOff": data.cra_officephonenumber,
+            //"#phoneNumint": data.cra_internationalphonenumber,
+            //"#busEmAd": data.cra_businessemail,
+            //"#anotherRoleInput": data.cra_otherictbusinessrole,
+            //"#rdBusinessActivities": data.cra_scopeofbusinessactivities,
+            //"#rdCompanyTypeBasedOnActivities": data.cra_companytype,
+            //"#rdFulltimeEmployees": data.cra_fteinqatar
+        };
+
+        for (const selector in valuesToSet) {
+            const val = valuesToSet[selector];
+            const $el = $(selector);
+            if ($el.length > 0) {
+                $el.val(val).change();
+            } else {
+                delayedPopulationMap[selector] = val;
+            }
+        }
+
+        // Roles (checkboxes)
+        if (data.cra_ictbusinessrole) {
+            data.cra_ictbusinessrole.split(',').forEach(val => {
+                const selector = `input[name='chkRole'][value='${val.trim()}']`;
+                if ($(selector).length) {
+                    $(selector).prop("checked", true);
+                } else {
+                    delayedPopulationMap[selector] = "checked";
+                }
+            });
+        }
+
+        // Technology category (radio group)
+        if (data.cra_technologycategory) {
+            data.cra_technologycategory.split(',').forEach(val => {
+                const selector = `input[name='rdTypeOfCompany'][value='${val.trim()}']`;
+                if ($(selector).length) {
+                    $(selector).prop("checked", true);
+                } else {
+                    delayedPopulationMap[selector] = "checked";
+                }
+            });
+        }
+        if (data.cra_zz_devictsegmentfiltering) {
+            data.cra_zz_devictsegmentfiltering.split(',').forEach(val => {
+                const selector = `input[name='MainCat'][value=${val.trim().replace(/[{}]/g, '')}]`;
+                if ($(selector).length) {
+                    $(selector).prop("checked", true);
+                } else {
+                    delayedPopulationMap[selector] = "checked";
+                }
+            });
+        }
+        if (data.cra_zz_devictbusinessservicecategoryfiltering) {
+
+            data.cra_zz_devictbusinessservicecategoryfiltering.split(',').forEach(val => {
+                const selector = `input[name='Category2'][value=${val.trim().replace(/[{}]/g, '')}]`;
+                if ($(selector).length) {
+                    $(selector).prop("checked", true);
+                } else {
+                    delayedPopulationMap[selector] = "checked";
+                }
+            });
+        }
+        if (data.cra_zz_devictbusinessactivity) {
+            data.cra_zz_devictbusinessactivity.split(',').forEach(val => {
+                const selector = `input[name='Category3'][value=${val.trim().replace(/[{}]/g, '')}]`;
+                if ($(selector).length) {
+                    $(selector).prop("checked", true);
+                } else {
+                    delayedPopulationMap[selector] = "checked";
+                }
+            });
+        }
+
+        // Also handle generic key match fallback (catch-all)
+        for (const key in data) {
+            if (!data.hasOwnProperty(key)) continue;
+            const value = data[key];
+            const normalizedKey = key.toLowerCase();
+            const $field = $(`[id="${normalizedKey}"], [name="${normalizedKey}"]`);
+            if ($field.length) {
+                if ($field.attr("type") === "checkbox") {
+                    $field.prop("checked", value === true || value === "true");
+                } else if ($field.is("select")) {
+                    $field.val(value).change();
+                } else {
+                    $field.val(value);
+                }
+            } else {
+                delayedPopulationMap[`[id="${normalizedKey}"], [name="${normalizedKey}"]`] = value;
+            }
+        }
+    }
+    function populateFormFields(data) {
+        registration = data;
+        delayedPopulationMap = {}; // Reset
+
+        const valuesToSet = {
+            "#companyname1": data.cra_companynameen,
+            "#companyname2": data.cra_companynamear,
+            "#companyregistration": data.cra_commercialregistrationnumber,
+            "#companypermit": data.cra_commercialpermitnumber,
+            "#companyemail": data.cra_companyemailaddress,
+            "#companyphone": data.cra_companyphonenumber,
+            "#companywebsite": data.cra_companywebsite,
+            "#physicaladdress": data.cra_officeaddress,
+            "#buildingName": data.cra_buildingname,
+            "#buildingNumber": data.cra_buildingnumber,
+            "#streetname": data.cra_streetname,
+            "#streetnumber": data.cra_streetnumber,
+            "#zonenumber": data.cra_zonenumber,
+            "#fn": data.cra_firstname,
+            "#mn": data.cra_middlename,
+            "#ln": data.cra_lastname,
+            "#qid": data.cra_qid,
+            "#positionOrg": data.cra_designation,
+            "#phoneNumMo": data.cra_mobilephonenumber,
+            "#phoneNumOff": data.cra_officephonenumber,
+            "#phoneNumint": data.cra_internationalphonenumber,
+            "#busEmAd": data.cra_businessemail,
+            "#anotherRoleInput": data.cra_otherictbusinessrole,
+            "#rdBusinessActivities": data.cra_scopeofbusinessactivities,
+            "#rdCompanyTypeBasedOnActivities": data.cra_companytype,
+            "#rdFulltimeEmployees": data.cra_fteinqatar
+        };
+
+        for (const selector in valuesToSet) {
+            const val = valuesToSet[selector];
+            const $el = $(selector);
+            if ($el.length > 0) {
+                $el.val(val).change();
+            } else {
+                delayedPopulationMap[selector] = val;
+            }
+        }
+
+        // Roles (checkboxes)
+        if (data.cra_ictbusinessrole) {
+            data.cra_ictbusinessrole.split(',').forEach(val => {
+                const selector = `input[name='chkRole'][value='${val.trim()}']`;
+                if ($(selector).length) {
+                    $(selector).prop("checked", true);
+                } else {
+                    delayedPopulationMap[selector] = "checked";
+                }
+            });
+        }
+
+        // Technology category (radio group)
+        if (data.cra_technologycategory) {
+            data.cra_technologycategory.split(',').forEach(val => {
+                const selector = `input[name='rdTypeOfCompany'][value='${val.trim()}']`;
+                if ($(selector).length) {
+                    $(selector).prop("checked", true);
+                } else {
+                    delayedPopulationMap[selector] = "checked";
+                }
+            });
+        }
+        if (data.cra_zz_devictsegmentfiltering) {
+            data.cra_zz_devictsegmentfiltering.split(',').forEach(val => {
+                const selector = `input[name='MainCat'][value=${val.trim().replace(/[{}]/g, '') }]`;
+                if ($(selector).length) {
+                    $(selector).prop("checked", true);
+                } else {
+                    delayedPopulationMap[selector] = "checked";
+                }
+            });
+        }
+        if (data.cra_zz_devictbusinessservicecategoryfiltering) {
+
+            data.cra_zz_devictbusinessservicecategoryfiltering.split(',').forEach(val => {
+                const selector = `input[name='Category2'][value=${val.trim().replace(/[{}]/g, '')}]`;
+                if ($(selector).length) {
+                    $(selector).prop("checked", true);
+                } else {
+                    delayedPopulationMap[selector] = "checked";
+                }
+            });
+        }
+        if (data.cra_zz_devictbusinessactivity) {
+            data.cra_zz_devictbusinessactivity.split(',').forEach(val => {
+                const selector = `input[name='Category3'][value=${val.trim().replace(/[{}]/g, '')}]`;
+                if ($(selector).length) {
+                    $(selector).prop("checked", true);
+                } else {
+                    delayedPopulationMap[selector] = "checked";
+                }
+            });
+        }
+
+        // Also handle generic key match fallback (catch-all)
+        for (const key in data) {
+            if (!data.hasOwnProperty(key)) continue;
+            const value = data[key];
+            const normalizedKey = key.toLowerCase();
+            const $field = $(`[id="${normalizedKey}"], [name="${normalizedKey}"]`);
+            if ($field.length) {
+                if ($field.attr("type") === "checkbox") {
+                    $field.prop("checked", value === true || value === "true");
+                } else if ($field.is("select")) {
+                    $field.val(value).change();
+                } else {
+                    $field.val(value);
+                }
+            } else {
+                delayedPopulationMap[`[id="${normalizedKey}"], [name="${normalizedKey}"]`] = value;
+            }
+        }
+    }
+    function applyDelayedFields() {
+        for (const selector in delayedPopulationMap) {
+            const val = delayedPopulationMap[selector];
+            const $el = $(selector);
+            if ($el.length) {
+                if (val === "checked") {
+                    $el.prop("checked", true);
+                } else {
+                    $el.val(val).change();
+                }
+
+                delete delayedPopulationMap[selector]; // Remove after applying
+            }
+        }
+    }
+    var record = "";
+    function initializeEditMode(registrationId) {
+        showLoading();
+        $.ajax({
+            url: `/api/sitecore/ICTAPI/GetRegistrationById?registrationId=${registrationId}`,
+            method: 'GET',
+            success: function (data) {
+                
+                record = (data.value && data.value.length > 0) ? data.value[0] : null;
+                if (!record) {
+                    showErrorMessage("Registration data not found.");
+                    return;
+                }
+                    populateFormFields(record);
+                showStep(2); 
+                hideLoading();
+            },
+            error: function () {
+                showLoading();
+                showErrorMessage("Failed to load registration details.");
+            }
+        });
+    }
+    function showStep(stepNumber) {
+        $(".step").hide();              // hide all steps
+        $("#step-" + stepNumber).show(); // show desired step
+        $('html, body').animate({
+            scrollTop: $('#step-' + stepNumber).offset().top
+        }, 500);
+    }
+
+    function showLoading() {
+        $("#loadingOverlay").fadeIn(200);
+    }
+
+    function hideLoading() {
+        $("#loadingOverlay").fadeOut(200);
+    }
+    function getParameterByName(name) {
+        var match = RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+        return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+    }
+    function submitUpdatedValueChains() {
+        showLoading();
+        // Get all checkboxes in step-7
+        const checkboxes = $("#step-7 input[type='checkbox'][name]");
+
+        // Create a mapping: { valueChainId: [values...] }
+        const valueChainUpdates = {};
+
+        checkboxes.each(function () {
+            const name = $(this).attr("name"); // this is the value chain ID
+            const value = $(this).val();
+
+            if (!valueChainUpdates[name]) {
+                valueChainUpdates[name] = [];
+            }
+
+            if ($(this).is(":checked")) {
+                valueChainUpdates[name].push(value);
+            }
+        });
+
+        // Now call UpdateValueChain API for each ID
+        for (const [id, selectedValues] of Object.entries(valueChainUpdates)) {
+            if (selectedValues.length === 0) continue; // skip empty
+
+            const valueChainCsv = selectedValues.join(",");
+            const registrationId = sessionStorage.getItem("companyRegistrationId");
+            $.ajax({
+                url: `/api/sitecore/ICTAPI/UpdateValueChain?id=${id}&valueChain=${encodeURIComponent(valueChainCsv)}&registrationID=${registrationId}`,
+                type: 'POST',
+                success: function (res) {
+                    
+                    if (!res.success) {
+                        showErrorMessage(res.message || `Update failed for ${id}`);
+                    } else {
+                        console.log(`Value chain ${id} updated successfully.`);
+                        window.location.href = res.message;
+                        hideLoading();
+                    }
+                    
+                },
+                error: function (xhr) {
+                    hideLoading();
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        showErrorMessage(response.message || `Update failed for ${id}`);
+                    } catch {
+                        showErrorMessage(`Update failed for ${id}`);
+                    }
+                }
+            });
+        }
+    }
+    function showErrorMessage(message) {
+        const placeholder = $("#ValueChainErrorPlaceholder");
+
+        if (placeholder.length > 0) {
+            placeholder.html(`<div class="alert alert-danger" role="alert">${message}</div>`);
+            $('html, body').animate({
+                scrollTop: placeholder.offset().top - 100
+            }, 500);
+        } else {
+            alert(message); // fallback if placeholder not found
+        }
+    }
+</script>
+<div class="carousel-sub @(isarlanguare ? "ar_ver" : "")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h2>@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h2>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+<!-- Added Rakesh End -->
+
+<div class="container-fluid" >
+    <form  class="needs-validation" enctype="multipart/form-data" id="submitForm" method="post" name="submitForm" novalidate="novalidate">
+        @Html.AntiForgeryToken()
+        <div class="field-from">
+            <div class="steps-container">
+                <div class="step active" id="step-1">
+                    <div class="col-lg-12">
+
+                        <div class="row">
+                            <div class="col-lg">
+
+                                <h2 class="headline my-3">Introduction</h2>
+                                <p class="lead">
+                                    This form is designed to collect and submit data to the Communications Regulatory Authority of the State of Qatar (CRA). The data will be used to update the database and list of active ICT businesses in Qatar, which is an initiative launched by CRA to gain a better understanding of the local ICT industry.
+                                </p>
+                                <p class="lead">
+                                    The form covers various aspects including company profile, contact details, and the ICT products and services offered in Qatar. It's important that the person completing the form on behalf of the business holds a relevant corporate position such as a company manager, decision-maker, ICT executive, or an expert professional.
+                                </p>
+                                <p class="lead">
+                                    If your company is part of a larger multinational group or a member of a holding company, please make sure to provide information specific to the local Qatar-based entity in the ICT business.
+
+                                </p>
+                            </div>
+                            <div class="col-lg-auto">
+                                <div class="subcatagory-icon pt-lg-5">
+                                    <img class="mt-lg-4 m-2 img-fluid img-thumbnail" style="width: 7rem; height: 7rem;" src="/assets/cra/images/ICT-Businesses-List.png" alt="Communications Regulatory Authority">
+                                </div>
+                            </div>
+                            <div class="col-lg">
+                                <div class="text-right" dir="rtl">
+                                    <h2 class="headline my-3">
+                                        المقدمة
+                                    </h2>
+                                    <p class="lead">
+                                        هذا النموذج مصمم لجمع وتقديم البيانات لهيئة تنظيم الاتصالات في دولة قطر. ستستخدم المدخلات لتحديث قاعدة البيانات وقائمة الشركات النشطة في مجال تكنولوجيا المعلومات والاتصالات في قطر، وهي مبادرة أطلقتها الهيئة لفهم أفضل لقطاع تكنولوجيا المعلومات والاتصالات المحلي.
+                                    </p>
+                                    <p class="lead">
+                                        يغطي النموذج جوانب متعددة بما في ذلك ملف الشركة، وبيانات الاتصال، والمنتجات وخدمات تكنولوجيا المعلومات والاتصالات التي تقدمها في قطر. لابد أن يكون الشخص الذي يكمل النموذج نيابة عن الشركة لدية وظيفة تنفيذية ذات صلة مثل مدير الشركة، أو صاحب القرار، أو المسؤول عن تكنولوجيا المعلومات، أو متخصص في المجال.
+                                    </p>
+                                    <p class="lead">
+                                        إذا كانت شركتك جزءًا من مجموعة متعددة الجنسيات أو عضوًا في شركة قابضة، يرجى التأكد من تقديم المعلومات الخاصة بالكيان القطري المحلي في مجال تكنولوجيا المعلومات والاتصالات.
+                                    </p>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="from-action">
+                            <button class="next-btn btn-brand" type="button">Next</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="step" id="step-2">
+                    <div class="col-lg-9">
+                        <p class="float-right"><span class="pageoftotal">Page 1 of 6</span></p>
+                        <h2 class="headline my-3">Company Details</h2>
+                        <div class="row">
+                            <div class="col-lg">
+                                <p class="lead font-weight-bold">Please provide us with the following information about your company. Please complete all fields, company name is required both in English and Arabic language.</p>
+                            </div>
+                            <div class="col-lg">
+                                <div class="text-right" dir="rtl">
+                                    <p class="lead font-weight-bold"> يرجى تزويدنا بالمعلومات التالية حول شركتكم، كما يرجى ملأ كل الخانات. اسم الشركة إجباري باللغتين الإنجليزية والعربية. </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Company Name (in English language)")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("companyname1", "", new { required = "required", @class = "form-control", @id = "companyname1", @name = "companyname1" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("اسم الشركة (باللغة الإنكليزية)")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Company Name (in Arabic language)")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("companyname2", "", new { required = "required", @class = "form-control text-right", @id = "companyname2", @name = "companyname2", @dir = "rtl", @placeholder = "" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("اسم الشركة (باللغة العربية)")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <!--<label>@Sitecore.Globalization.Translate.Text("Company Commercial Registration (CR) number")</label>-->
+                                                <label>
+                                                    Company Commercial Registration (CR) number<br>
+                                                    (Please provide only numbers, either, CR or CP number or both)
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("companyregistration", "", new { @class = "form-control", @id = "companyregistration", @name = "companyregistration", @type = "number", @required = "required" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>
+                                                    @Sitecore.Globalization.Translate.Text("رقم السجل التجاري للشركة")<br>
+                                                    (يرجى تقديم الأرقام فقط، إما رقم السجل التجاري أو الرخصة التجارية أو كلاهما)
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <!-- <label>@Sitecore.Globalization.Translate.Text("Company Commercial Permit (CP) number")</label> -->
+
+                                                <label>
+                                                    Company Commercial Permit (CP) number <br />
+                                                    (Please provide only numbers, either, CR or CP number or both)
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("companypermit", "", new { @class = "form-control", @id = "companypermit", @name = "companypermit", @type = "number", @required = "required" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>
+                                                    @Sitecore.Globalization.Translate.Text("رقم الترخيص التجاري للشركة")<br>
+                                                    (يرجى تقديم الأرقام فقط، إما رقم السجل التجاري أو الرخصة التجارية أو كلاهما)
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <!-- <label>@Sitecore.Globalization.Translate.Text("Company website")</label> -->
+                                                <label>
+                                                    Company website<br>
+                                                    (e.g. www.cra.gov.qa)
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("companywebsite", "", new { @class = "form-control", @id = "companywebsite", @type = "text", @name = "companywebsite", @required = "required" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("موقع الشركة الإلكتروني")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div dir="ltr" class="text-left">
+                                                <label>No Website</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            <div class="form-check px-0">
+                                                <input type="checkbox" class="form-check-input" id="exampleCheck1">
+                                                <label class="form-check-label" for="exampleCheck1">Yes</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div dir="rtl" class="text-right">
+                                                <label>لا يوجد موقع</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div> -->
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Company email address")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("companyemail", "", new { @class = "form-control", @id = "companyemail", @type = "email", @name = "companyemail", @required = "required" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("عنوان البريد الإلكتروني للشركة")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <!-- <label>@Sitecore.Globalization.Translate.Text("Company phone number")</label> -->
+                                                <label>
+                                                    Company phone number<br>
+                                                    (please provide 8-digit Qatar phone number, no country code, e.g 12345678)
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("companyphone", "", new { @class = "form-control", @id = "companyphone", @name = "companyphone", @required = "required", @type = "number", @minlength = "8", @maxlength = "8", @onKeyPress = "if(this.value.length==8) return false;" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>
+                                                    @Sitecore.Globalization.Translate.Text("رقم هاتف الشركة")<br>
+                                                    يرجى تقديم رقم هاتف محلي من ثمانية أرقام، بدون رمز الدولة، مثال:12345678
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Physical address in Qatar – main office:")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextArea("physicaladdress", "", new { @class = "form -control", @id = "physicaladdress", @rows = "6", @required = "required" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("عنوان الشركة في قطر – المقر الرئيسي")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Zone number:")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("zonenumber", "", new { @class = "form-control", @id = "zonenumber", @name = "zonenumber", @required = "required", @type = "number" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("رقم المنطقة")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Street name:")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("streetname", "", new { @class = "form-control", @id = "streetname", @name = "streetname", @placeholder = "", @required = "required" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("اسم الشارع")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div dir="ltr" class="text-left">
+                                                <label>Street name Not available:</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            <div class="form-check px-0">
+                                                <input type="checkbox" class="form-check-input" id="exampleCheck2">
+                                                <label class="form-check-label" for="exampleCheck2">Yes</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div dir="rtl" class="text-right">
+                                                <label>غير متوفر</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div> -->
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Street number:")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("streetnumber", "", new { @class = "form-control", @id = "streetnumber", @name = "streetnumber", @required = "required" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("رقم الشارع")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Building name:")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("buildingName", "", new { @class = "form-control", @id = "buildingName", @name = "buildingName", @placeholder = "", @required = "required" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("اسم المبنى")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div dir="ltr" class="text-left">
+                                                <label>Building name Not available:</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            <div class="form-check px-0">
+                                                <input type="checkbox" class="form-check-input" id="bnna">
+                                                <label class="form-check-label" for="bnna">Yes</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div dir="rtl" class="text-right">
+                                                <label>غير متوفر</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div> -->
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Building number:")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("buildingNumber", "", new { @class = "form-control", @id = "buildingNumber", @name = "buildingNumber", @required = "required", @type = "number" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("رقم المبنى")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label for="logo">
+                                                    @Sitecore.Globalization.Translate.Text("Company's Logo:")
+                                                    <br />
+                                                    (Only Images are allowed, with following format: .jpg ,.jpeg ,.jfif,.pjpeg,.pjp,.png,.bmp<br />
+                                                    You can upload up to 2 mb.)
+                                                </label>
+
+
+
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("logo", "", new { @accept = ".jpg ,.jpeg ,.jfif,.pjpeg,.pjp,.png,.bmp", required = "required", @type = "file", @class = "form-control", @id = "logo", @name = "logo" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label for="logo">@Sitecore.Globalization.Translate.Text("شعار")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="from-action justify-content-center justify-content-lg-start">
+                            <button class="prev-btn btn-brand" type="button">Previous</button>
+                            <button class="next-btn btn-brand" type="button">Next</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="step" id="step-3">
+                    <div class="col-lg-9">
+                        <p class="text-right"><span class="pageoftotal">Page 2 of 6</span></p>
+                        <div class="row">
+                            <div class="col-lg">
+                                <h2 class="headline my-3">Respondent Contact Details</h2>
+                                <p class="lead font-weight-bold">Please provide your personal contact details</p>
+                            </div>
+                            <div class="col-lg">
+                                <div class="text-right" dir="rtl">
+                                    <h2 class="headline my-3">
+                                        تفاصيل الاتصال للمستجيب
+                                    </h2>
+                                    <p class="lead font-weight-bold">
+                                        يرجى تزويدنا بتفاصيلكم الشخصية
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("First name:")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("fn", "", new { required = "required", @class = "form-control", @id = "fn", @name = "fn" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("الاسم الأول")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Middle name:")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("mn", "", new { required = "required", @class = "form-control", @id = "mn", @name = "mn" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("الاسم الأوسط")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Last name:")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("ln", "", new { required = "required", @class = "form-control", @id = "ln", @name = "ln" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("اسم العائلة")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Position in the organization:")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("positionOrg", "", new { required = "required", @class = "form-control", @id = "positionOrg", @name = "positionOrg" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("المنصب في الشركة")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <!-- <label>@Sitecore.Globalization.Translate.Text("Phone number")</label> -->
+                                                <label>
+                                                    Phone number (office) - Qatar<br>
+                                                    (please provide 8-digit Qatar phone number, no country code, e.g 12345678):
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("phoneNumOff", "", new { @class = "form-control", @id = "phoneNumOff", @name = "phoneNumOff", @placeholder = "", @required = "required", @type = "number", @minlength = "8", @maxlength = "8", @onKeyPress = "if(this.value.length==8) return false;" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>
+                                                    @Sitecore.Globalization.Translate.Text("رقم الهاتف (المكتب) قطر")<br>
+                                                    يرجى تقديم رقم هاتف محلي من ثمانية أرقام، بدون رمز الدولة، مثال:12345678
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group">
+                                                <div class="row align-items-end align-items-lg-start">
+                                                    <div class="col-md-4 col-6">
+                                                        <div dir="ltr" class="text-left">
+                                                            <label>Not available:</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4 order-3 order-md-2">
+                                                        <div class="form-check px-0">
+                                                            <input type="checkbox" class="form-check-input" id="pnona">
+                                                            <label class="form-check-label" for="pnona">Yes</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4 col-6 order-2 order-md-3">
+                                                        <div dir="rtl" class="text-right">
+                                                            <label>
+                                                                غير متوفر
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div> -->
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <!-- <label>@Sitecore.Globalization.Translate.Text("PhPhone number")</label> -->
+                                                <label>
+                                                    PhPhone number (mobile) - Qatar<br>
+                                                    (please provide 8-digit Qatar phone number, no country code, e.g 12345678):
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("phoneNumMo", "", new { @class = "form-control", @id = "phoneNumMo", @name = "phoneNumMo", @placeholder = "", @required = "required", @type = "number", @minlength = "8", @maxlength = "8", @onKeyPress = "if(this.value.length==8) return false;" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>
+                                                    @Sitecore.Globalization.Translate.Text("رقم الموبايل (المكتب) قطر")<br>
+                                                    يرجى تقديم رقم هاتف محلي من ثمانية أرقام، بدون رمز الدولة، مثال:12345678
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group">
+                                                <div class="row align-items-end align-items-lg-start">
+                                                    <div class="col-md-4 col-6">
+                                                        <div dir="ltr" class="text-left">
+                                                            <label>Not available:</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4 order-3 order-md-2">
+                                                        <div class="form-check px-0">
+                                                            <input type="checkbox" class="form-check-input" id="pnna">
+                                                            <label class="form-check-label" for="pnna">Yes</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4 col-6 order-2 order-md-3">
+                                                        <div dir="rtl" class="text-right">
+                                                            <label>
+                                                                غير متوفر
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div> -->
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <!-- <label>@Sitecore.Globalization.Translate.Text("Phone number")</label> -->
+                                                <label>
+                                                    Phone number (international)<br>
+                                                    (please provide phone number with country code, e.g., 00965):
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("phoneNumint", "", new { @class = "form-control", @id = "phoneNumint", @name = "phoneNumint", @placeholder = "", @type = "tel" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>
+                                                    @Sitecore.Globalization.Translate.Text("رقم الهاتف – دولي")<br>
+                                                    يرجى تقديم رقم هاتف مع رمز الدولة، مثال: 00965
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- <div class="form-group">
+                                                <div class="row align-items-end align-items-lg-start">
+                                                    <div class="col-md-4 col-6">
+                                                        <div dir="ltr" class="text-left">
+                                                            <label>Not available:</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4 order-3 order-md-2">
+                                                        <div class="form-check px-0">
+                                                            <input type="checkbox" class="form-check-input" id="pnni">
+                                                            <label class="form-check-label" for="pnni">Yes</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4 col-6 order-2 order-md-3">
+                                                        <div dir="rtl" class="text-right">
+                                                            <label>
+                                                                غير متوفر
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div> -->
+                                <div class="form-group">
+                                    <div class="row align-items-end align-items-lg-start">
+                                        <div class="col-md-4 col-6">
+                                            <div class="text-left" dir="ltr">
+                                                <label>@Sitecore.Globalization.Translate.Text("Business email address:")</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 order-3 order-md-2">
+                                            @Html.TextBox("busEmAd", "", new { required = "required", @type = "email", @class = "form-control", @id = "busEmAd", @name = "busEmAd" })
+                                        </div>
+                                        <div class="col-md-4 col-6 order-2 order-md-3">
+                                            <div class="text-right" dir="rtl">
+                                                <label>@Sitecore.Globalization.Translate.Text("عنوان البريد الإلكتروني الخاص بالعمل")</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row align-items-center">
+                                    <div class="col-md-12">
+                                        <div class="field-header">
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <p class="label-text strong">Please indicate your role related to the ICT business of your organization. You may select multiple categories, based on your role.</p>
+                                                </div>
+                                                <div class="col-6">
+                                                    <p class="label-text strong text-right" dir="rtl">فضلا حدد دورك المتعلق بأعمال تكنولوجيا المعلومات والاتصالات لمؤسستكم . يمكنك اختيار فئات متعددة بحسب المنصب الذي تشغله.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        @Html.Partial("~/Views/ICTBusiness/_BusinessRoles.cshtml")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="from-action justify-content-center justify-content-lg-start">
+                            <button class="prev-btn btn-brand" type="button">Previous</button>
+                            <button class="next-btn btn-brand" type="button">Next</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="step" id="step-4">
+                    <div class="col-lg-9">
+                        <p class="float-right"><span class="pageoftotal">Page 3 of 6</span></p>
+                        <h2 class="headline my-3">General company profile</h2>
+                        <div class="row">
+                            <div class="col-lg">
+                                <p class="lead font-weight-bold">In this section, further information about your ICT business size, type of activities and geographical scope will be captured</p>
+                            </div>
+                            <div class="col-lg">
+                                <div class="text-right" dir="rtl">
+                                    <p class="lead font-weight-bold">
+                                        في هذا القسم، نرجو الحصول على المزيد من المعلومات عن حجم مؤسستكم التي تُعنى بتكنولوجيا المعلومات والاتصالات، نوع الأنشطة والنطاق الجغرافي.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <div class="field-header">
+                                                <div class="row">
+                                                    <div class="col-6">
+                                                        <p class="label-text strong">
+                                                            Please specify your company scope of business activities<br />
+                                                            [Select one]
+                                                        </p>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <p class="label-text strong text-right" dir="rtl">
+                                                            يرجى تحديد نطاق الأنشطة التجارية لشركتك.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="radiogroup" id="radiogroup-1">
+                                                @Html.Partial("~/Views/ICTBusiness/_BusinessActivities.cshtml")
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group">
+                                            <div class="field-header">
+                                                <div class="row">
+                                                    <div class="col-6">
+                                                        <p class="label-text strong">
+                                                            Please specify your company type based on its location and scope of business activities<br />
+                                                            [Select one]
+                                                        </p>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <p class="label-text strong text-right" dir="rtl">
+                                                            فضلاً حدد نوع شركتكم بناءً على موقعها
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            @Html.Partial("~/Views/ICTBusiness/_CompanyTypes.cshtml")
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group">
+                                            <div class="field-header">
+                                                <div class="row">
+                                                    <div class="col-6">
+                                                        <p class="label-text strong">
+                                                            How many full-time employees work in your company in Qatar? Please indicate the workforce employed by the local ICT business entity.
+                                                        </p>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <p class="label-text strong text-right" dir="rtl">
+                                                            كم موظفاً يعمل في شركتكم في قطر بدوام كامل؟ يرجى تحديد عدد الموظفين العاملين في المؤسسة التجارية المحليّة التي تعمل في مجال تكنولوجيا المعلومات والاتصالات
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            @Html.Partial("~/Views/ICTBusiness/_NumberEmployees.cshtml")
+
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group">
+                                            <div class="field-header">
+                                                <div class="row">
+                                                    <div class="col-6">
+                                                        <p class="label-text strong">
+                                                            Select Type of your Company
+                                                        </p>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <p class="label-text strong text-right" dir="rtl">
+                                                            حدد نوع شركتك
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            @Html.Partial("~/Views/ICTBusiness/_CompanyTechnologies.cshtml")
+
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group">
+                                            <div class="field-header">
+                                                <div class="row mb-3">
+                                                    <div class="col-6">
+                                                        <p class="label-text strong">
+                                                            Which of the following ICT segments is your company currently active in? (Select all categories you are currently engaged in through any R&D, development, sales & marketing or after sales support & service activities.)
+                                                        </p>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <p class="label-text strong text-right" dir="rtl">
+                                                            أي من الأنشطة التجارية التالية في مجال تكنولوجيا المعلومات والاتصالات تنشط فيها شركتكم؟ (حدد جميع الفئات التي تشارك فيها حالياً من خلال أي أنشطة بحث وتطوير أو تطوير أو مبيعات وتسويق أو دعم ما بعد البيع وأنشطة الخدمة.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div id="mainCatErrorPlaceholder"></div>
+                                            @Html.Partial("~/Views/ICTBusiness/_Segments.cshtml")
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="from-action justify-content-center justify-content-lg-start">
+                            <button class="prev-btn btn-brand" type="button">Previous</button>
+                            <button class="next-btn btn-brand" type="button">Next</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="step" id="step-5">
+                    @Html.Partial("~/Views/ICTBusiness/_Category2.cshtml")
+
+                </div>
+                <div class="step" id="step-6">
+                    @Html.Partial("~/Views/ICTBusiness/_Category3.cshtml")
+
+                </div>
+
+                <div class="step" id="step-7">
+                    <div class="col-lg-9">
+                        <p class="float-right"><span class="pageoftotal">Page 6 of 6</span></p>
+                        <h2 class="headline my-3">Select Value Chain</h2>
+                        <div id="ValueChainErrorPlaceholder"></div>
+                        <div class="px-3 pt-3 pb-0 mt-4 brandBgLight">
+                            <div class="row">
+                                <div class="col-lg">
+                                    <p class="font-weight-bold">Among categories chosen previously, please specify further your IT business activities in Qatar</p>
+                                </div>
+                                <div class="col-lg">
+                                    <div class="text-right" dir="rtl">
+                                        <p class="font-weight-bold">
+                                            من بين الفئات التي اخترتها في السؤال السابق، يرجى تفصيل أنشطة أعمال تكنولوجيا المعلومات الخاصة بكم في قطر
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="divValueChains">
+
+                        </div>
+                        <div class="from-action justify-content-center justify-content-lg-start">
+                            <button class="prev-btn btn-brand" type="button">Previous</button>
+                            <button class="prev-btn btn-brand" id="previewPrev" style="display: none;" type="button">Previous</button>
+                            <button class="next-btn btn-brand" id="btnPreview" type="button">Preview</button>
+                            <button class="next-submit btn-brand m-2" type="button" onclick="$('input').removeAttr('disabled'); submitUpdatedValueChains(); return false;">Submit</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<!-- Modal -->
+<div class="modal fade register-form-modal" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-center">
+                <h6><i class="fa fa-check-circle mt-0"></i></h6>
+                <h5> Your information is submitted to CRA. CRA will contact you shortly!</h5>
+                <p><b>Your reference number is: <span id="refNumber"></span>.<br />You can follow up with us by contacting us on below.</b></p>
+                <ul>
+                    <li><i class="fa fa-phone"></i><span class="d-inline-block">+974 4499 6850</span></li>
+                    <li><i class="fa fa-phone"></i><span class="d-inline-block">+974 4499 4164</span></li>
+                    <li><i class="fa fa-envelope"></i><a class="d-inline-block" href="mailto: CRAICTSURVEY@cra.gov.qa">CRAICTSURVEY@cra.gov.qa </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Loading Overlay -->
+<div id="loadingOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; text-align:center;">
+    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); color:white;">
+        <div class="spinner-border text-light mb-3" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+        <div><strong>Please wait...</strong></div>
+    </div>
+</div>
+
+<!-- None of the above Modal -->
+<div class="modal fade register-form-modal" id="noneOfTheAboveModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header pb-0 border-0">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body pt-0">
+                <h6 class="text-center"><i class="fa fa-times-circle mt-0 text-danger"></i></h6>
+                <div class="row">
+                    <div class="col-lg">
+                        <p>Thank you for taking the time to complete this form. Based on your response, it appears that your business profile does not include any ICT activities, and therefore does not align with the criteria outlined for the published list of ICT Businesses.</p>
+                        <p>If you believe this is incorrect or if you have further questions and require assistance, please do not hesitate to reach out to the CRA at:</p>
+                    </div>
+                    <div class="col-lg text-right" dir="rtl">
+                        <p>
+                            نشكرك على الوقت الذي أمضيته في إكمال هذا النموذج.. بناءً على إجابتك، يبدو أن ملف التعريف بالعمل لا يتضمن أي أنشطة في مجال تكنولوجيا المعلومات والاتصالات، وبالتالي لا يتماشى مع المعايير المحددة للقائمة المنشورة لشركات تكنولوجيا المعلومات والاتصالات.
+                        </p>
+                        <p>
+                            إذا كنت ترى أن هذا غير دقيق، أو إذا كانت لديك أية استفسارات إضافية وتحتاج إلى مساعدة، فلا تتردد في التواصل مع هيئة تنظيم الاتصالات على:
+                        </p>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <ul>
+                        <li><i class="fa fa-envelope"></i><a class="d-inline-block" href="mailto: CRAICTSURVEY@cra.gov.qa">CRAICTSURVEY@cra.gov.qa</a></li>
+                        <li><i class="fa fa-phone"></i><a class="d-inline-block" href="tel:+97444996850">+974 4499 6850</a></li>
+                        <li><i class="fa fa-phone"></i><a class="d-inline-block" href="tel:+97444994164">+974 4499 4164</a></li>
+                    </ul>
+                    <p>
+                        <a class="btn-brand d-inline-block" href="/Services/ICT-Business">Ok</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--
+<script src="https://cdn.jsdelivr.net/jquery.validation/1.15.0/additional-methods.min.js"></script>
+-->
+
+<script>
+    //getUserInfo('@Request.QueryString["code"]');
+</script>
+
+<pre id="output"></pre>
+<style>
+        .next-btn[disabled],
+        .next-submit[disabled] {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .next-submit {
+            cursor: pointer;
+        }
+
+        span.help-inline {
+            color: red;
+            display: block;
+            border: 1px solid red;
+        }
+
+        .chckGropIdHidden {
+            width: 0;
+            height: 0;
+            opacity: 0;
+        }
+        /*
+    .radiogroup .help-inline,
+    .typeChckGrp .help-inline {
+        display: block;
+        position: absolute;
+        top: -28px;
+    }
+    .radiogroup:has(.help-inline),
+    .typeChckGrp:has(.help-inline) {
+        padding-top: 28px;
+    }
+    */
+</style>

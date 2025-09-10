@@ -1,0 +1,235 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@using System.Linq;
+
+<link rel="stylesheet" type="text/css" href="~/assets/cra/css/jquery.fancybox.min.css">
+<script src="~/assets/cra/js/jquery.fancybox.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $(".fancybox").fancybox();
+    });
+</script>
+
+@{
+    var page = Sitecore.Context.Item;
+    var breadcrumbsimage = "";
+    bool HaveBreadcrubsimage = false;
+    if (page == null)
+    { return; }
+    else
+    {
+        if (page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].HasValue && !string.IsNullOrWhiteSpace(page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].Value))
+        {
+            breadcrumbsimage = page.Fields[Templates.PageContent.Fields.BreadcrumbsImage].ImageUrl();
+            HaveBreadcrubsimage = true;
+        }
+
+    }
+    var isarlanguare = false;
+    if (Sitecore.Globalization.Language.Current != null && Sitecore.Globalization.Language.Current.Name == "ar-QA")
+    {
+        isarlanguare = true;
+
+    }
+}
+
+@{
+
+    var Renderingitem = Html.Sitecore().CurrentRendering.Item;
+    var PhotoGalleryList = Renderingitem.GetMultiListValueItems(Templates.PhotoGallery.Fields.GalleryImages);
+    var pageNumber = (Request.QueryString["page"] != null) ? Convert.ToInt32(Request.QueryString["page"]) : 1 ;
+    var PageSize = 8;
+    var TotalRecored = 0;
+    var TotlaPage = 0;
+    var CurrentPage = 0;
+    if (PhotoGalleryList != null && PhotoGalleryList.ToList().Count() > 0)
+    {
+        TotalRecored = PhotoGalleryList.ToList().Count();
+        pageNumber = pageNumber - 1;
+        TotlaPage = (int)Math.Ceiling((double)PhotoGalleryList.ToList().Count() / PageSize);
+        var skipPage = PageSize * pageNumber;
+        CurrentPage = pageNumber + 1;
+        //  model.totalpageing = model.totalpageing + 1;
+        PhotoGalleryList = PhotoGalleryList.ToList().Skip(skipPage).Take(PageSize).ToList();
+    }
+
+}
+
+<div class="carousel-sub @(isarlanguare?"ar_ver":"")" @(HaveBreadcrubsimage ? "style=background:url(" + breadcrumbsimage + ");" : "")>
+    <div class="container-fluid px-lg-5">
+        <h1 class="h2">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem) </h1>
+        <ul class="breadcrumbs">
+            @Html.Raw(Renderingitem.GetPageAccordionWithPageTitle())
+        </ul>
+    </div>
+</div>
+
+<div class="container-fluid pt-3 px-lg-5">
+    <h3 class="news-headline my-4">@Html.Sitecore().Field(Templates.PageData.Fields.PageTitle, Renderingitem)</h3>
+
+    <!-- Gallery Listing -->
+    <div class="galleryPage">
+        <div class="galleryItems">
+            <div class="row">
+                @foreach (var item in PhotoGalleryList)
+                {
+                    <div class="col-sm-6 col-md-4 col-xl-3 mb-4">
+                        <a href="@item.ImageUrl()" data-fancybox="images">
+                            <img class="img-fluid galleryAlbImg" src="@item.ImageUrl()" alt />
+                        </a>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+    @{ string querystring = string.Empty;}
+    @foreach (var cookieKey in Request.QueryString.AllKeys)
+    {
+        if (cookieKey != "page")
+        {
+            querystring += "&" + cookieKey + "=" + Request.QueryString[cookieKey];
+        }
+    }
+    @if (TotlaPage > 1)
+    {
+        <div class="news-paging">
+            <nav aria-label="Page navigation example">
+                <ul class="pagination justify-content-center">
+                    @if (CurrentPage > 1)
+                    {
+                        <li class="page-item"><a class="page-link" href="?page=@(CurrentPage - 1)@querystring"><i aria-hidden="true" class="material-icons">chevron_left</i><span class="sr-only">Previous Page</span></a></li>
+
+                    }
+                    else
+                    {
+                        <li class="page-item" style="display:none">
+                            <a class="page-link" href=""><span class="sr-only">Previous Page</span></a>
+                        </li>
+                    }
+                    @{
+                        var startdindex = 1;
+                        var nextpage = 0;
+
+                        if (TotlaPage > 8 && CurrentPage <= TotlaPage)
+                        {
+                            startdindex = CurrentPage;
+                            nextpage = CurrentPage + 9;
+                            if (nextpage >= TotlaPage)
+                            {
+                                startdindex = TotlaPage - 9;
+                                nextpage = TotlaPage;
+                            }
+                            if (CurrentPage > 1 && startdindex == CurrentPage)
+                            {
+
+                                startdindex = startdindex - 5;
+                                if (startdindex <= 0)
+                                {
+                                    startdindex = 1;
+                                }
+
+                                nextpage = nextpage - 5;
+                                if (nextpage <= 8)
+                                {
+                                    nextpage = 10;
+                                }
+                            }
+
+                        }
+                        else
+                        {
+                            nextpage = TotlaPage;
+                        }
+
+                    }
+                    @for (int i = startdindex; i <= nextpage; i++)
+                    {
+                        if (i == CurrentPage)
+                        {
+                            <li class="page-item active"><a class="page-link" href="javascript:void(0);"><span class="sr-only">Current Page</span> @i</a></li>
+
+                        }
+                        else
+                        {
+                            <li class="page-item"><a class="page-link" href="?page=@(i)@querystring"><span class="sr-only">Page</span> @i</a></li>
+                        }
+
+                    }
+                    @if (CurrentPage < TotlaPage)
+                    {
+                        <li class="page-item"><a class="page-link" href="?page=@(CurrentPage+1)@querystring"><i aria-hidden="true" class="material-icons">chevron_right</i><span class="sr-only">Next Page</span></a></li>
+
+
+                    }
+                    @if (CurrentPage == TotlaPage)
+                    {
+                        <li class="page-item" style="display:none">
+                            <a class="page-link" href=""><span class="sr-only">Next Page</span></a>
+                        </li>
+                    }
+                </ul>
+                </nav>
+            </div>
+                <style>
+                    .pagination {
+                        display: block;
+                        text-align: center;
+                    }
+
+                        .pagination .page-item {
+                            display: inline-table;
+                            vertical-align: middle;
+                        }
+
+                    .news-paging .page-item:first-child .page-link, .news-paging .page-item:last-child .page-link {
+                        margin: 0px 10px;
+                        height: 32px;
+                        width: 32px;
+                        line-height: 48px;
+                    }
+
+                    html[dir="rtl"] .news-paging .page-item:first-child .page-link,
+                    html[dir="rtl"] .news-paging .page-item:last-child .page-link {
+                        transform: rotateZ(180deg);
+                    }
+                </style>
+
+                }
+        </div>
+        <script type="text/javascript">
+            $(document).ready(function () {
+                $("#content-slider").lightSlider({
+                    loop: true,
+                    keyPress: true,
+                    rtl: true,
+                    item: 4,
+                    slideMove: 1,
+                    easing: 'cubic-bezier(0.25, 0, 0.25, 1)',
+                    speed: 600,
+                    addClass: 'test',
+                    //prevHtml:'<div>prev</div>',
+                    responsive: [{
+                        breakpoint: 1280,
+                        settings: {
+                            item: 3,
+                            slideMove: 1
+                        }
+                    }, {
+                        breakpoint: 1023,
+                        settings: {
+                            item: 2,
+                            slideMove: 1
+                        }
+                    }, {
+                        breakpoint: 930,
+                        settings: {
+                            item: 1,
+                            slideMove: 1
+                        }
+                    }]
+                });
+            });
+        </script>
+
+

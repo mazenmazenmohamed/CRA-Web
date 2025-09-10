@@ -1,0 +1,11 @@
+﻿@using SC.Common.Extensions
+@using SC.Common.Infrastructure
+@model  SC.Feature.Models.NavigationItems
+<ul class="menu">
+    @foreach (var item in Model.Items)
+    {
+        <li class="menu__item is-leaf leaf menu-mlid-696" >
+            <a href="@item.Item.Url()" class="menu__link">@Html.Sitecore().Field(Templates.Navigation.Fields.NavigationTitle, item.Item)</a>
+        </li>
+    }
+</ul>
